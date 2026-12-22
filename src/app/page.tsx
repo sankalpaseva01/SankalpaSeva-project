@@ -40,8 +40,14 @@ export default function HomePage() {
     </section>
 
     <section className="mx-auto min-h-screen max-w-[460px] bg-[#fffaf2] shadow-2xl shadow-orange-100 md:hidden">
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-saffron px-3 text-white shadow-sm"><button aria-label={t.menu} className="p-1"><Menu size={25}/></button><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={54} height={54} priority className="h-[54px] w-[54px] object-contain"/><LanguageSwitch compact/><div className="flex items-center gap-3"><button aria-label={t.search}><Search size={21}/></button><button aria-label={t.cart} className="relative"><ShoppingCart size={21}/><span className="absolute -right-2 -top-2 grid h-4 w-4 place-items-center rounded-full border border-saffron bg-red-600 text-[9px] font-bold">0</span></button></div></header>
-      <div role="img" aria-label={t.hero} className="mobile-puja relative h-[calc(100vh-56px)] min-h-[420px]"><span className="absolute left-4 top-4 rounded-full border border-white/30 bg-black/20 px-3 py-1 text-xs font-medium text-white backdrop-blur">{t.mobileTag}</span><div className="absolute bottom-5 left-5 right-5"><h1 className="max-w-sm text-3xl font-bold leading-tight text-white">{t.mobileTitle}</h1></div></div>
+      <header className="sticky top-0 z-20 flex h-20 items-center justify-between bg-saffron px-3 text-white shadow-sm"><button aria-label={t.menu} className="shrink-0 p-1"><Menu size={24}/></button><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={80} height={80} priority className="h-20 w-20 shrink-0 object-contain"/><LanguageSwitch compact/><div className="flex shrink-0 items-center gap-2"><button aria-label={t.search}><Search size={20}/></button><button aria-label={t.cart} className="relative"><ShoppingCart size={20}/><span className="absolute -right-2 -top-2 grid h-4 w-4 place-items-center rounded-full border border-saffron bg-red-600 text-[9px] font-bold">0</span></button></div></header>
+      <div aria-label={t.hero} className="diya-scene-mobile relative mx-3 mt-3 aspect-[1.3/1] overflow-hidden rounded-2xl border border-white shadow-warm sm:aspect-[1.55/1]">
+        <div className="absolute inset-y-0 right-2 flex w-[51%] flex-col items-center justify-center px-1 text-center sm:right-3 sm:w-[48%]">
+          <h1 className="text-[clamp(1.05rem,5.8vw,2rem)] font-bold leading-[1.08] tracking-tight text-[#1f1a17]">{t.heroTitle}</h1>
+          <p className="mt-2 text-[clamp(.7rem,3.2vw,1rem)] leading-snug text-[#5c534e]">{t.heroSubtitle}</p>
+          <Link href="/temple-sevas" className="mt-3 rounded-lg bg-saffron px-3 py-2 text-xs font-bold text-white shadow-lg shadow-orange-200/70 transition hover:bg-[#E06C00] sm:mt-4 sm:px-5 sm:text-sm">{t.explore}</Link>
+        </div>
+      </div>
     </section>
   </main>;
 }

@@ -15,7 +15,7 @@ export default function TempleSevasHeader() {
   const t = labels[language];
   return <header className="mx-auto flex min-h-20 max-w-[1440px] flex-wrap items-center gap-3 px-4 py-3 sm:px-8 lg:min-h-28 lg:px-12">
     <Link href="/" aria-label={t.home} className="flex h-full shrink-0 items-center">
-      <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[104px] lg:w-[104px]" />
+      <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-[72px] w-[72px] object-contain lg:h-[104px] lg:w-[104px]" />
     </Link>
     <form role="search" className="order-3 flex w-full items-center rounded-xl bg-saffron p-1.5 shadow-md shadow-orange-200/60 sm:mx-auto sm:w-[min(42vw,390px)] lg:order-none">
       <input type="search" aria-label={t.search} placeholder={t.placeholder} className="h-10 min-w-0 flex-1 rounded-lg border-0 bg-white px-3 text-sm text-[#1f1a17] outline-none placeholder:text-[#8a8179] focus:ring-2 focus:ring-[#ffd69b]" />
