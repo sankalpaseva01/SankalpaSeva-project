@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: #fffaf0; }
+body { margin: 0; color: #1f1a17; background: radial-gradient(ellipse at 50% 0%, #fffdf8 0%, #fff8e7 100%); font-family: Arial, Helvetica, sans-serif; }
+button { cursor: pointer; }
+.diya-scene { background: url('/images/hero-banner.png') center/100% 100% no-repeat; }
+.temple-one { background-image: url('https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=700&q=80'); }
+.temple-two { background-image: url('https://images.unsplash.com/photo-1604608672516-8880b963a1ef?auto=format&fit=crop&w=700&q=80'); }
+.temple-three { background-image: url('https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=700&q=80'); }
+.mobile-puja { background-image: linear-gradient(0deg, rgba(25,14,5,.83), transparent 58%), url('https://images.unsplash.com/photo-1604608672516-8880b963a1ef?auto=format&fit=crop&w=1000&q=85'); background-position: center 42%; background-size: cover; }
+.mandala { background-image: radial-gradient(circle at center, transparent 42%, rgba(212,160,23,.12) 43%, transparent 44%), repeating-conic-gradient(from 0deg, transparent 0deg 12deg, rgba(212,160,23,.08) 13deg 14deg, transparent 15deg 30deg); }
