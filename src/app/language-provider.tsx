@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Globe } from 'lucide-react';
 
 export type Language = 'en' | 'kn';
@@ -9,6 +10,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, updateLanguage] = useState<Language>('en');
+  const pathname = usePathname();
 
   useEffect(() => {
     const saved = window.localStorage.getItem('sankalpseva-language');
@@ -16,27 +18,41 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       ? saved
       : window.navigator.language.toLowerCase().startsWith('kn') ? 'kn' : 'en';
     updateLanguage(initial);
-    document.documentElement.lang = initial;
-    updatePageTitle(initial);
   }, []);
+
+  useEffect(() => {
+    const title = getPageTitle(language, pathname || '/');
+    const apply = () => {
+      document.documentElement.lang = language;
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    // Next.js metadata can re-apply the default <title> after hydration or on route changes.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    const frame = window.requestAnimationFrame(apply);
+    const timer = window.setTimeout(apply, 0);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [language, pathname]);
 
   const setLanguage = (next: Language) => {
     updateLanguage(next);
     window.localStorage.setItem('sankalpseva-language', next);
-    document.documentElement.lang = next;
-    updatePageTitle(next);
   };
 
   return <LanguageContext.Provider value={{ language, setLanguage }}>{children}</LanguageContext.Provider>;
 }
 
-function updatePageTitle(language: Language) {
-  const path = window.location.pathname;
+function getPageTitle(language: Language, path: string) {
+  const pathname = path.length > 1 ? path.replace(/\/+$/, '') || '/' : path;
   if (language === 'kn') {
-    document.title = path === '/' ? 'ಸಂಕಲ್ಪಸೇವಾ | ಆನ್‌ಲೈನ್ ಪೂಜೆ' : path === '/temple-sevas' ? 'ದೇವಾಲಯ ಸೇವೆಗಳು | ಸಂಕಲ್ಪಸೇವಾ' : 'ದೇವಾಲಯ ಪೂಜೆ | ಸಂಕಲ್ಪಸೇವಾ';
-  } else {
-    document.title = path === '/' ? 'SankalpSeva | Book Pujas Online' : path === '/temple-sevas' ? 'Temple Sevas | SankalpSeva' : 'Temple Pooja | SankalpSeva';
+    return pathname === '/' ? 'ಸಂಕಲ್ಪಸೇವಾ | ಆನ್‌ಲೈನ್ ಪೂಜೆ' : pathname === '/temple-sevas' ? 'ದೇವಾಲಯ ಸೇವೆಗಳು | ಸಂಕಲ್ಪಸೇವಾ' : 'ದೇವಾಲಯ ಪೂಜೆ | ಸಂಕಲ್ಪಸೇವಾ';
   }
+  return pathname === '/' ? 'SankalpSeva | Book Pujas Online' : pathname === '/temple-sevas' ? 'Temple Sevas | SankalpSeva' : 'Temple Pooja | SankalpSeva';
 }
 
 export function useLanguage() {
