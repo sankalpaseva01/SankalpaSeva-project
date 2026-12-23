@@ -67,15 +67,15 @@ export default function HomePage() {
 
   return <main className="min-h-screen">
     <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
-      <header className="flex h-28 items-center gap-12 rounded-2xl border border-white/80 bg-white/75 px-8 shadow-warm backdrop-blur">
-        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-[72px] w-[72px] object-contain lg:h-[104px] lg:w-[104px]" /></a>
+      <header className="flex h-28 items-center gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-6 lg:px-8 xl:gap-12">
+        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-[72px] w-[72px] object-contain xl:h-[104px] xl:w-[104px]" /></a>
         <nav aria-label="Main navigation" className="flex items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 text-sm font-semibold shadow-inner shadow-[#8b5b1b]/[.04]">
-          <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-3 py-2.5 text-white shadow-md shadow-orange-200/70 lg:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden lg:inline">{t.home}</span></a>
-          <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm lg:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden lg:inline">{t.temple}</span></Link>
-          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm lg:px-4" href="#pandits"><Users size={16} strokeWidth={2}/><span className="hidden lg:inline">{t.pandits}</span></a>
-          <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm lg:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden lg:inline">{t.about}</span></a>
+          <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-3 py-2.5 text-white shadow-md shadow-orange-200/70 xl:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden xl:inline">{t.home}</span></a>
+          <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.temple}</span></Link>
+          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#pandits"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
+          <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.about}</span></a>
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2.5 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron"><Search size={19}/></button><button aria-label={t.cart} className="relative rounded-xl border border-transparent p-2.5 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">0</span></button><button className="ml-1 rounded-xl border border-[#e8d9bf] bg-white px-3 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-4 lg:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-3 py-2.5 text-xs shadow-orange-300/60 lg:px-5 lg:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">0</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
       </header>
       <div id="home" className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
         <div className="absolute inset-y-0 right-[5%] flex w-[43%] flex-col items-center justify-center px-2 text-center sm:right-[7%] sm:w-[39%]">
@@ -84,6 +84,120 @@ export default function HomePage() {
           <Link href="/temple-sevas" className="mt-3 rounded-lg bg-saffron px-4 py-2 text-[clamp(.65rem,1vw,.95rem)] font-semibold text-white shadow-lg shadow-orange-200/70 transition hover:bg-[#E06C00] sm:mt-5 sm:px-7 sm:py-3">{t.explore}</Link>
         </div>
       </div>
+
+      <section className="mt-10" aria-labelledby="desktop-popular-pujas-heading">
+        <div className="flex items-end justify-between gap-4 px-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <Sparkles size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
+            <h2 id="desktop-popular-pujas-heading" className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.popularTitle}</h2>
+          </div>
+          <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-1 text-sm font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={15} /></Link>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4 xl:gap-6">
+          {t.popularPujas.map((puja) => (
+            <article key={puja.name} className="group overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(120,75,15,.13)]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fdf1dc]">
+                <Image src={puja.image} alt={puja.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#8a5a1f] shadow-sm"><Star size={11} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>
+              </div>
+              <div className="p-4 xl:p-5">
+                <h3 className="line-clamp-2 min-h-[2.7em] text-base font-bold leading-tight text-[#3a2c1e] xl:text-[17px]">{puja.name}</h3>
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#8a7a68] xl:text-[13px]"><Clock size={13} aria-hidden="true" />{puja.duration}</p>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap text-lg font-extrabold text-[#8c4f17] xl:text-xl">{puja.price}</span>
+                  <Link href="/temple-sevas" aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2 text-xs font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="desktop-easy-steps-heading">
+        <div className="flex items-center gap-2 px-1">
+          <Sparkles size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
+          <h2 id="desktop-easy-steps-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.stepsTitle}</h2>
+        </div>
+        <div className="relative mt-5 overflow-hidden rounded-3xl border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] px-6 py-8 shadow-[0_8px_22px_rgba(120,75,15,.08)] xl:px-10 xl:py-10">
+          <CornerFlourish className="pointer-events-none absolute left-3 top-3 w-10 text-[#d9a441]/35" />
+          <CornerFlourish className="pointer-events-none absolute bottom-3 right-3 w-10 rotate-180 text-[#d9a441]/35" />
+          <div aria-hidden="true" className="absolute left-[16%] right-[16%] top-[60px] border-t-2 border-dashed border-[#e3c48f] xl:top-[72px]" />
+          <div className="relative grid grid-cols-3 gap-4 xl:gap-10">
+            {t.steps.map((step, index) => {
+              const Icon = stepIcons[index];
+              return <div key={step.title} className="flex flex-col items-center text-center">
+                <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#f0d5a6] bg-gradient-to-b from-[#fff7e8] to-[#ffeac4] text-[#c47a1c] shadow-[0_4px_10px_rgba(200,130,40,.16)] xl:h-16 xl:w-16">
+                  <Icon size={24} aria-hidden="true" />
+                  <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-saffron text-[10px] font-bold leading-none text-white ring-2 ring-[#fffaf2]">{index + 1}</span>
+                </span>
+                <h3 className="mt-4 text-base font-bold leading-tight text-[#3f2f20] xl:text-lg">{step.title}</h3>
+                <p className="mt-1.5 max-w-[230px] text-xs leading-relaxed text-[#7a6a57] xl:text-sm">{step.detail}</p>
+              </div>;
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="desktop-auspicious-days-heading">
+        <div className="flex items-center gap-2 px-1">
+          <CalendarDays size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
+          <h2 id="desktop-auspicious-days-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.auspiciousTitle}</h2>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-4 xl:gap-6">
+          {t.festivals.map((festival) => (
+            <div key={festival.name} className="flex flex-col rounded-2xl border border-[#f0e1c8] bg-white p-4 shadow-[0_5px_16px_rgba(120,75,15,.06)] xl:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#f2d7a8] bg-gradient-to-b from-[#fff6e6] to-[#ffe9c2] text-center leading-none xl:h-14 xl:w-14">
+                  <span>
+                    <span className="block text-base font-extrabold text-[#b9651a] xl:text-lg">{festival.day}</span>
+                    <span className="mx-auto mt-0.5 block max-w-[46px] truncate text-[9px] font-bold uppercase tracking-wide text-[#a97a3d] xl:text-[10px]">{festival.month}</span>
+                  </span>
+                </div>
+                <Link href="/temple-sevas" aria-label={`${t.auspiciousAction} ${festival.name}`} className="shrink-0 whitespace-nowrap rounded-lg border border-[#f0c98a] bg-[#fff6e6] px-3 py-2 text-[11px] font-bold leading-tight text-[#c06a12] transition hover:border-[#e2a24a] hover:bg-[#ffefcf] xl:px-4 xl:text-xs">{t.auspiciousAction}</Link>
+              </div>
+              <h3 className="mt-3.5 text-base font-bold leading-tight text-[#3f2f20] xl:text-lg">{festival.name}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#8a7a68] xl:text-sm">{festival.note}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="relative mt-10 overflow-hidden rounded-3xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] px-6 py-6 shadow-[0_8px_22px_rgba(200,120,20,.12)] xl:px-10 xl:py-8" aria-labelledby="desktop-help-banner-heading">
+        <CornerFlourish className="pointer-events-none absolute right-4 top-4 w-10 text-[#d9a441]/35" />
+        <div className="relative flex flex-col items-center gap-5 text-center lg:flex-row lg:justify-between lg:gap-8 lg:text-left">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:min-w-0">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/80 text-[#d07a14] shadow-sm xl:h-16 xl:w-16"><MessageCircle size={26} aria-hidden="true" /></span>
+            <div className="min-w-0">
+              <h2 id="desktop-help-banner-heading" className="font-serif text-xl font-bold leading-tight text-[#4a3217] xl:text-2xl">{t.helpTitle}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[#7a5b33] xl:text-base">{t.helpText}</p>
+            </div>
+          </div>
+          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
+            <a href={`https://wa.me/${HELP_WHATSAPP_NUMBER}?text=${encodeURIComponent(t.helpWhatsAppMessage)}`} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${HELP_PHONE_DISPLAY}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-6 py-3 text-sm font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={17} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
+            <a href={`tel:${HELP_PHONE_NUMBER}`} aria-label={`${t.helpCall}: ${HELP_PHONE_DISPLAY}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-6 py-3 text-sm font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={17} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
+          </div>
+        </div>
+      </section>
+
+      <footer id="contact-desktop" className="mt-10 border-t border-[#eedfc6] px-1 pb-2 pt-8">
+        <div className="flex flex-col items-center justify-between gap-5 lg:flex-row">
+          <div className="flex items-center gap-3">
+            <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={48} height={48} className="h-12 w-12 object-contain" />
+            <div className="text-left">
+              <p className="font-serif text-xl font-bold leading-tight text-[#8c4f17]">SankalpSeva</p>
+              <p className="text-xs text-[#8a7a68]">{t.footerTagline}</p>
+            </div>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#6d5740]">
+            <a href="/" className="transition hover:text-saffron">{t.home}</a>
+            <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
+            <a href="#pandits" className="transition hover:text-saffron">{t.pandits}</a>
+            <a href="#about" className="transition hover:text-saffron">{t.about}</a>
+            <a href="#contact-desktop" className="transition hover:text-saffron">{t.contact}</a>
+          </nav>
+        </div>
+        <p className="mt-5 text-center text-xs leading-relaxed text-[#a08d76] lg:text-left">{t.footerRights}</p>
+      </footer>
     </section>
 
     <section className="mx-auto min-h-screen w-full max-w-[560px] bg-[#fffaf2] pb-2 shadow-2xl shadow-orange-100 md:hidden">
