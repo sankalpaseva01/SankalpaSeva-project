@@ -8,7 +8,8 @@ html { background: #fffaf0; }
 body { margin: 0; color: #1f1a17; background: radial-gradient(ellipse at 50% 0%, #fffdf8 0%, #fff8e7 100%); font-family: Arial, Helvetica, sans-serif; }
 button { cursor: pointer; }
 .diya-scene { background: url('/images/hero-banner.png') center/100% 100% no-repeat; }
-.diya-scene-mobile { background-image: linear-gradient(90deg, rgba(255,248,231,0) 0%, rgba(255,248,231,.22) 30%, rgba(255,248,231,.96) 65%, #fff8e7 100%), url('/images/hero-banner.png'); background-size: 100% 100%, auto 100%; background-repeat: no-repeat; background-position: center, left center; }
+.diya-scene-mobile { background-image: linear-gradient(90deg, rgba(253,243,228,0) 0%, rgba(253,243,228,.06) 24%, rgba(253,243,228,.55) 42%, rgba(253,243,228,.97) 58%, #fdf3e4 100%), url('/images/hero-banner.png'); background-size: 100% 100%, auto 100%; background-repeat: no-repeat; background-position: center, left center; }
+.mobile-header-bg { background-color: #fbf2e1; background-image: radial-gradient(circle at 86% 48%, transparent 0 17%, rgba(212,160,23,.12) 17.5% 18.5%, transparent 19%), radial-gradient(circle at 86% 48%, transparent 0 27%, rgba(212,160,23,.10) 27.5% 28.5%, transparent 29%), radial-gradient(circle at 86% 48%, transparent 0 38%, rgba(212,160,23,.08) 38.5% 39.5%, transparent 40%), repeating-conic-gradient(from 0deg at 86% 48%, rgba(212,160,23,.07) 0deg 6deg, transparent 6deg 24deg), linear-gradient(180deg, #fdf7ea 0%, #f8ecd6 100%); }
 .temple-one { background-image: url('https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=700&q=80'); }
 .temple-two { background-image: url('https://images.unsplash.com/photo-1604608672516-8880b963a1ef?auto=format&fit=crop&w=700&q=80'); }
 .temple-three { background-image: url('https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=700&q=80'); }

@@ -2,21 +2,65 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Home, Info, Landmark, Menu, Search, ShoppingCart, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Bell, CalendarDays, Check, Clock, Flame, Flower2, Home, Info, Landmark, Menu, MessageCircle, Mic, Phone, Search, ShoppingCart, Sparkles, Star, Users, Video, X } from 'lucide-react';
 import { LanguageSwitch, useLanguage, type Language } from './language-provider';
 
 const copy = {
-  en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas' },
-  kn: { home: 'ಮುಖಪುಟ', temple: 'ದೇವಾಲಯ ಸೇವೆಗಳು', pandits: 'ಪಂಡಿತರು', about: 'ನಮ್ಮ ಬಗ್ಗೆ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', mobileTitle: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ ಪೂಜೆ', mobileTag: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ', search: 'ಹುಡುಕಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ಮೆನು ತೆರೆಯಿರಿ', homeLabel: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', hero: 'ಪವಿತ್ರ ಪೂಜೆಗಾಗಿ ದೀಪ ಮತ್ತು ಚೆಂಡು ಹೂವುಗಳು', heroTitle: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', heroSubtitle: 'ಮನೆಯಲ್ಲೇ ದೈವಿಕ ಆಶೀರ್ವಾದಗಳನ್ನು ಅನುಭವಿಸಿ', explore: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ' },
+  en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas', sevaTitle: 'Temple Sevas', sevaDescription: 'Discover sacred temples and book traditional rituals.', sevaAction: 'Explore temples', closeMenu: 'Close menu', navigation: 'Mobile navigation', searchPlaceholder: 'Search pujas, sevas, temples...', voiceSearch: 'Voice search', notifications: 'Notifications', trust1: 'Verified Priests', trust2: '100% Authentic Rituals', trust3: 'Live Streaming Available', categories: [{ id: 'all', label: 'All Pujas' }, { id: 'temple', label: 'Temple Sevas' }, { id: 'homa', label: 'Homas & Havans' }, { id: 'special', label: 'Special Rituals' }], popularTitle: 'Most Booked Pujas', popularAction: 'View all', book: 'Book', popularPujas: [{ name: 'Satyanarayana Puja', duration: '2 hrs', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'Griha Pravesh Puja', duration: '3 hrs', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'Navagraha Shanti', duration: '2.5 hrs', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'Rudrabhishekam', duration: '2 hrs', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: 'Book in 3 Easy Steps', steps: [{ title: 'Choose Puja', detail: 'Choose from sacred sevas' }, { title: 'Date & Pandit', detail: 'Pick date and verified pandit' }, { title: 'Live & Prasadam', detail: 'Live darshan & home prasadam' }], auspiciousTitle: 'Upcoming Auspicious Days', auspiciousAction: 'Book Now', festivals: [{ day: '14', month: 'Jan', name: 'Makar Sankranti', note: 'Sankranti Special Puja' }, { day: '06', month: 'Mar', name: 'Maha Shivratri', note: 'Rudrabhishekam & Night Puja' }, { day: '04', month: 'Sep', name: 'Ganesh Chaturthi', note: 'Ganesh Puja & Homa' }], helpTitle: 'Need help choosing a Puja?', helpText: 'Talk to our puja experts for free guidance.', helpWhatsApp: 'WhatsApp', helpCall: 'Call Us', contact: 'Contact', footerTagline: 'Book Pujas Online', footerRights: '© 2026 SankalpSeva. All rights reserved.' },
+  kn: { home: 'ಮುಖಪುಟ', temple: 'ದೇವಾಲಯ ಸೇವೆಗಳು', pandits: 'ಪಂಡಿತರು', about: 'ನಮ್ಮ ಬಗ್ಗೆ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', mobileTitle: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ ಪೂಜೆ', mobileTag: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ', search: 'ಹುಡುಕಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ಮೆನು ತೆರೆಯಿರಿ', homeLabel: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', hero: 'ಪವಿತ್ರ ಪೂಜೆಗಾಗಿ ದೀಪ ಮತ್ತು ಚೆಂಡು ಹೂವುಗಳು', heroTitle: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', heroSubtitle: 'ಮನೆಯಲ್ಲೇ ದೈವಿಕ ಆಶೀರ್ವಾದಗಳನ್ನು ಅನುಭವಿಸಿ', explore: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ', sevaTitle: 'ದೇವಾಲಯ ಸೇವೆಗಳು', sevaDescription: 'ಪವಿತ್ರ ದೇವಾಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಆಚರಣೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ.', sevaAction: 'ದೇವಾಲಯಗಳನ್ನು ನೋಡಿ', closeMenu: 'ಮೆನು ಮುಚ್ಚಿ', navigation: 'ಮೊಬೈಲ್ ನ್ಯಾವಿಗೇಶನ್', searchPlaceholder: 'ಪೂಜೆಗಳು, ಸೇವೆಗಳು, ದೇವಾಲಯಗಳನ್ನು ಹುಡುಕಿ...', voiceSearch: 'ಧ್ವನಿ ಹುಡುಕಾಟ', notifications: 'ಅಧಿಸೂಚನೆಗಳು', trust1: 'ಪರಿಶೀಲಿತ ಅರ್ಚಕರು', trust2: '100% ಅಧಿಕೃತ ಆಚರಣೆಗಳು', trust3: 'ಲೈವ್ ಸ್ಟ್ರೀಮಿಂಗ್ ಲಭ್ಯವಿದೆ', categories: [{ id: 'all', label: 'ಎಲ್ಲಾ ಪೂಜೆಗಳು' }, { id: 'temple', label: 'ದೇವಾಲಯ ಸೇವೆಗಳು' }, { id: 'homa', label: 'ಹೋಮ ಮತ್ತು ಹವನಗಳು' }, { id: 'special', label: 'ವಿಶೇಷ ಆಚರಣೆಗಳು' }], popularTitle: 'ಹೆಚ್ಚು ಬುಕ್ ಆಗುವ ಪೂಜೆಗಳು', popularAction: 'ಎಲ್ಲಾ ನೋಡಿ', book: 'ಬುಕ್', popularPujas: [{ name: 'ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ', duration: '2 ಗಂಟೆ', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'ಗೃಹಪ್ರವೇಶ ಪೂಜೆ', duration: '3 ಗಂಟೆ', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'ನವಗ್ರಹ ಶಾಂತಿ', duration: '2.5 ಗಂಟೆ', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'ರುದ್ರಾಭಿಷೇಕ', duration: '2 ಗಂಟೆ', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: '3 ಸುಲಭ ಹಂತಗಳಲ್ಲಿ ಬುಕಿಂಗ್', steps: [{ title: 'ಪೂಜೆ ಆಯ್ಕೆ', detail: 'ಪವಿತ್ರ ಸೇವೆಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ದಿನಾಂಕ ಮತ್ತು ಪಂಡಿತ', detail: 'ದಿನಾಂಕ ಮತ್ತು ಪರಿಶೀಲಿತ ಪಂಡಿತರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ಲೈವ್ ಮತ್ತು ಪ್ರಸಾದ', detail: 'ಲೈವ್ ದರ್ಶನ ಮತ್ತು ಮನೆಗೆ ಪ್ರಸಾದ' }], auspiciousTitle: 'ಮುಂಬರುವ ಶುಭ ದಿನಗಳು', auspiciousAction: 'ಈಗ ಬುಕ್ ಮಾಡಿ', festivals: [{ day: '14', month: 'ಜನವರಿ', name: 'ಮಕರ ಸಂಕ್ರಾಂತಿ', note: 'ಸಂಕ್ರಾಂತಿ ವಿಶೇಷ ಪೂಜೆ' }, { day: '06', month: 'ಮಾರ್ಚ್', name: 'ಮಹಾ ಶಿವರಾತ್ರಿ', note: 'ರುದ್ರಾಭಿಷೇಕ ಮತ್ತು ರಾತ್ರಿ ಪೂಜೆ' }, { day: '04', month: 'ಸೆಪ್ಟೆಂ', name: 'ಗಣೇಶ ಚತುರ್ಥಿ', note: 'ಗಣೇಶ ಪೂಜೆ ಮತ್ತು ಹೋಮ' }], helpTitle: 'ಪೂಜೆ ಆಯ್ಕೆಗೆ ಸಹಾಯ ಬೇಕೇ?', helpText: 'ಉಚಿತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ನಮ್ಮ ಪೂಜಾ ತಜ್ಞರೊಂದಿಗೆ ಮಾತನಾಡಿ.', helpWhatsApp: 'ವಾಟ್ಸಾಪ್', helpCall: 'ಕರೆ ಮಾಡಿ', contact: 'ಸಂಪರ್ಕ', footerTagline: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', footerRights: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.' },
 };
 
 function PrimaryButton({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <button className={`rounded-lg bg-saffron px-6 py-3 font-semibold text-white shadow-md shadow-orange-200 transition hover:bg-[#E06C00] ${className}`}>{children}</button>;
 }
 
+const categoryIcons = { all: Sparkles, temple: Landmark, homa: Flame, special: Flower2 } as const;
+const stepIcons = [Flame, CalendarDays, Video] as const;
+
+function CornerFlourish({ className = '' }: { className?: string }) {
+  return <svg viewBox="0 0 56 56" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+    <path d="M2 54V18C2 9.2 9.2 2 18 2h36" />
+    <path d="M8 40c0-12 5-21 18-24" />
+    <path d="M12 27c4-7 10-11 18-12" />
+    <path d="M2 32c9 0 15-5 17-17" />
+    <circle cx="18" cy="18" r="2.2" />
+  </svg>;
+}
+
+function TempleIllustration({ className = '' }: { className?: string }) {
+  return <svg viewBox="0 0 72 72" aria-hidden="true" className={className} fill="none">
+    <path d="M36 4v6M31.5 7.5h9" stroke="#c9741a" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="36" cy="10.5" r="2.3" fill="#f6b04e" stroke="#c9741a" strokeWidth="1.2" />
+    <path d="M30 15h12l2.5 7.5h-17z" fill="#fbd38d" stroke="#c9741a" strokeWidth="1.3" strokeLinejoin="round" />
+    <path d="M26 22.5h20l3.5 8.5h-27z" fill="#f8c06a" stroke="#c9741a" strokeWidth="1.3" strokeLinejoin="round" />
+    <path d="M21 31h30l4.5 9.5h-39z" fill="#f4a640" stroke="#c9741a" strokeWidth="1.3" strokeLinejoin="round" />
+    <path d="M15 40.5h42l4 7.5H11z" fill="#ec8f22" stroke="#c9741a" strokeWidth="1.3" strokeLinejoin="round" />
+    <rect x="7" y="48" width="58" height="8" rx="2" fill="#e6841a" stroke="#c9741a" strokeWidth="1.3" />
+    <path d="M31.5 48v-8a4.5 4.5 0 019 0v8z" fill="#8a4a12" />
+    <path d="M31.5 48v-8a4.5 4.5 0 019 0v8" stroke="#6d3810" strokeWidth="1.2" />
+    <rect x="21" y="43" width="4" height="4" rx="0.8" fill="#8a4a12" />
+    <rect x="47" y="43" width="4" height="4" rx="0.8" fill="#8a4a12" />
+    <path d="M13 59h46M10 63h52" stroke="#c9741a" strokeWidth="2" strokeLinecap="round" />
+  </svg>;
+}
+
 export default function HomePage() {
   const { language } = useLanguage();
   const t = copy[language];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return <main className="min-h-screen">
     <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
@@ -39,15 +83,187 @@ export default function HomePage() {
       </div>
     </section>
 
-    <section className="mx-auto min-h-screen max-w-[460px] bg-[#fffaf2] shadow-2xl shadow-orange-100 md:hidden">
-      <header className="sticky top-0 z-20 flex h-20 items-center justify-between bg-saffron px-3 text-white shadow-sm"><button aria-label={t.menu} className="shrink-0 p-1"><Menu size={24}/></button><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={80} height={80} priority className="h-20 w-20 shrink-0 object-contain"/><LanguageSwitch compact/><div className="flex shrink-0 items-center gap-2"><button aria-label={t.search}><Search size={20}/></button><button aria-label={t.cart} className="relative"><ShoppingCart size={20}/><span className="absolute -right-2 -top-2 grid h-4 w-4 place-items-center rounded-full border border-saffron bg-red-600 text-[9px] font-bold">0</span></button></div></header>
-      <div aria-label={t.hero} className="diya-scene-mobile relative mx-3 mt-3 aspect-[1.3/1] overflow-hidden rounded-2xl border border-white shadow-warm sm:aspect-[1.55/1]">
-        <div className="absolute inset-y-0 right-2 flex w-[51%] flex-col items-center justify-center px-1 text-center sm:right-3 sm:w-[48%]">
-          <h1 className="text-[clamp(1.05rem,5.8vw,2rem)] font-bold leading-[1.08] tracking-tight text-[#1f1a17]">{t.heroTitle}</h1>
-          <p className="mt-2 text-[clamp(.7rem,3.2vw,1rem)] leading-snug text-[#5c534e]">{t.heroSubtitle}</p>
-          <Link href="/temple-sevas" className="mt-3 rounded-lg bg-saffron px-3 py-2 text-xs font-bold text-white shadow-lg shadow-orange-200/70 transition hover:bg-[#E06C00] sm:mt-4 sm:px-5 sm:text-sm">{t.explore}</Link>
+    <section className="mx-auto min-h-screen w-full max-w-[560px] bg-[#fffaf2] pb-2 shadow-2xl shadow-orange-100 md:hidden">
+      <header className="mobile-header-bg sticky top-0 z-30 border-b-2 border-[#e2b15a]/70 text-[#8a6538] shadow-[0_6px_18px_rgba(138,90,25,.08)] [padding-top:env(safe-area-inset-top)]">
+        <div className="flex h-[80px] items-center gap-1 px-2 min-[360px]:h-[88px] min-[360px]:gap-1.5 min-[360px]:px-3">
+          <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? t.closeMenu : t.menu} aria-expanded={menuOpen} aria-controls="mobile-menu" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[#9a6a2f] transition hover:bg-[#f1e0c2] active:scale-95 min-[360px]:h-10 min-[360px]:w-10">
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+          <Link href="/" aria-label={t.homeLabel} onClick={closeMenu} className="flex shrink-0 items-center">
+            <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={80} height={80} priority className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(200,120,20,.18)] min-[360px]:h-14 min-[360px]:w-14" />
+          </Link>
+          <div className="ml-auto flex shrink-0 items-center gap-0">
+            <LanguageSwitch compact withIcon />
+            <button type="button" aria-label={t.notifications} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><Bell size={19} /></button>
+            <button type="button" aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} /><span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] text-[9px] font-bold leading-none text-white">0</span></button>
+          </div>
+        </div>
+        {menuOpen && (
+          <div id="mobile-menu" className="absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-2xl border-x border-b border-[#f0e4ce] bg-[#fffaf2] text-ink shadow-warm">
+            <nav aria-label={t.navigation} className="flex flex-col gap-1 p-3">
+              <a href="/" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Home size={18} />{t.home}</a>
+              <Link href="/temple-sevas" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Landmark size={18} />{t.temple}</Link>
+              <a href="#pandits" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Users size={18} />{t.pandits}</a>
+              <a href="#about" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Info size={18} />{t.about}</a>
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
+                <button type="button" onClick={closeMenu} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron">{t.login}</button>
+                <button type="button" onClick={closeMenu} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:bg-[#E06C00]">{t.signup} →</button>
+              </div>
+            </nav>
+          </div>
+        )}
+      </header>
+      {menuOpen && <button type="button" aria-label={t.closeMenu} onClick={closeMenu} className="fixed inset-0 z-20 bg-[#1f1a17]/40 md:hidden" />}
+
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="relative mx-3 mt-4">
+        <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7864]" />
+        <input type="search" aria-label={t.search} placeholder={t.searchPlaceholder} className="h-12 w-full rounded-2xl border border-[#eadcc4] bg-white pl-11 pr-11 text-sm text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50" />
+        <button type="button" aria-label={t.voiceSearch} className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron"><Mic size={17} /></button>
+      </form>
+
+      <div className="mt-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {t.categories.map((category) => {
+          const Icon = categoryIcons[category.id as keyof typeof categoryIcons];
+          const active = activeCategory === category.id;
+          return <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} aria-pressed={active} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${active ? 'border-[#e2ae55] bg-[#ffefc9] text-[#4a3319] shadow-sm' : 'border-[#ead8b8] bg-[#fffaf1] text-[#5c4a36] hover:border-[#e2ae55] hover:bg-[#fff4dd]'}`}>
+            <Icon size={14} aria-hidden="true" className={active ? 'text-[#e08312]' : 'text-[#c98a3a]'} />{category.label}
+          </button>;
+        })}
+      </div>
+
+      <div aria-label={t.hero} className="diya-scene-mobile relative mx-3 mt-3.5 flex min-h-[clamp(170px,62vw,287px)] overflow-hidden rounded-[22px] border border-[#ead8b8] bg-[#fdf3e4] shadow-[0_10px_26px_rgba(120,75,15,.14)]">
+        <CornerFlourish className="pointer-events-none absolute right-2 top-2 w-8 text-[#d9a441]/55 min-[360px]:w-10" />
+        <CornerFlourish className="pointer-events-none absolute bottom-2 left-2 w-8 rotate-180 text-[#d9a441]/35 min-[360px]:w-10" />
+        <div className="relative ml-auto flex w-[58%] flex-col items-center justify-center px-1.5 py-3.5 text-center min-[360px]:w-[54%] min-[360px]:px-2 min-[360px]:py-4">
+          <h1 className="font-serif text-[clamp(1.05rem,5.9vw,1.85rem)] font-bold leading-[1.1] tracking-tight text-[#8c4f17]">{t.heroTitle}</h1>
+          <p className="mt-1.5 max-w-[190px] text-[clamp(.68rem,2.9vw,.95rem)] leading-snug text-[#4b4038] min-[360px]:mt-2">{t.heroSubtitle}</p>
+          <Link href="/temple-sevas" className="mt-2.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(9px,3.9vw,20px)] py-[clamp(6px,2vw,8px)] text-[clamp(10.5px,3.1vw,14px)] font-bold leading-tight text-white shadow-md shadow-orange-300/60 ring-1 ring-white/50 transition hover:brightness-105 min-[360px]:mt-3 sm:mt-4"><span>{t.explore}</span><ArrowRight className="h-[clamp(12px,3.4vw,14px)] w-[clamp(12px,3.4vw,14px)] shrink-0" strokeWidth={2.5} /></Link>
         </div>
       </div>
+
+      <div className={`mx-3 mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium leading-tight text-[#5a4632] ${language === 'en' ? 'text-[clamp(8.5px,2.55vw,11px)] min-[320px]:flex-nowrap min-[320px]:gap-x-[clamp(4px,1.8vw,10px)]' : 'text-[clamp(9.5px,2.6vw,11px)] min-[320px]:gap-x-3'}`}>
+        <span className="flex items-center gap-1 whitespace-nowrap"><Check size={11} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust1}</span>
+        {language === 'en' && <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-[#e4d2b4] min-[320px]:block" />}
+        <span className="flex items-center gap-1 whitespace-nowrap"><Check size={11} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust2}</span>
+        {language === 'en' && <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-[#e4d2b4] min-[320px]:block" />}
+        <span className="flex items-center gap-1 whitespace-nowrap"><Check size={11} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust3}</span>
+      </div>
+
+      <Link href="/temple-sevas" className="relative mx-3 mb-6 mt-4 flex items-center gap-[clamp(8px,3vw,12px)] overflow-hidden rounded-[20px] border border-[#ecd9b8] bg-gradient-to-b from-[#fffbf2] to-[#fcf1dd] px-[clamp(10px,4vw,16px)] py-[clamp(12px,4.1vw,16px)] shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a]">
+        <CornerFlourish className="pointer-events-none absolute left-1.5 top-1.5 w-8 text-[#d9a441]/45 min-[360px]:w-9" />
+        <CornerFlourish className="pointer-events-none absolute bottom-1.5 right-1.5 w-8 rotate-180 text-[#d9a441]/45 min-[360px]:w-9" />
+        <TempleIllustration className="relative h-[clamp(52px,18vw,70px)] w-[clamp(52px,18vw,70px)] shrink-0" />
+        <div className="relative min-w-0 flex-1">
+          <h2 className="text-[clamp(16px,4.5vw,18px)] font-bold leading-tight text-[#3f2f20]">{t.sevaTitle}</h2>
+          <p className="mt-1 text-[clamp(10.5px,3vw,12px)] leading-relaxed text-[#5d4d3d]">{t.sevaDescription}</p>
+        </div>
+        <span className="relative grid h-[clamp(38px,11.3vw,44px)] w-[clamp(38px,11.3vw,44px)] shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-300/60 ring-2 ring-white/70"><ArrowRight size={19} className="h-[clamp(16px,4.6vw,19px)] w-[clamp(16px,4.6vw,19px)]" /></span>
+      </Link>
+
+      <section className="mt-6" aria-labelledby="popular-pujas-heading">
+        <div className="flex items-end justify-between gap-2 px-3">
+          <h2 id="popular-pujas-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.popularTitle}</h2>
+          <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-0.5 text-[clamp(10.5px,3vw,12px)] font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={13} /></Link>
+        </div>
+        <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {t.popularPujas.map((puja) => (
+            <article key={puja.name} className="w-[clamp(136px,39.5vw,168px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)]">
+              <div className="relative h-[clamp(84px,23.5vw,100px)] w-full overflow-hidden bg-[#fdf1dc]">
+                <Image src={puja.image} alt={puja.name} fill sizes="168px" className="object-cover" />
+                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#8a5a1f] shadow-sm"><Star size={9} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>
+              </div>
+              <div className="p-[clamp(10px,3vw,12px)]">
+                <h3 className="line-clamp-2 min-h-[2.7em] text-[clamp(12px,3.4vw,13px)] font-bold leading-tight text-[#3a2c1e]">{puja.name}</h3>
+                <p className="mt-1 flex items-center gap-1 text-[clamp(9.5px,2.7vw,10px)] text-[#8a7a68]"><Clock size={11} aria-hidden="true" />{puja.duration}</p>
+                <div className="mt-2 flex items-center justify-between gap-1.5">
+                  <span className="whitespace-nowrap text-[clamp(13px,3.7vw,14px)] font-extrabold text-[#8c4f17]">{puja.price}</span>
+                  <Link href="/temple-sevas" aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(8px,2.6vw,10px)] py-[clamp(4px,1.4vw,6px)] text-[clamp(9.5px,2.6vw,10px)] font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-5" aria-labelledby="easy-steps-heading">
+        <div className="flex items-center gap-2 px-3">
+          <Sparkles size={16} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
+          <h2 id="easy-steps-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.stepsTitle}</h2>
+        </div>
+        <div className="relative mx-3 mt-3 overflow-hidden rounded-[20px] border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] px-1.5 py-4 shadow-[0_8px_22px_rgba(120,75,15,.08)] min-[360px]:px-2">
+          <CornerFlourish className="pointer-events-none absolute right-1.5 top-1.5 w-7 text-[#d9a441]/35 min-[360px]:w-8" />
+          <div aria-hidden="true" className="absolute left-[17%] right-[17%] top-[38px] border-t border-dashed border-[#e3c48f]" />
+          <div className="relative grid grid-cols-3 gap-0.5 min-[360px]:gap-1">
+            {t.steps.map((step, index) => {
+              const Icon = stepIcons[index];
+              return <div key={step.title} className="flex flex-col items-center px-0.5 text-center min-[360px]:px-1">
+                <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#f0d5a6] bg-gradient-to-b from-[#fff7e8] to-[#ffeac4] text-[#c47a1c] shadow-[0_4px_10px_rgba(200,130,40,.16)]">
+                  <Icon size={19} aria-hidden="true" />
+                  <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-saffron text-[9px] font-bold leading-none text-white ring-2 ring-[#fffaf2]">{index + 1}</span>
+                </span>
+                <h3 className="mt-2 text-balance text-[clamp(10.5px,3vw,11.5px)] font-bold leading-tight text-[#3f2f20]">{step.title}</h3>
+                <p className="mt-1 text-[clamp(8.5px,2.5vw,9.5px)] leading-snug text-[#7a6a57]">{step.detail}</p>
+              </div>;
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6" aria-labelledby="auspicious-days-heading">
+        <div className="flex items-center gap-2 px-3">
+          <CalendarDays size={16} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
+          <h2 id="auspicious-days-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.auspiciousTitle}</h2>
+        </div>
+        <div className="mt-3 space-y-2.5 px-3">
+          {t.festivals.map((festival) => (
+            <div key={festival.name} className="flex items-center gap-[clamp(8px,2.6vw,12px)] rounded-2xl border border-[#f0e1c8] bg-white px-[clamp(9px,2.8vw,12px)] py-[clamp(10px,3vw,12px)] shadow-[0_5px_16px_rgba(120,75,15,.06)]">
+              <div className="grid h-[clamp(42px,12.5vw,48px)] w-[clamp(42px,12.5vw,48px)] shrink-0 place-items-center rounded-xl border border-[#f2d7a8] bg-gradient-to-b from-[#fff6e6] to-[#ffe9c2] text-center leading-none">
+                <span>
+                  <span className="block text-[clamp(14px,4.2vw,16px)] font-extrabold text-[#b9651a]">{festival.day}</span>
+                  <span className="mx-auto mt-0.5 block max-w-[42px] truncate text-[clamp(7px,2.1vw,8px)] font-bold uppercase tracking-wide text-[#a97a3d]">{festival.month}</span>
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-balance break-words text-[clamp(12px,3.5vw,13.5px)] font-bold leading-tight text-[#3f2f20]">{festival.name}</h3>
+                <p className="mt-0.5 break-words text-[clamp(9.5px,2.8vw,10.5px)] leading-snug text-[#8a7a68]">{festival.note}</p>
+              </div>
+              <Link href="/temple-sevas" aria-label={`${t.auspiciousAction} ${festival.name}`} className="shrink-0 whitespace-nowrap rounded-lg border border-[#f0c98a] bg-[#fff6e6] px-[clamp(7px,2.4vw,10px)] py-[clamp(5px,1.6vw,6px)] text-[clamp(9px,2.6vw,10px)] font-bold leading-tight text-[#c06a12] transition hover:border-[#e2a24a] hover:bg-[#ffefcf]">{t.auspiciousAction}</Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-3 mt-6 overflow-hidden rounded-[20px] border border-[#f2cf96] bg-gradient-to-br from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-[clamp(12px,3.8vw,16px)] shadow-[0_8px_22px_rgba(200,120,20,.12)]" aria-labelledby="help-banner-heading">
+        <div className="flex items-start gap-3">
+          <span className="grid h-[clamp(40px,11vw,44px)] w-[clamp(40px,11vw,44px)] shrink-0 place-items-center rounded-full bg-white/80 text-[#d07a14] shadow-sm"><MessageCircle size={20} aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 id="help-banner-heading" className="text-balance text-[clamp(14px,4vw,15px)] font-bold leading-tight text-[#4a3217]">{t.helpTitle}</h2>
+            <p className="mt-1 text-[clamp(10px,2.9vw,11px)] leading-relaxed text-[#7a5b33]">{t.helpText}</p>
+          </div>
+        </div>
+        <div className="mt-3.5 grid grid-cols-2 gap-[clamp(8px,2.5vw,10px)]">
+          <button type="button" className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366] px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105"><MessageCircle size={15} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</button>
+          <button type="button" className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0]"><Phone size={15} aria-hidden="true" className="shrink-0" />{t.helpCall}</button>
+        </div>
+      </section>
+
+      <footer id="contact" className="mt-7 border-t border-[#eedfc6] bg-[#fdf4e4] px-4 pb-8 pt-5 text-center">
+        <div className="flex items-center justify-center gap-2">
+          <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={40} height={40} className="h-10 w-10 object-contain" />
+          <div className="text-left">
+            <p className="font-serif text-base font-bold leading-tight text-[#8c4f17]">SankalpSeva</p>
+            <p className="text-[10px] text-[#8a7a68]">{t.footerTagline}</p>
+          </div>
+        </div>
+        <nav aria-label="Footer" className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-[#6d5740]">
+          <a href="/" className="transition hover:text-saffron">{t.home}</a>
+          <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
+          <a href="#pandits" className="transition hover:text-saffron">{t.pandits}</a>
+          <a href="#about" className="transition hover:text-saffron">{t.about}</a>
+          <a href="#contact" className="transition hover:text-saffron">{t.contact}</a>
+        </nav>
+        <p className="mx-auto max-w-[300px] text-balance text-[10px] leading-relaxed text-[#a08d76]">{t.footerRights}</p>
+      </footer>
     </section>
   </main>;
 }
