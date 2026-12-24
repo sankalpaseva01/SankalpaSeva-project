@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Info, X } from 'lucide-react';
 import { useLanguage } from './language-provider';
 
-const ACK_KEY = 'sankalpseva-disclaimer-ack';
+const REOPEN_INTERVAL_MS = 5 * 60 * 1000;
 
 const copy = {
   en: {
@@ -26,24 +26,17 @@ const copy = {
 export function DisclaimerModal() {
   const { language } = useLanguage();
   const ui = copy[language];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
+  const dismiss = () => setOpen(false);
+
+  // Re-open the popup 5 minutes after it is closed, and again after every close.
+  // Nothing is persisted, so a page refresh remounts this component and shows it again.
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(ACK_KEY) !== '1') setOpen(true);
-    } catch {
-      setOpen(true);
-    }
-  }, []);
-
-  const dismiss = () => {
-    setOpen(false);
-    try {
-      window.sessionStorage.setItem(ACK_KEY, '1');
-    } catch {
-      /* ignore storage failures */
-    }
-  };
+    if (open) return;
+    const timer = window.setTimeout(() => setOpen(true), REOPEN_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
