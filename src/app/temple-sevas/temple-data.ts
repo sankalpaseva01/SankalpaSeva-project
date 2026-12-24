@@ -4,6 +4,8 @@ export type Pooja = {
   nameKn: string;
 };
 
+export const POOJA_PRICE = 10;
+
 export type Temple = {
   slug: string;
   name: string;

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import SevaFilters from './seva-filters';
 import TempleSevasHeader from './temple-sevas-header';
+import BookingSteps from './booking-steps';
 
 export default function TempleSevasClient() {
   const [query, setQuery] = useState('');
@@ -16,5 +17,6 @@ export default function TempleSevasClient() {
       </div>
     </section>
     <SevaFilters query={query} />
+    <BookingSteps />
   </>;
 }

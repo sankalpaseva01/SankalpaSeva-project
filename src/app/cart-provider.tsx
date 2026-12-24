@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   CalendarDays,
@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage, type Language } from './language-provider';
-import { getPoojaName, getTempleName, temples } from './temple-sevas/temple-data';
+import { getPoojaName, getTempleName, POOJA_PRICE, temples } from './temple-sevas/temple-data';
 import type { Pooja, Temple } from './temple-sevas/temple-data';
 
 export type CartItem = { templeSlug: string; poojaId: string; qty: number };
@@ -53,6 +53,13 @@ const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const OPTION_CHARGE = 50;
 const SERVICE_CHARGE = 100;
 
+function cleanCartItems(items: CartItem[]): CartItem[] {
+  return items
+    .filter((item) => item && typeof item.templeSlug === 'string' && typeof item.poojaId === 'string' && Number.isFinite(item.qty) && item.qty >= 1)
+    .map((item) => ({ templeSlug: item.templeSlug, poojaId: item.poojaId, qty: Math.floor(item.qty) }))
+    .filter((item) => temples.find((temple) => temple.slug === item.templeSlug)?.poojas.some((pooja) => pooja.id === item.poojaId));
+}
+
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const KN_MONTHS = ['ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್'];
 const EN_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -67,7 +74,7 @@ const copy = {
     instantPuja: 'Instant Puja',
     instantPujaNote: '(Extra charges)',
     prasada: 'Prasada Delivery Required',
-    buy: 'Buy on WhatsApp',
+    buy: 'Book on WhatsApp',
     remove: 'Remove',
     decrease: 'Decrease',
     increase: 'Increase',
@@ -77,6 +84,8 @@ const copy = {
     chargesTitle: 'Charges Summary',
     serviceCharge: 'Service Charge',
     totalExtra: 'Total Extra Charges',
+    poojaSubtotal: 'Pooja subtotal',
+    orderTotal: 'Order total',
     dateTitle: 'Pooja Date',
     dateRequired: 'Please select a date for your pooja.',
     dateSelected: 'Selected date',
@@ -127,7 +136,7 @@ const copy = {
     instantPuja: 'ತಕ್ಷಣದ ಪೂಜೆ',
     instantPujaNote: '(ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ)',
     prasada: 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ',
-    buy: 'WhatsApp ನಲ್ಲಿ ಖರೀದಿಸಿ',
+    buy: 'WhatsApp ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ',
     remove: 'ತೆಗೆದುಹಾಕಿ',
     decrease: 'ಕಡಿಮೆ ಮಾಡಿ',
     increase: 'ಹೆಚ್ಚಿಸಿ',
@@ -137,6 +146,8 @@ const copy = {
     chargesTitle: 'ಶುಲ್ಕಗಳ ಸಾರಾಂಶ',
     serviceCharge: 'ಸೇವಾ ಶುಲ್ಕ',
     totalExtra: 'ಒಟ್ಟು ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ',
+    poojaSubtotal: 'ಪೂಜೆಯ ಉಪಮೊತ್ತ',
+    orderTotal: 'ಆರ್ಡರ್ ಒಟ್ಟು ಮೊತ್ತ',
     dateTitle: 'ಪೂಜೆ ದಿನಾಂಕ',
     dateRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂಜೆಗಾಗಿ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
     dateSelected: 'ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ',
@@ -281,12 +292,13 @@ export function buildCartWhatsAppMessage(
     if (groupIndex > 0) lines.push('');
     lines.push(`${groupIndex + 1}. ${getTempleName(group.temple, language)}`);
     for (const { item, pooja } of group.entries) {
-      lines.push(`- ${getPoojaName(pooja, language)} x ${item.qty}`);
+      lines.push(`- ${getPoojaName(pooja, language)} x ${item.qty} (₹${POOJA_PRICE} × ${item.qty} = ₹${POOJA_PRICE * item.qty})`);
     }
   });
   lines.push('');
   const extraCharge = (instantPuja ? OPTION_CHARGE : 0) + (prasadaDelivery ? OPTION_CHARGE : 0);
   const totalExtra = extraCharge + SERVICE_CHARGE;
+  const poojaSubtotal = items.reduce((total, item) => total + item.qty * POOJA_PRICE, 0);
   lines.push(
     `${kn ? 'ತಕ್ಷಣದ ಪೂಜೆ' : 'Instant Puja'}: ${
       instantPuja ? (kn ? `ಹೌದು (+ ₹${OPTION_CHARGE})` : `Yes (+ ₹${OPTION_CHARGE})`) : kn ? 'ಇಲ್ಲ' : 'No'
@@ -302,6 +314,8 @@ export function buildCartWhatsAppMessage(
   }
   lines.push(`${kn ? 'ಸೇವಾ ಶುಲ್ಕ' : 'Service Charge'}: ₹${SERVICE_CHARGE}`);
   lines.push(`${kn ? 'ಒಟ್ಟು ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ' : 'Total Extra Charges'}: ₹${totalExtra}`);
+  lines.push(`${kn ? 'ಪೂಜೆಯ ಉಪಮೊತ್ತ' : 'Pooja subtotal'}: ₹${poojaSubtotal}`);
+  lines.push(`${kn ? 'ಆರ್ಡರ್ ಒಟ್ಟು ಮೊತ್ತ' : 'Order total'}: ₹${poojaSubtotal + totalExtra}`);
   const validDevotees = devotees.filter((devotee) => isValidDevotee(devotee));
   if (validDevotees.length > 0) {
     lines.push('');
@@ -322,6 +336,7 @@ export function buildCartWhatsAppMessage(
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const itemsRef = useRef<CartItem[]>([]);
   const [instantPuja, setInstantPuja] = useState(false);
   const [prasadaDelivery, setPrasadaDelivery] = useState(false);
   const [date, setDateState] = useState<string | null>(null);
@@ -330,29 +345,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as Partial<{
+    const restoreCart = () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const saved = (raw ? JSON.parse(raw) : {}) as Partial<{
           items: CartItem[];
           instantPuja: boolean;
           prasadaDelivery: boolean;
           date: string | null;
           devotees: Devotee[];
         }>;
-        if (Array.isArray(saved.items)) {
-          const clean = saved.items
-            .filter((item) => item && typeof item.templeSlug === 'string' && typeof item.poojaId === 'string' && Number.isFinite(item.qty) && item.qty >= 1)
-            .map((item) => ({ templeSlug: item.templeSlug, poojaId: item.poojaId, qty: Math.floor(item.qty) }))
-            .filter((item) => {
-              const temple = temples.find((entry) => entry.slug === item.templeSlug);
-              return !!temple?.poojas.some((pooja) => pooja.id === item.poojaId);
-            });
-          setItems(clean);
-        }
-        if (typeof saved.instantPuja === 'boolean') setInstantPuja(saved.instantPuja);
-        if (typeof saved.prasadaDelivery === 'boolean') setPrasadaDelivery(saved.prasadaDelivery);
-        if (typeof saved.date === 'string' && parseDateKey(saved.date)) setDateState(saved.date);
+        const clean = Array.isArray(saved.items) ? cleanCartItems(saved.items) : [];
+        itemsRef.current = clean;
+        setItems(clean);
+        setInstantPuja(saved.instantPuja === true);
+        setPrasadaDelivery(saved.prasadaDelivery === true);
+        setDateState(typeof saved.date === 'string' && parseDateKey(saved.date) ? saved.date : null);
         if (Array.isArray(saved.devotees)) {
           const cleanDevotees = saved.devotees
             .filter((entry) => entry && typeof entry === 'object' && typeof entry.name === 'string' && typeof entry.phone === 'string' && isValidDevotee(entry))
@@ -369,12 +377,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               return { ...cleaned, id: typeof entry.id === 'string' && entry.id ? entry.id : `dev-${devoteeIndex + 1}` };
             });
           setDevotees(cleanDevotees);
-        }
+        } else setDevotees([]);
+      } catch {
+        /* ignore malformed storage */
       }
-    } catch {
-      /* ignore malformed storage */
-    }
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restoreCart();
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) restoreCart();
+    };
+    restoreCart();
     setHydrated(true);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -389,9 +410,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
 
+  // Save item changes immediately so navigating away cannot discard a recent addition.
+  const updateItems = (update: (current: CartItem[]) => CartItem[]) => {
+    const next = update(itemsRef.current);
+    itemsRef.current = next;
+    setItems(next);
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const saved = stored ? JSON.parse(stored) : {};
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, items: next }));
+    } catch {
+      /* The in-memory cart remains available if storage is unavailable. */
+    }
+  };
+
   const addItems = (nextItems: CartItem[]) => {
-    setItems((current) => {
-      // copy first so the updater stays pure (React StrictMode runs state updaters twice in dev)
+    updateItems((current) => {
       const merged = current.map((item) => ({ ...item }));
       for (const next of nextItems) {
         if (next.qty < 1) continue;
@@ -404,19 +438,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const increase = (templeSlug: string, poojaId: string) => {
-    setItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: item.qty + 1 } : item)));
+    updateItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: item.qty + 1 } : item)));
   };
 
   const decrease = (templeSlug: string, poojaId: string) => {
-    setItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: Math.max(1, item.qty - 1) } : item)));
+    updateItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: Math.max(1, item.qty - 1) } : item)));
   };
 
   const remove = (templeSlug: string, poojaId: string) => {
-    setItems((current) => current.filter((item) => !(item.templeSlug === templeSlug && item.poojaId === poojaId)));
+    updateItems((current) => current.filter((item) => !(item.templeSlug === templeSlug && item.poojaId === poojaId)));
   };
 
   const clearCart = () => {
-    setItems([]);
+    updateItems(() => []);
     setInstantPuja(false);
     setPrasadaDelivery(false);
     setDateState(null);
@@ -869,6 +903,7 @@ function CartDrawer() {
   )}`;
   const extraCharge = (cart.instantPuja ? OPTION_CHARGE : 0) + (cart.prasadaDelivery ? OPTION_CHARGE : 0);
   const totalExtra = extraCharge + SERVICE_CHARGE;
+  const poojaSubtotal = cart.count * POOJA_PRICE;
   const templeGroups = groupCartItemsByTemple(cart.items);
   const editingDevotee = editingId ? cart.devotees.find((entry) => entry.id === editingId) ?? null : null;
   const todayKey = toDateKey(new Date());
@@ -969,7 +1004,9 @@ function CartDrawer() {
                                 <button type="button" onClick={() => cart.increase(item.templeSlug, item.poojaId)} aria-label={`${ui.increase} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a]">
                                   <Plus size={15} aria-hidden="true" />
                                 </button>
+                                <span className="ml-auto text-sm font-bold text-[#a4550e]">₹{POOJA_PRICE * item.qty}</span>
                               </div>
+                              <p className="mt-1 text-xs text-[#7a6a57]">₹{POOJA_PRICE} × {item.qty}</p>
                             </li>
                           );
                         })}
@@ -1079,6 +1116,7 @@ function CartDrawer() {
               <div data-testid="charges-card" className="mt-4 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)] sm:p-4">
                 <h3 className="text-sm font-bold text-[#3f2f20]">{ui.chargesTitle}</h3>
                 <dl className="mt-2.5 space-y-1.5 text-xs text-[#6b5844]">
+                  <div className="flex items-center justify-between gap-3"><dt>{ui.poojaSubtotal}</dt><dd className="font-bold text-[#3f2f20]">₹{poojaSubtotal}</dd></div>
                   {cart.instantPuja && (
                     <div data-testid="charge-instant" className="flex items-start justify-between gap-3">
                       <dt>{ui.instantPuja} {ui.instantPujaNote}:</dt>
@@ -1099,6 +1137,7 @@ function CartDrawer() {
                     <dt>{ui.totalExtra}:</dt>
                     <dd className="shrink-0 text-[#b45309]">₹{totalExtra}</dd>
                   </div>
+                  <div className="flex items-center justify-between gap-3 text-sm font-bold text-[#3f2f20]"><dt>{ui.orderTotal}</dt><dd className="text-[#b45309]">₹{poojaSubtotal + totalExtra}</dd></div>
                 </dl>
               </div>
             </>
@@ -1109,7 +1148,7 @@ function CartDrawer() {
           {cart.items.length > 0 && <p className="mb-1.5 text-center text-xs font-semibold text-[#8a6a3f]">{cart.count} {ui.itemsSelected}</p>}
           {cart.items.length > 0 && (
             <p data-testid="footer-total" className="mb-1.5 text-center text-[11px] font-semibold text-[#8a6a3f]">
-              {ui.serviceCharge}: ₹{SERVICE_CHARGE} · {ui.totalExtra}: ₹{totalExtra}
+              {ui.orderTotal}: ₹{poojaSubtotal + totalExtra}
             </p>
           )}
           {footerHint && (

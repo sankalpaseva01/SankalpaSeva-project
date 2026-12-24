@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Bell, CalendarDays, Check, Clock, Flame, Flower2, Home, Info, Landmark, Menu, MessageCircle, Mic, Phone, Search, ShoppingCart, Sparkles, Star, Users, Video, X } from 'lucide-react';
 import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage, type Language } from './language-provider';
+import OnlinePoojasSection from './online-poojas-section';
 
 const copy = {
   en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas', sevaTitle: 'Temple Sevas', sevaDescription: 'Discover sacred temples and book traditional rituals.', sevaAction: 'Explore temples', closeMenu: 'Close menu', navigation: 'Mobile navigation', searchPlaceholder: 'Search pujas, sevas, temples...', voiceSearch: 'Voice search', notifications: 'Notifications', trust1: 'Verified Priests', trust2: '100% Authentic Rituals', trust3: 'Live Streaming Available', categories: [{ id: 'all', label: 'All Pujas' }, { id: 'temple', label: 'Temple Sevas' }, { id: 'homa', label: 'Homas & Havans' }, { id: 'special', label: 'Special Rituals' }], popularTitle: 'Most Booked Pujas', popularAction: 'View all', book: 'Book', popularPujas: [{ name: 'Satyanarayana Puja', duration: '2 hrs', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'Griha Pravesh Puja', duration: '3 hrs', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'Navagraha Shanti', duration: '2.5 hrs', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'Rudrabhishekam', duration: '2 hrs', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: 'Book in 3 Easy Steps', steps: [{ title: 'Choose Puja', detail: 'Choose from sacred sevas' }, { title: 'Date & Pandit', detail: 'Pick date and verified pandit' }, { title: 'Live & Prasadam', detail: 'Live darshan & home prasadam' }], auspiciousTitle: 'Upcoming Auspicious Days', auspiciousAction: 'Book Now', festivals: [{ day: '14', month: 'Jan', name: 'Makar Sankranti', note: 'Sankranti Special Puja' }, { day: '06', month: 'Mar', name: 'Maha Shivratri', note: 'Rudrabhishekam & Night Puja' }, { day: '04', month: 'Sep', name: 'Ganesh Chaturthi', note: 'Ganesh Puja & Homa' }], helpTitle: 'Need help choosing a Puja?', helpText: 'Talk to our puja experts for free guidance.', helpWhatsApp: 'WhatsApp', helpCall: 'Call Us', helpWhatsAppMessage: 'Namaste! I need help choosing a puja on SankalpSeva.', contact: 'Contact', footerTagline: 'Book Pujas Online', footerRights: '© 2026 SankalpSeva. All rights reserved.' },
@@ -53,6 +54,7 @@ export default function HomePage() {
   const { language } = useLanguage();
   const { count: cartCount, openCart } = useCart();
   const t = copy[language];
+  const onlinePoojasLabel = language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು' : 'Online Poojas';
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -74,7 +76,8 @@ export default function HomePage() {
         <nav aria-label="Main navigation" className="flex items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 text-sm font-semibold shadow-inner shadow-[#8b5b1b]/[.04]">
           <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-2.5 py-2.5 text-white shadow-md shadow-orange-200/70 xl:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden xl:inline">{t.home}</span></a>
           <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.temple}</span></Link>
-          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#pandits"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
+          <Link aria-label={onlinePoojasLabel} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/online-pujas"><Flame size={16} strokeWidth={2}/><span className="hidden xl:inline">{onlinePoojasLabel}</span></Link>
+          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/pandit-booking"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
           <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.about}</span></a>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
@@ -108,6 +111,8 @@ export default function HomePage() {
           <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20"><ArrowRight size={17} /></span>
         </span>
       </Link>
+
+      <OnlinePoojasSection />
 
       <section className="mt-10" aria-labelledby="desktop-popular-pujas-heading">
         <div className="flex items-end justify-between gap-4 px-1">
@@ -215,7 +220,8 @@ export default function HomePage() {
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#6d5740]">
             <a href="/" className="transition hover:text-saffron">{t.home}</a>
             <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
-            <a href="#pandits" className="transition hover:text-saffron">{t.pandits}</a>
+            <Link href="/online-pujas" className="transition hover:text-saffron">{onlinePoojasLabel}</Link>
+            <a href="/pandit-booking" className="transition hover:text-saffron">{t.pandits}</a>
             <a href="#about" className="transition hover:text-saffron">{t.about}</a>
             <a href="#contact-desktop" className="transition hover:text-saffron">{t.contact}</a>
           </nav>
@@ -244,7 +250,8 @@ export default function HomePage() {
             <nav aria-label={t.navigation} className="flex flex-col gap-1 p-3">
               <a href="/" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Home size={18} />{t.home}</a>
               <Link href="/temple-sevas" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Landmark size={18} />{t.temple}</Link>
-              <a href="#pandits" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Users size={18} />{t.pandits}</a>
+              <a href="/pandit-booking" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Users size={18} />{t.pandits}</a>
+              <Link href="/online-pujas" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Flame size={18} />{onlinePoojasLabel}</Link>
               <a href="#about" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Info size={18} />{t.about}</a>
               <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
                 <button type="button" onClick={closeMenu} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron">{t.login}</button>
@@ -300,6 +307,8 @@ export default function HomePage() {
         </div>
         <span className="relative grid h-[clamp(38px,11.3vw,44px)] w-[clamp(38px,11.3vw,44px)] shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-300/60 ring-2 ring-white/70"><ArrowRight size={19} className="h-[clamp(16px,4.6vw,19px)] w-[clamp(16px,4.6vw,19px)]" /></span>
       </Link>
+
+      <OnlinePoojasSection mobile />
 
       <section className="mt-6" aria-labelledby="popular-pujas-heading">
         <div className="flex items-end justify-between gap-2 px-3">
@@ -399,7 +408,8 @@ export default function HomePage() {
         <nav aria-label="Footer" className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-[#6d5740]">
           <a href="/" className="transition hover:text-saffron">{t.home}</a>
           <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
-          <a href="#pandits" className="transition hover:text-saffron">{t.pandits}</a>
+          <Link href="/online-pujas" className="transition hover:text-saffron">{onlinePoojasLabel}</Link>
+          <a href="/pandit-booking" className="transition hover:text-saffron">{t.pandits}</a>
           <a href="#about" className="transition hover:text-saffron">{t.about}</a>
           <a href="#contact" className="transition hover:text-saffron">{t.contact}</a>
         </nav>

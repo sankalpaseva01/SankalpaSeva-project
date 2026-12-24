@@ -7,11 +7,11 @@ import { CalendarDays, ChevronLeft, MapPin, Minus, Plus, ShoppingCart, Sparkles,
 import { useCart } from '../../cart-provider';
 import { LanguageSwitch, useLanguage } from '../../language-provider';
 import type { Temple } from '../temple-data';
-import { getPoojaName } from '../temple-data';
+import { getPoojaName, POOJA_PRICE } from '../temple-data';
 
 export default function TempleDetail({ temple }: { temple: Temple }) {
   const { language } = useLanguage();
-  const { count: cartCount, openCart, addItems } = useCart();
+  const { items: cartItems, count: cartCount, openCart, addItems, increase, decrease } = useCart();
   const [selected, setSelected] = useState<Record<string, number>>({});
   const isKannada = language === 'kn';
   const content = isKannada ? temple.kannada : temple;
@@ -31,6 +31,8 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         noneSelected: 'ಇನ್ನೂ ಯಾವುದೇ ಪೂಜೆಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ.',
         selectedLabel: 'ಪೂಜೆ(ಗಳು) ಆಯ್ಕೆಯಾಗಿವೆ',
         addToCart: 'ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ',
+        inCart: 'ಕಾರ್ಟ್‌ನಲ್ಲಿದೆ',
+        perPuja: 'ಪ್ರತಿ ಪೂಜೆಗೆ',
       }
     : {
         all: 'All Temple Sevas',
@@ -47,9 +49,13 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         noneSelected: 'No poojas selected yet.',
         selectedLabel: 'pooja(s) selected',
         addToCart: 'Add to Cart',
+        inCart: 'In cart',
+        perPuja: 'per puja',
       };
 
   const selectedCount = Object.values(selected).reduce((total, qty) => total + qty, 0);
+  const templeCartCount = cartItems.filter((item) => item.templeSlug === temple.slug).reduce((total, item) => total + item.qty, 0);
+  const cartQuantity = (poojaId: string) => cartItems.find((item) => item.templeSlug === temple.slug && item.poojaId === poojaId)?.qty ?? 0;
 
   const addPooja = (poojaId: string) => {
     setSelected((current) => ({ ...current, [poojaId]: 1 }));
@@ -76,7 +82,6 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
     if (!items.length) return;
     addItems(items);
     setSelected({});
-    openCart();
   };
 
   return <main className="min-h-screen bg-gradient-to-b from-[#fffdf8] to-cream">
@@ -123,13 +128,16 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         <ul className="mt-5 space-y-3">
           {temple.poojas.map((pooja) => {
             const name = getPoojaName(pooja, language);
-            const qty = selected[pooja.id] || 0;
+            const inCart = cartQuantity(pooja.id);
+            const qty = inCart || selected[pooja.id] || 0;
             return <li key={pooja.id} className="flex items-center justify-between gap-2 rounded-2xl border border-[#f0e1c8] bg-white px-3 py-3 shadow-[0_4px_14px_rgba(120,75,15,.05)] sm:gap-3 sm:px-5 sm:py-4">
               <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fff4df] text-[#c47a1c] sm:h-9 sm:w-9"><Sparkles size={16} aria-hidden="true" /></span>
                 <div className="min-w-0">
                   <h3 className="break-words text-sm font-bold leading-snug text-[#3f2f20] sm:text-base">{name}</h3>
                   <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{content.category}</p>
+                  <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{POOJA_PRICE} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
+                  {inCart > 0 && <p className="mt-1 text-xs font-semibold text-[#8a5a1f]">{ui.inCart} · {inCart}</p>}
                 </div>
               </div>
               {qty === 0 ? (
@@ -138,11 +146,11 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                 </button>
               ) : (
                 <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-[#f0d5a6] bg-[#fffaf1] p-0.5 shadow-sm sm:gap-1 sm:p-1">
-                  <button type="button" onClick={() => decreasePooja(pooja.id)} aria-label={`${ui.decrease} ${name}`} className="grid h-7 w-7 place-items-center rounded-full text-[#8a5a1f] transition hover:bg-[#ffefcf] active:scale-95 sm:h-8 sm:w-8">
+                  <button type="button" onClick={() => inCart ? decrease(temple.slug, pooja.id) : decreasePooja(pooja.id)} disabled={inCart === 1} aria-label={`${ui.decrease} ${name}`} className="grid h-7 w-7 place-items-center rounded-full text-[#8a5a1f] transition hover:bg-[#ffefcf] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8">
                     <Minus size={15} aria-hidden="true" />
                   </button>
                   <span aria-live="polite" className="min-w-5 text-center text-sm font-bold text-[#3f2f20] sm:min-w-6">{qty}</span>
-                  <button type="button" onClick={() => increasePooja(pooja.id)} aria-label={`${ui.increase} ${name}`} className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-sm transition hover:brightness-105 active:scale-95 sm:h-8 sm:w-8">
+                  <button type="button" onClick={() => inCart ? increase(temple.slug, pooja.id) : increasePooja(pooja.id)} aria-label={`${ui.increase} ${name}`} className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-sm transition hover:brightness-105 active:scale-95 sm:h-8 sm:w-8">
                     <Plus size={15} aria-hidden="true" />
                   </button>
                 </div>
@@ -152,7 +160,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         </ul>
 
         <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-4 shadow-[0_6px_18px_rgba(200,120,20,.10)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <p className="text-sm font-semibold text-[#6b4a22]" aria-live="polite">{selectedCount === 0 ? ui.noneSelected : `${selectedCount} ${ui.selectedLabel}`}</p>
+          <p className="text-sm font-semibold text-[#6b4a22]" role="status">{selectedCount > 0 ? `${selectedCount} ${ui.selectedLabel}` : templeCartCount > 0 ? `${ui.inCart} · ${templeCartCount}` : ui.noneSelected}</p>
           <button type="button" onClick={handleAddToCart} disabled={selectedCount === 0} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-6 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto">
             <ShoppingCart size={17} aria-hidden="true" />{ui.addToCart}
           </button>
