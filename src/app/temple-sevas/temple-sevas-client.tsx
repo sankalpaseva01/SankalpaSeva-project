@@ -1,0 +1,20 @@
+'use client';
+
+import Image from 'next/image';
+import { useState } from 'react';
+import SevaFilters from './seva-filters';
+import TempleSevasHeader from './temple-sevas-header';
+
+export default function TempleSevasClient() {
+  const [query, setQuery] = useState('');
+
+  return <>
+    <TempleSevasHeader query={query} onQueryChange={setQuery} />
+    <section aria-label="Temple Sevas banner" className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-8 lg:px-12">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] border border-[#ead8b8] bg-[#f3eadb] shadow-[0_10px_26px_rgba(120,75,15,.14)] sm:aspect-[2/1] md:aspect-[3.28/1]">
+        <Image src="/images/temple-sevas-banner.png" alt="Ornate Indian temple beneath a clear sky" fill priority sizes="(max-width: 768px) 100vw, 1440px" className="object-cover object-[62%_42%] md:object-center" />
+      </div>
+    </section>
+    <SevaFilters query={query} />
+  </>;
+}

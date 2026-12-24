@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Bell, CalendarDays, Check, Clock, Flame, Flower2, Home, Info, Landmark, Menu, MessageCircle, Mic, Phone, Search, ShoppingCart, Sparkles, Star, Users, Video, X } from 'lucide-react';
+import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage, type Language } from './language-provider';
 
 const copy = {
@@ -50,6 +51,7 @@ function TempleIllustration({ className = '' }: { className?: string }) {
 
 export default function HomePage() {
   const { language } = useLanguage();
+  const { count: cartCount, openCart } = useCart();
   const t = copy[language];
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
@@ -67,15 +69,15 @@ export default function HomePage() {
 
   return <main className="min-h-screen">
     <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
-      <header className="flex h-28 items-center gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-6 lg:px-8 xl:gap-12">
-        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-[72px] w-[72px] object-contain xl:h-[104px] xl:w-[104px]" /></a>
+      <header className="flex h-28 items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 min-[1360px]:gap-12">
+        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[72px] lg:w-[72px] xl:h-[104px] xl:w-[104px]" /></a>
         <nav aria-label="Main navigation" className="flex items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 text-sm font-semibold shadow-inner shadow-[#8b5b1b]/[.04]">
-          <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-3 py-2.5 text-white shadow-md shadow-orange-200/70 xl:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden xl:inline">{t.home}</span></a>
-          <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.temple}</span></Link>
-          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#pandits"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
-          <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.about}</span></a>
+          <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-2.5 py-2.5 text-white shadow-md shadow-orange-200/70 xl:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden xl:inline">{t.home}</span></a>
+          <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.temple}</span></Link>
+          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#pandits"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
+          <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.about}</span></a>
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">0</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
       </header>
       <div id="home" className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
         <div className="absolute inset-y-0 right-[5%] flex w-[43%] flex-col items-center justify-center px-2 text-center sm:right-[7%] sm:w-[39%]">
@@ -84,6 +86,28 @@ export default function HomePage() {
           <Link href="/temple-sevas" className="mt-3 rounded-lg bg-saffron px-4 py-2 text-[clamp(.65rem,1vw,.95rem)] font-semibold text-white shadow-lg shadow-orange-200/70 transition hover:bg-[#E06C00] sm:mt-5 sm:px-7 sm:py-3">{t.explore}</Link>
         </div>
       </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-[#5a4632]">
+        <span className="inline-flex items-center gap-2"><Check size={15} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust1}</span>
+        <span aria-hidden="true" className="hidden h-4 w-px bg-[#e4d2b4] sm:block" />
+        <span className="inline-flex items-center gap-2"><Check size={15} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust2}</span>
+        <span aria-hidden="true" className="hidden h-4 w-px bg-[#e4d2b4] sm:block" />
+        <span className="inline-flex items-center gap-2"><Check size={15} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust3}</span>
+      </div>
+
+      <Link href="/temple-sevas" className="relative mt-6 flex items-center gap-5 overflow-hidden rounded-3xl border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] px-6 py-6 shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a] xl:gap-8 xl:px-10">
+        <CornerFlourish className="pointer-events-none absolute left-3 top-3 w-10 text-[#d9a441]/45" />
+        <CornerFlourish className="pointer-events-none absolute bottom-3 right-3 w-10 rotate-180 text-[#d9a441]/45" />
+        <TempleIllustration className="relative h-[74px] w-[74px] shrink-0 xl:h-[92px] xl:w-[92px]" />
+        <div className="relative min-w-0 flex-1">
+          <h2 className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.sevaTitle}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#5d4d3d] xl:text-base">{t.sevaDescription}</p>
+        </div>
+        <span className="relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 ring-2 ring-white/70">
+          {t.sevaAction}
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20"><ArrowRight size={17} /></span>
+        </span>
+      </Link>
 
       <section className="mt-10" aria-labelledby="desktop-popular-pujas-heading">
         <div className="flex items-end justify-between gap-4 px-1">
@@ -212,7 +236,7 @@ export default function HomePage() {
           <div className="ml-auto flex shrink-0 items-center gap-0">
             <LanguageSwitch compact withIcon />
             <button type="button" aria-label={t.notifications} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><Bell size={19} /></button>
-            <button type="button" aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} /><span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] text-[9px] font-bold leading-none text-white">0</span></button>
+            <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} /><span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] text-[9px] font-bold leading-none text-white">{cartCount}</span></button>
           </div>
         </div>
         {menuOpen && (

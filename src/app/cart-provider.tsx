@@ -1,0 +1,1041 @@
+'use client';
+
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle,
+  Minus,
+  Pencil,
+  Phone,
+  Plus,
+  ShoppingCart,
+  Trash2,
+  UserPlus,
+  UserRound,
+  Users,
+  X,
+} from 'lucide-react';
+import { useLanguage, type Language } from './language-provider';
+import { getPoojaName, getTempleName, temples } from './temple-sevas/temple-data';
+
+export type CartItem = { templeSlug: string; poojaId: string; qty: number };
+export type Devotee = { id: string; name: string; phone: string; dob: string; nakshatra: string; rashi: string; gotra: string };
+export type DevoteeInput = Omit<Devotee, 'id'>;
+
+export const MAX_DEVOTEES = 5;
+
+const STORAGE_KEY = 'sankalpseva-cart';
+const ORDER_WHATSAPP_NUMBER = '918970904325';
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const KN_MONTHS = ['ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್'];
+const EN_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const KN_WEEKDAYS = ['ಭಾ', 'ಸೋ', 'ಮಂ', 'ಬು', 'ಗು', 'ಶು', 'ಶ'];
+
+const copy = {
+  en: {
+    cartTitle: 'Your Cart',
+    closeCart: 'Close cart',
+    empty: 'Your cart is empty.',
+    emptyHint: 'Choose a temple and add poojas to your cart.',
+    instantPuja: 'Instant Puja',
+    instantPujaNote: '(Extra charges)',
+    prasada: 'Prasada Delivery Required',
+    buy: 'Buy on WhatsApp',
+    remove: 'Remove',
+    decrease: 'Decrease',
+    increase: 'Increase',
+    itemsSelected: 'pooja(s) selected',
+    dateTitle: 'Pooja Date',
+    dateRequired: 'Please select a date for your pooja.',
+    dateSelected: 'Selected date',
+    dateNone: 'No date selected yet',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    selectDate: 'Select',
+    devoteesTitle: 'Devotee Details',
+    devoteesNote: 'Name and phone number are mandatory.',
+    devoteesEmpty: 'No devotee details added yet.',
+    addDevotee: 'Add Devotee Details',
+    addAnother: 'Add Another Person',
+    maxDevotees: 'Maximum 5 persons allowed.',
+    person: 'Person',
+    editDevotee: 'Edit devotee',
+    removeDevotee: 'Remove devotee',
+    modalTitleAdd: 'Add Devotee Details',
+    modalTitleEdit: 'Edit Devotee Details',
+    closeModal: 'Close popup',
+    requiredNote: 'Fields marked * are mandatory. Other details are optional.',
+    nameLabel: 'Full Name',
+    phoneLabel: 'Phone Number',
+    dobLabel: 'Date of Birth',
+    nakshatraLabel: 'Nakshatra',
+    rashiLabel: 'Rashi',
+    gotraLabel: 'Gotra',
+    optionalTag: 'Optional',
+    namePlaceholder: 'Enter full name',
+    phonePlaceholder: 'e.g. +91 98765 43210',
+    nakshatraPlaceholder: 'e.g. Rohini',
+    rashiPlaceholder: 'e.g. Vrishabha',
+    gotraPlaceholder: 'e.g. Kashyapa',
+    errName: 'Please enter your name.',
+    errPhone: 'Please enter a valid phone number (10-15 digits).',
+    save: 'Save Person',
+    saveChanges: 'Save Changes',
+    cancel: 'Cancel',
+    hintPrefix: 'Required to order: ',
+    hintDevotee: 'Add devotee name & phone number',
+    hintDate: 'Select a pooja date',
+    hintJoin: ' and ',
+  },
+  kn: {
+    cartTitle: 'ನಿಮ್ಮ ಕಾರ್ಟ್',
+    closeCart: 'ಕಾರ್ಟ್ ಮುಚ್ಚಿ',
+    empty: 'ನಿಮ್ಮ ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ.',
+    emptyHint: 'ದೇವಾಲಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಮತ್ತು ಪೂಜೆಗಳನ್ನು ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ.',
+    instantPuja: 'ತಕ್ಷಣದ ಪೂಜೆ',
+    instantPujaNote: '(ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ)',
+    prasada: 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ',
+    buy: 'WhatsApp ನಲ್ಲಿ ಖರೀದಿಸಿ',
+    remove: 'ತೆಗೆದುಹಾಕಿ',
+    decrease: 'ಕಡಿಮೆ ಮಾಡಿ',
+    increase: 'ಹೆಚ್ಚಿಸಿ',
+    itemsSelected: 'ಪೂಜೆ(ಗಳು) ಆಯ್ಕೆಯಾಗಿವೆ',
+    dateTitle: 'ಪೂಜೆ ದಿನಾಂಕ',
+    dateRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂಜೆಗಾಗಿ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+    dateSelected: 'ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ',
+    dateNone: 'ಇನ್ನೂ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿಲ್ಲ',
+    prevMonth: 'ಹಿಂದಿನ ತಿಂಗಳು',
+    nextMonth: 'ಮುಂದಿನ ತಿಂಗಳು',
+    selectDate: 'ಆಯ್ಕೆಮಾಡಿ',
+    devoteesTitle: 'ಭಕ್ತರ ವಿವರಗಳು',
+    devoteesNote: 'ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಕಡ್ಡಾಯವಾಗಿದೆ.',
+    devoteesEmpty: 'ಇನ್ನೂ ಭಕ್ತರ ವಿವರಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.',
+    addDevotee: 'ಭಕ್ತರ ವಿವರ ಸೇರಿಸಿ',
+    addAnother: 'ಇನ್ನೊಬ್ಬರ ವಿವರ ಸೇರಿಸಿ',
+    maxDevotees: 'ಗರಿಷ್ಠ 5 ವ್ಯಕ್ತಿಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಬಹುದು.',
+    person: 'ವ್ಯಕ್ತಿ',
+    editDevotee: 'ಭಕ್ತರ ವಿವರ ಸಂಪಾದಿಸಿ',
+    removeDevotee: 'ಭಕ್ತರನ್ನು ತೆಗೆದುಹಾಕಿ',
+    modalTitleAdd: 'ಭಕ್ತರ ವಿವರ ಸೇರಿಸಿ',
+    modalTitleEdit: 'ಭಕ್ತರ ವಿವರ ಸಂಪಾದಿಸಿ',
+    closeModal: 'ಪಾಪ್‌ಅಪ್ ಮುಚ್ಚಿ',
+    requiredNote: '* ಗುರುತಿಸಲಾದ ವಿವರಗಳು ಕಡ್ಡಾಯ. ಇತರ ವಿವರಗಳು ಐಚ್ಛಿಕ.',
+    nameLabel: 'ಪೂರ್ಣ ಹೆಸರು',
+    phoneLabel: 'ಫೋನ್ ಸಂಖ್ಯೆ',
+    dobLabel: 'ಹುಟ್ಟು ದಿನಾಂಕ',
+    nakshatraLabel: 'ನಕ್ಷತ್ರ',
+    rashiLabel: 'ರಾಶಿ',
+    gotraLabel: 'ಗೋತ್ರ',
+    optionalTag: 'ಐಚ್ಛಿಕ',
+    namePlaceholder: 'ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ',
+    phonePlaceholder: 'ಉದಾ. +91 98765 43210',
+    nakshatraPlaceholder: 'ಉದಾ. ರೋಹಿಣಿ',
+    rashiPlaceholder: 'ಉದಾ. ವೃಷಭ',
+    gotraPlaceholder: 'ಉದಾ. ಕಶ್ಯಪ',
+    errName: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+    errPhone: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ (10-15 ಅಂಕಿಗಳು).',
+    save: 'ವ್ಯಕ್ತಿಯನ್ನು ಉಳಿಸಿ',
+    saveChanges: 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ',
+    cancel: 'ರದ್ದುಮಾಡಿ',
+    hintPrefix: 'ಆರ್ಡರ್ ಮಾಡಲು ಅಗತ್ಯವಿದೆ: ',
+    hintDevotee: 'ಭಕ್ತರ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಸೇರಿಸಿ',
+    hintDate: 'ಪೂಜೆ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    hintJoin: ' ಮತ್ತು ',
+  },
+} as const;
+
+export function phoneDigits(phone: string) {
+  return phone.replace(/\D/g, '');
+}
+
+export function isValidPhone(phone: string) {
+  const digits = phoneDigits(phone);
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+export function isValidDevotee(devotee: { name: string; phone: string }) {
+  return devotee.name.trim().length > 0 && isValidPhone(devotee.phone);
+}
+
+function pad2(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+export function toDateKey(date: Date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+export function parseDateKey(key: string) {
+  if (!DATE_KEY_RE.test(key)) return null;
+  const [year, month, day] = key.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return date;
+}
+
+export function formatDateKey(key: string, language: Language) {
+  const date = parseDateKey(key);
+  if (!date) return key;
+  const months = language === 'kn' ? KN_MONTHS : EN_MONTHS;
+  return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function cleanText(value: unknown, max: number) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+function cleanDevoteeInput(input: DevoteeInput): DevoteeInput {
+  const dob = cleanText(input.dob, 10);
+  return {
+    name: cleanText(input.name, 80),
+    phone: cleanText(input.phone, 24),
+    dob: DATE_KEY_RE.test(dob) && parseDateKey(dob) ? dob : '',
+    nakshatra: cleanText(input.nakshatra, 60),
+    rashi: cleanText(input.rashi, 60),
+    gotra: cleanText(input.gotra, 60),
+  };
+}
+
+type CartContextValue = {
+  items: CartItem[];
+  count: number;
+  instantPuja: boolean;
+  prasadaDelivery: boolean;
+  date: string | null;
+  devotees: Devotee[];
+  needsDate: boolean;
+  canBuy: boolean;
+  hydrated: boolean;
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  addItems: (items: CartItem[]) => void;
+  increase: (templeSlug: string, poojaId: string) => void;
+  decrease: (templeSlug: string, poojaId: string) => void;
+  remove: (templeSlug: string, poojaId: string) => void;
+  setInstantPuja: (value: boolean) => void;
+  setPrasadaDelivery: (value: boolean) => void;
+  setDate: (value: string | null) => void;
+  addDevotee: (input: DevoteeInput) => void;
+  updateDevotee: (id: string, input: DevoteeInput) => void;
+  removeDevotee: (id: string) => void;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+export function buildCartWhatsAppMessage(
+  items: CartItem[],
+  instantPuja: boolean,
+  prasadaDelivery: boolean,
+  date: string | null,
+  devotees: Devotee[],
+  language: Language,
+) {
+  const kn = language === 'kn';
+  const lines: string[] = [
+    kn
+      ? 'ನಮಸ್ಕಾರ ಸಂಕಲ್ಪಸೇವಾ! ನಾನು ಈ ಕೆಳಗಿನ ದೇವಾಲಯ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ:'
+      : 'Namaste SankalpSeva! I would like to book the following temple poojas:',
+    '',
+  ];
+  let index = 0;
+  for (const item of items) {
+    const temple = temples.find((entry) => entry.slug === item.templeSlug);
+    const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
+    if (!temple || !pooja) continue;
+    index += 1;
+    lines.push(`${index}. ${getPoojaName(pooja, language)} x ${item.qty} — ${getTempleName(temple, language)}`);
+  }
+  lines.push('');
+  lines.push(
+    `${kn ? 'ತಕ್ಷಣದ ಪೂಜೆ' : 'Instant Puja'}: ${
+      instantPuja
+        ? kn
+          ? 'ಹೌದು (ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಅನ್ವಯಿಸುತ್ತದೆ)'
+          : 'Yes (extra charges apply)'
+        : kn
+          ? 'ಇಲ್ಲ'
+          : 'No'
+    }`,
+  );
+  lines.push(
+    `${kn ? 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ' : 'Prasada Delivery Required'}: ${
+      prasadaDelivery ? (kn ? 'ಹೌದು' : 'Yes') : kn ? 'ಇಲ್ಲ' : 'No'
+    }`,
+  );
+  if ((instantPuja || prasadaDelivery) && date) {
+    lines.push(`${kn ? 'ಪೂಜೆ ದಿನಾಂಕ' : 'Pooja Date'}: ${formatDateKey(date, language)}`);
+  }
+  const validDevotees = devotees.filter((devotee) => isValidDevotee(devotee));
+  if (validDevotees.length > 0) {
+    lines.push('');
+    lines.push(kn ? 'ಭಕ್ತರ ವಿವರಗಳು:' : 'Devotee Details:');
+    validDevotees.forEach((devotee, devoteeIndex) => {
+      const parts: string[] = [];
+      parts.push(`${kn ? 'ಹೆಸರು' : 'Name'}: ${devotee.name.trim()}`);
+      parts.push(`${kn ? 'ಫೋನ್ ಸಂಖ್ಯೆ' : 'Phone'}: ${devotee.phone.trim()}`);
+      if (devotee.dob) parts.push(`${kn ? 'ಹುಟ್ಟು ದಿನಾಂಕ' : 'Date of Birth'}: ${formatDateKey(devotee.dob, language)}`);
+      if (devotee.nakshatra) parts.push(`${kn ? 'ನಕ್ಷತ್ರ' : 'Nakshatra'}: ${devotee.nakshatra.trim()}`);
+      if (devotee.rashi) parts.push(`${kn ? 'ರಾಶಿ' : 'Rashi'}: ${devotee.rashi.trim()}`);
+      if (devotee.gotra) parts.push(`${kn ? 'ಗೋತ್ರ' : 'Gotra'}: ${devotee.gotra.trim()}`);
+      lines.push(`${devoteeIndex + 1}. ${parts.join(' | ')}`);
+    });
+  }
+  return lines.join('\n');
+}
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [instantPuja, setInstantPuja] = useState(false);
+  const [prasadaDelivery, setPrasadaDelivery] = useState(false);
+  const [date, setDateState] = useState<string | null>(null);
+  const [devotees, setDevotees] = useState<Devotee[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as Partial<{
+          items: CartItem[];
+          instantPuja: boolean;
+          prasadaDelivery: boolean;
+          date: string | null;
+          devotees: Devotee[];
+        }>;
+        if (Array.isArray(saved.items)) {
+          const clean = saved.items
+            .filter((item) => item && typeof item.templeSlug === 'string' && typeof item.poojaId === 'string' && Number.isFinite(item.qty) && item.qty >= 1)
+            .map((item) => ({ templeSlug: item.templeSlug, poojaId: item.poojaId, qty: Math.floor(item.qty) }))
+            .filter((item) => {
+              const temple = temples.find((entry) => entry.slug === item.templeSlug);
+              return !!temple?.poojas.some((pooja) => pooja.id === item.poojaId);
+            });
+          setItems(clean);
+        }
+        if (typeof saved.instantPuja === 'boolean') setInstantPuja(saved.instantPuja);
+        if (typeof saved.prasadaDelivery === 'boolean') setPrasadaDelivery(saved.prasadaDelivery);
+        if (typeof saved.date === 'string' && parseDateKey(saved.date)) setDateState(saved.date);
+        if (Array.isArray(saved.devotees)) {
+          const cleanDevotees = saved.devotees
+            .filter((entry) => entry && typeof entry === 'object' && typeof entry.name === 'string' && typeof entry.phone === 'string' && isValidDevotee(entry))
+            .slice(0, MAX_DEVOTEES)
+            .map((entry, devoteeIndex) => {
+              const cleaned = cleanDevoteeInput({
+                name: entry.name,
+                phone: entry.phone,
+                dob: typeof entry.dob === 'string' ? entry.dob : '',
+                nakshatra: typeof entry.nakshatra === 'string' ? entry.nakshatra : '',
+                rashi: typeof entry.rashi === 'string' ? entry.rashi : '',
+                gotra: typeof entry.gotra === 'string' ? entry.gotra : '',
+              });
+              return { ...cleaned, id: typeof entry.id === 'string' && entry.id ? entry.id : `dev-${devoteeIndex + 1}` };
+            });
+          setDevotees(cleanDevotees);
+        }
+      }
+    } catch {
+      /* ignore malformed storage */
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, instantPuja, prasadaDelivery, date, devotees }));
+    } catch {
+      /* ignore storage failures */
+    }
+  }, [hydrated, items, instantPuja, prasadaDelivery, date, devotees]);
+
+  const openCart = () => setIsOpen(true);
+  const closeCart = () => setIsOpen(false);
+
+  const addItems = (nextItems: CartItem[]) => {
+    setItems((current) => {
+      // copy first so the updater stays pure (React StrictMode runs state updaters twice in dev)
+      const merged = current.map((item) => ({ ...item }));
+      for (const next of nextItems) {
+        if (next.qty < 1) continue;
+        const existing = merged.find((item) => item.templeSlug === next.templeSlug && item.poojaId === next.poojaId);
+        if (existing) existing.qty += next.qty;
+        else merged.push({ ...next });
+      }
+      return merged;
+    });
+  };
+
+  const increase = (templeSlug: string, poojaId: string) => {
+    setItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: item.qty + 1 } : item)));
+  };
+
+  const decrease = (templeSlug: string, poojaId: string) => {
+    setItems((current) => current.map((item) => (item.templeSlug === templeSlug && item.poojaId === poojaId ? { ...item, qty: Math.max(1, item.qty - 1) } : item)));
+  };
+
+  const remove = (templeSlug: string, poojaId: string) => {
+    setItems((current) => current.filter((item) => !(item.templeSlug === templeSlug && item.poojaId === poojaId)));
+  };
+
+  const setDate = (value: string | null) => {
+    if (value === null) {
+      setDateState(null);
+      return;
+    }
+    if (parseDateKey(value)) setDateState(value);
+  };
+
+  const addDevotee = (input: DevoteeInput) => {
+    const cleaned = cleanDevoteeInput(input);
+    if (!isValidDevotee(cleaned)) return;
+    const id = `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setDevotees((current) => (current.length >= MAX_DEVOTEES ? current : [...current, { ...cleaned, id }]));
+  };
+
+  const updateDevotee = (id: string, input: DevoteeInput) => {
+    const cleaned = cleanDevoteeInput(input);
+    if (!isValidDevotee(cleaned)) return;
+    setDevotees((current) => current.map((entry) => (entry.id === id ? { ...cleaned, id } : entry)));
+  };
+
+  const removeDevotee = (id: string) => {
+    setDevotees((current) => current.filter((entry) => entry.id !== id));
+  };
+
+  const count = useMemo(() => items.reduce((total, item) => total + item.qty, 0), [items]);
+  const needsDate = instantPuja || prasadaDelivery;
+  const todayKey = toDateKey(new Date());
+  const hasValidDevotee = devotees.some((entry) => isValidDevotee(entry));
+  const dateOk = !!date && date >= todayKey;
+  const canBuy = items.length > 0 && hasValidDevotee && (!needsDate || dateOk);
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items,
+      count,
+      instantPuja,
+      prasadaDelivery,
+      date,
+      devotees,
+      needsDate,
+      canBuy,
+      hydrated,
+      isOpen,
+      openCart,
+      closeCart,
+      addItems,
+      increase,
+      decrease,
+      remove,
+      setInstantPuja,
+      setPrasadaDelivery,
+      setDate,
+      addDevotee,
+      updateDevotee,
+      removeDevotee,
+    }),
+    [items, count, instantPuja, prasadaDelivery, date, devotees, needsDate, canBuy, hydrated, isOpen],
+  );
+
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <CartDrawer />
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) throw new Error('useCart must be used inside CartProvider');
+  return context;
+}
+
+function PoojaCalendar({ date, onSelect }: { date: string | null; onSelect: (dateKey: string) => void }) {
+  const { language } = useLanguage();
+  const ui = copy[language];
+  const now = new Date();
+  const todayKey = toDateKey(now);
+  const [view, setView] = useState(() => {
+    const initial = (date && parseDateKey(date)) || now;
+    return { year: initial.getFullYear(), month: initial.getMonth() };
+  });
+  const monthNames = language === 'kn' ? KN_MONTHS : EN_MONTHS;
+  const weekdays = language === 'kn' ? KN_WEEKDAYS : EN_WEEKDAYS;
+  const firstWeekday = new Date(view.year, view.month, 1).getDay();
+  const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
+  const prevDisabled = view.year < now.getFullYear() || (view.year === now.getFullYear() && view.month <= now.getMonth());
+  const cells: Array<number | null> = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+  ];
+
+  const goPrevMonth = () => {
+    setView((current) => (current.month === 0 ? { year: current.year - 1, month: 11 } : { year: current.year, month: current.month - 1 }));
+  };
+  const goNextMonth = () => {
+    setView((current) => (current.month === 11 ? { year: current.year + 1, month: 0 } : { year: current.year, month: current.month + 1 }));
+  };
+
+  return (
+    <div data-testid="pooja-calendar" className="mt-3 rounded-2xl border border-[#f0d5a6] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.07)] sm:p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#3f2f20]">
+          <CalendarDays size={16} className="shrink-0 text-saffron" aria-hidden="true" />
+          <span className="truncate">{ui.dateTitle}</span>
+          <span className="text-[#c2410c]" aria-hidden="true">*</span>
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={goPrevMonth}
+            disabled={prevDisabled}
+            aria-label={ui.prevMonth}
+            data-testid="cal-prev"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={goNextMonth}
+            aria-label={ui.nextMonth}
+            data-testid="cal-next"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] hover:text-saffron"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      {!date && <p className="mt-2 text-[11px] font-semibold leading-snug text-[#c2410c]">{ui.dateRequired}</p>}
+      <p data-testid="cal-month" aria-live="polite" className="mt-2.5 text-center text-sm font-bold text-[#8a5a1f]">
+        {`${monthNames[view.month]} ${view.year}`}
+      </p>
+      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wide text-[#a08d76]">
+        {weekdays.map((weekday) => (
+          <span key={weekday} className="py-1">{weekday}</span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {cells.map((day, cellIndex) => {
+          if (day === null) return <span key={`blank-${cellIndex}`} aria-hidden="true" />;
+          const dateKey = `${view.year}-${pad2(view.month + 1)}-${pad2(day)}`;
+          const dayDisabled = dateKey < todayKey;
+          const selected = date === dateKey;
+          return (
+            <button
+              key={dateKey}
+              type="button"
+              disabled={dayDisabled}
+              onClick={() => onSelect(dateKey)}
+              aria-label={`${ui.selectDate} ${formatDateKey(dateKey, language)}`}
+              aria-pressed={selected}
+              data-testid="cal-day"
+              data-date={dateKey}
+              className={`grid h-9 place-items-center rounded-lg text-xs font-bold transition ${
+                selected
+                  ? 'bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-200/70'
+                  : dayDisabled
+                    ? 'cursor-not-allowed text-[#cdbfae]'
+                    : `text-[#4a3a29] hover:bg-[#fff1d9] hover:text-saffron ${dateKey === todayKey ? 'ring-1 ring-[#e3b25a]' : ''}`
+              }`}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+      <p data-testid="pooja-date-selected" aria-live="polite" className="mt-2.5 rounded-xl bg-[#fffaf1] px-3 py-2 text-center text-xs font-semibold text-[#6b5844]">
+        {date ? `${ui.dateSelected}: ${formatDateKey(date, language)}` : ui.dateNone}
+      </p>
+    </div>
+  );
+}
+
+function DevoteeModal({
+  editing,
+  onClose,
+  onSave,
+}: {
+  editing: Devotee | null;
+  onClose: () => void;
+  onSave: (input: DevoteeInput) => void;
+}) {
+  const { language } = useLanguage();
+  const ui = copy[language];
+  const [name, setName] = useState(editing?.name ?? '');
+  const [phone, setPhone] = useState(editing?.phone ?? '');
+  const [dob, setDob] = useState(editing?.dob ?? '');
+  const [nakshatra, setNakshatra] = useState(editing?.nakshatra ?? '');
+  const [rashi, setRashi] = useState(editing?.rashi ?? '');
+  const [gotra, setGotra] = useState(editing?.gotra ?? '');
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
+  const todayKey = toDateKey(new Date());
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors: { name?: string; phone?: string } = {};
+    if (!name.trim()) nextErrors.name = ui.errName;
+    if (!isValidPhone(phone)) nextErrors.phone = ui.errPhone;
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.phone) return;
+    onSave({
+      name: name.trim(),
+      phone: phone.trim(),
+      dob: DATE_KEY_RE.test(dob) && parseDateKey(dob) ? dob : '',
+      nakshatra: nakshatra.trim(),
+      rashi: rashi.trim(),
+      gotra: gotra.trim(),
+    });
+  };
+
+  const inputClass = (invalid: boolean) =>
+    `h-11 w-full rounded-xl border bg-white px-3 text-sm text-ink outline-none transition placeholder:text-[#a3947f] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50 ${
+      invalid ? 'border-[#d0664a]' : 'border-[#eadcc4]'
+    }`;
+
+  return (
+    <div className="fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6">
+      <button
+        type="button"
+        aria-label={ui.closeModal}
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full bg-[#1f1a17]/55 backdrop-blur-[2px]"
+      />
+      <div
+        id="devotee-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="devotee-modal-title"
+        data-testid="devotee-modal"
+        className="relative flex max-h-[92vh] w-full max-w-[520px] flex-col overflow-hidden rounded-[22px] border border-[#ecd9b8] bg-[#fffaf2] shadow-[0_22px_60px_rgba(60,35,5,.32)]"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-[#f0e1c8] bg-[#fff5e2] px-4 py-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ffefcf] text-[#c06a12]">
+              <UserRound size={18} aria-hidden="true" />
+            </span>
+            <h2 id="devotee-modal-title" className="truncate font-serif text-lg font-bold leading-tight text-[#3f2f20] sm:text-xl">
+              {editing ? ui.modalTitleEdit : ui.modalTitleAdd}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={ui.closeModal}
+            data-testid="devotee-close"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#ead8b8] bg-white text-[#6d5740] transition hover:border-[#e3b25a] hover:text-saffron"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4 sm:px-5">
+            <p className="rounded-xl bg-[#fff7e8] px-3 py-2 text-xs leading-relaxed text-[#7a5a2e]">{ui.requiredNote}</p>
+
+            <div>
+              <label htmlFor="devotee-name" className="mb-1.5 block text-xs font-bold text-[#5b4a36]">
+                {ui.nameLabel} <span className="text-[#c2410c]" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="devotee-name"
+                name="name"
+                data-testid="devotee-input-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  if (errors.name) setErrors((current) => ({ ...current, name: undefined }));
+                }}
+                placeholder={ui.namePlaceholder}
+                aria-required="true"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'devotee-name-error' : undefined}
+                className={inputClass(!!errors.name)}
+              />
+              {errors.name && (
+                <p id="devotee-name-error" data-testid="devotee-name-error" role="alert" className="mt-1 text-[11px] font-semibold text-[#c2410c]">
+                  {errors.name}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="devotee-phone" className="mb-1.5 block text-xs font-bold text-[#5b4a36]">
+                {ui.phoneLabel} <span className="text-[#c2410c]" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="devotee-phone"
+                name="phone"
+                data-testid="devotee-input-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  if (errors.phone) setErrors((current) => ({ ...current, phone: undefined }));
+                }}
+                placeholder={ui.phonePlaceholder}
+                aria-required="true"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'devotee-phone-error' : undefined}
+                className={inputClass(!!errors.phone)}
+              />
+              {errors.phone && (
+                <p id="devotee-phone-error" data-testid="devotee-phone-error" role="alert" className="mt-1 text-[11px] font-semibold text-[#c2410c]">
+                  {errors.phone}
+                </p>
+              )}
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="devotee-dob" className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5b4a36]">
+                  {ui.dobLabel}{' '}
+                  <span className="rounded-full bg-[#f3eadb] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#8a6a3f]">{ui.optionalTag}</span>
+                </label>
+                <input
+                  id="devotee-dob"
+                  name="dob"
+                  data-testid="devotee-input-dob"
+                  type="date"
+                  max={todayKey}
+                  value={dob}
+                  onChange={(event) => setDob(event.target.value)}
+                  className={inputClass(false)}
+                />
+              </div>
+              <div>
+                <label htmlFor="devotee-nakshatra" className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5b4a36]">
+                  {ui.nakshatraLabel}{' '}
+                  <span className="rounded-full bg-[#f3eadb] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#8a6a3f]">{ui.optionalTag}</span>
+                </label>
+                <input
+                  id="devotee-nakshatra"
+                  name="nakshatra"
+                  data-testid="devotee-input-nakshatra"
+                  type="text"
+                  value={nakshatra}
+                  onChange={(event) => setNakshatra(event.target.value)}
+                  placeholder={ui.nakshatraPlaceholder}
+                  className={inputClass(false)}
+                />
+              </div>
+              <div>
+                <label htmlFor="devotee-rashi" className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5b4a36]">
+                  {ui.rashiLabel}{' '}
+                  <span className="rounded-full bg-[#f3eadb] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#8a6a3f]">{ui.optionalTag}</span>
+                </label>
+                <input
+                  id="devotee-rashi"
+                  name="rashi"
+                  data-testid="devotee-input-rashi"
+                  type="text"
+                  value={rashi}
+                  onChange={(event) => setRashi(event.target.value)}
+                  placeholder={ui.rashiPlaceholder}
+                  className={inputClass(false)}
+                />
+              </div>
+              <div>
+                <label htmlFor="devotee-gotra" className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#5b4a36]">
+                  {ui.gotraLabel}{' '}
+                  <span className="rounded-full bg-[#f3eadb] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#8a6a3f]">{ui.optionalTag}</span>
+                </label>
+                <input
+                  id="devotee-gotra"
+                  name="gotra"
+                  data-testid="devotee-input-gotra"
+                  type="text"
+                  value={gotra}
+                  onChange={(event) => setGotra(event.target.value)}
+                  placeholder={ui.gotraPlaceholder}
+                  className={inputClass(false)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-[#f0e1c8] bg-[#fffdf8] px-4 py-3.5 min-[340px]:flex-row sm:px-5">
+            <button
+              type="button"
+              onClick={onClose}
+              data-testid="devotee-cancel"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#e6d4b6] bg-white px-4 py-2.5 text-sm font-bold text-[#6d5740] shadow-sm transition hover:border-[#e3b25a] hover:text-saffron min-[340px]:flex-1"
+            >
+              {ui.cancel}
+            </button>
+            <button
+              type="submit"
+              data-testid="devotee-save"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99] min-[340px]:flex-[1.5]"
+            >
+              <UserPlus size={16} aria-hidden="true" />
+              {editing ? ui.saveChanges : ui.save}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function CartDrawer() {
+  const { language } = useLanguage();
+  const cart = useCart();
+  const ui = copy[language];
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!cart.isOpen) {
+      setFormOpen(false);
+      setEditingId(null);
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (formOpen) {
+          setFormOpen(false);
+          setEditingId(null);
+        } else {
+          cart.closeCart();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [cart.isOpen, formOpen]);
+
+  if (!cart.isOpen) return null;
+
+  const whatsappUrl = `https://wa.me/${ORDER_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language),
+  )}`;
+  const editingDevotee = editingId ? cart.devotees.find((entry) => entry.id === editingId) ?? null : null;
+  const todayKey = toDateKey(new Date());
+  const missingDate = cart.needsDate && !(cart.date && cart.date >= todayKey);
+  const missingDevotee = !cart.devotees.some((entry) => isValidDevotee(entry));
+  const missingHints: string[] = [];
+  if (missingDevotee) missingHints.push(ui.hintDevotee);
+  if (missingDate) missingHints.push(ui.hintDate);
+  const footerHint = cart.items.length > 0 && missingHints.length > 0 ? `${ui.hintPrefix}${missingHints.join(ui.hintJoin)}` : '';
+
+  const openAddDevotee = () => {
+    setEditingId(null);
+    setFormOpen(true);
+  };
+  const openEditDevotee = (id: string) => {
+    setEditingId(id);
+    setFormOpen(true);
+  };
+  const closeDevoteeModal = () => {
+    setFormOpen(false);
+    setEditingId(null);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[80]">
+      <button type="button" aria-label={ui.closeCart} onClick={cart.closeCart} className="absolute inset-0 h-full w-full bg-[#1f1a17]/45 backdrop-blur-[2px]" />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={ui.cartTitle}
+        className="absolute inset-y-0 right-0 flex h-full w-full max-w-[420px] flex-col border-l border-[#ecd9b8] bg-[#fffaf2] shadow-[-12px_0_40px_rgba(120,75,15,.18)]"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-[#f0e1c8] px-4 py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ffefcf] text-[#c06a12]"><ShoppingCart size={18} aria-hidden="true" /></span>
+            <h2 className="truncate font-serif text-xl font-bold leading-tight text-[#3f2f20]">{ui.cartTitle}</h2>
+            <span className="shrink-0 rounded-full bg-saffron px-2 py-0.5 text-[11px] font-bold leading-none text-white">{cart.count}</span>
+          </div>
+          <button type="button" onClick={cart.closeCart} aria-label={ui.closeCart} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#ead8b8] bg-white text-[#6d5740] transition hover:border-[#e3b25a] hover:text-saffron">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          {cart.items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#e3c48f] bg-white/70 px-4 py-10 text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#fff1d6] text-[#c47a1c]"><ShoppingCart size={22} aria-hidden="true" /></span>
+              <p className="mt-3 text-sm font-bold text-[#3f2f20]">{ui.empty}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#8a7a68]">{ui.emptyHint}</p>
+            </div>
+          ) : (
+            <>
+              <ul className="space-y-3">
+                {cart.items.map((item) => {
+                  const temple = temples.find((entry) => entry.slug === item.templeSlug);
+                  const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
+                  if (!temple || !pooja) return null;
+                  const templeName = getTempleName(temple, language);
+                  const poojaName = getPoojaName(pooja, language);
+                  const key = `${item.templeSlug}:${item.poojaId}`;
+                  return (
+                    <li key={key} data-testid="cart-item" data-temple={item.templeSlug} data-pooja={item.poojaId} className="rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.06)]">
+                      <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[#b07a2a]">{templeName}</p>
+                      <div className="mt-1 flex items-start justify-between gap-3">
+                        <h3 className="min-w-0 text-base font-bold leading-tight text-[#3f2f20]">{poojaName}</h3>
+                        <button type="button" onClick={() => cart.remove(item.templeSlug, item.poojaId)} aria-label={`${ui.remove} ${poojaName}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#b0684a] transition hover:bg-[#fff0ea] hover:text-[#c2410c]">
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button type="button" onClick={() => cart.decrease(item.templeSlug, item.poojaId)} disabled={item.qty <= 1} aria-label={`${ui.decrease} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] disabled:cursor-not-allowed disabled:opacity-40">
+                          <Minus size={15} aria-hidden="true" />
+                        </button>
+                        <span aria-live="polite" className="min-w-8 text-center text-sm font-bold text-[#3f2f20]">{item.qty}</span>
+                        <button type="button" onClick={() => cart.increase(item.templeSlug, item.poojaId)} aria-label={`${ui.increase} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a]">
+                          <Plus size={15} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-4 space-y-2.5">
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
+                  <input type="checkbox" data-testid="opt-instant" checked={cart.instantPuja} onChange={(event) => cart.setInstantPuja(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF7A00]" />
+                  <span className="min-w-0 text-sm font-bold leading-snug text-[#3f2f20]">
+                    {ui.instantPuja} <span className="font-semibold text-[#b07a2a]">{ui.instantPujaNote}</span>
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
+                  <input type="checkbox" data-testid="opt-prasada" checked={cart.prasadaDelivery} onChange={(event) => cart.setPrasadaDelivery(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF7A00]" />
+                  <span className="min-w-0 text-sm font-bold leading-snug text-[#3f2f20]">{ui.prasada}</span>
+                </label>
+              </div>
+
+              {cart.needsDate && <PoojaCalendar date={cart.date} onSelect={(value) => cart.setDate(value)} />}
+
+              <section aria-labelledby="devotee-details-heading" data-testid="devotee-section" className="mt-4 rounded-2xl border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)] sm:p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#ffefcf] text-[#c06a12]"><Users size={16} aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                      <h3 id="devotee-details-heading" className="text-sm font-bold leading-tight text-[#3f2f20]">
+                        {ui.devoteesTitle} <span className="text-[#c2410c]" aria-hidden="true">*</span>
+                      </h3>
+                      <p className="mt-0.5 text-[11px] leading-snug text-[#7a6a57]">{ui.devoteesNote}</p>
+                    </div>
+                  </div>
+                  <span data-testid="devotee-count" className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] font-bold text-[#8a5a1f] ring-1 ring-[#f0d5a6]">
+                    {cart.devotees.length}/{MAX_DEVOTEES}
+                  </span>
+                </div>
+
+                {cart.devotees.length === 0 ? (
+                  <p className="mt-3 rounded-xl border border-dashed border-[#e3c48f] bg-white/70 px-3 py-3 text-center text-xs font-medium text-[#8a7a68]">{ui.devoteesEmpty}</p>
+                ) : (
+                  <ul className="mt-3 space-y-2.5">
+                    {cart.devotees.map((person, index) => (
+                      <li key={person.id} data-testid="devotee-card" data-devotee-id={person.id} className="rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_4px_14px_rgba(120,75,15,.05)]">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#b07a2a]">{ui.person} {index + 1}</p>
+                            <h4 data-testid="devotee-name" className="break-words text-sm font-bold leading-snug text-[#3f2f20]">{person.name}</h4>
+                            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#5c4a36]">
+                              <Phone size={12} className="shrink-0 text-saffron" aria-hidden="true" />
+                              <span data-testid="devotee-phone" className="break-all">{person.phone}</span>
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openEditDevotee(person.id)}
+                              aria-label={`${ui.editDevotee} ${person.name}`}
+                              data-testid="devotee-edit"
+                              className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] hover:text-saffron"
+                            >
+                              <Pencil size={14} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => cart.removeDevotee(person.id)}
+                              aria-label={`${ui.removeDevotee} ${person.name}`}
+                              data-testid="devotee-remove"
+                              className="grid h-8 w-8 place-items-center rounded-lg text-[#b0684a] transition hover:bg-[#fff0ea] hover:text-[#c2410c]"
+                            >
+                              <Trash2 size={15} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                        {(person.dob || person.nakshatra || person.rashi || person.gotra) && (
+                          <dl data-testid="devotee-optional" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-[#f5ecdd] pt-2 text-[11px] leading-snug text-[#7a6a57]">
+                            {person.dob && <div><dt className="inline font-bold text-[#8a6a3f]">{ui.dobLabel}: </dt><dd className="inline">{formatDateKey(person.dob, language)}</dd></div>}
+                            {person.nakshatra && <div><dt className="inline font-bold text-[#8a6a3f]">{ui.nakshatraLabel}: </dt><dd className="inline">{person.nakshatra}</dd></div>}
+                            {person.rashi && <div><dt className="inline font-bold text-[#8a6a3f]">{ui.rashiLabel}: </dt><dd className="inline">{person.rashi}</dd></div>}
+                            {person.gotra && <div><dt className="inline font-bold text-[#8a6a3f]">{ui.gotraLabel}: </dt><dd className="inline">{person.gotra}</dd></div>}
+                          </dl>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <button
+                  type="button"
+                  onClick={openAddDevotee}
+                  disabled={cart.devotees.length >= MAX_DEVOTEES}
+                  data-testid="devotee-add"
+                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#e3b25a] bg-[#fff7e8] px-4 py-2.5 text-sm font-bold text-[#a4550e] shadow-sm transition hover:bg-[#ffefcf] disabled:cursor-not-allowed disabled:border-[#ead8b8] disabled:bg-[#faf3e7] disabled:text-[#b3a493]"
+                >
+                  <UserPlus size={16} aria-hidden="true" />
+                  {cart.devotees.length === 0 ? ui.addDevotee : ui.addAnother}
+                </button>
+                {cart.devotees.length >= MAX_DEVOTEES && (
+                  <p data-testid="devotee-max-note" className="mt-2 text-center text-[11px] font-semibold text-[#a4550e]">{ui.maxDevotees}</p>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+
+        <div className="border-t border-[#f0e1c8] bg-[#fff5e2] px-4 py-4">
+          {cart.items.length > 0 && <p className="mb-1.5 text-center text-xs font-semibold text-[#8a6a3f]">{cart.count} {ui.itemsSelected}</p>}
+          {footerHint && (
+            <p data-testid="buy-hint" className="mb-2 text-center text-[11px] font-semibold leading-snug text-[#b45309]">{footerHint}</p>
+          )}
+          {cart.canBuy ? (
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="buy-link" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99]">
+              <MessageCircle size={18} aria-hidden="true" /> {ui.buy}
+            </a>
+          ) : (
+            <button type="button" disabled data-testid="buy-disabled" className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold leading-tight text-white opacity-50 shadow-sm">
+              <MessageCircle size={18} aria-hidden="true" /> {ui.buy}
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {formOpen && (
+        <DevoteeModal
+          key={editingDevotee?.id ?? 'new'}
+          editing={editingDevotee}
+          onClose={closeDevoteeModal}
+          onSave={(input) => {
+            if (editingDevotee) cart.updateDevotee(editingDevotee.id, input);
+            else cart.addDevotee(input);
+            closeDevoteeModal();
+          }}
+        />
+      )}
+    </div>
+  );
+}

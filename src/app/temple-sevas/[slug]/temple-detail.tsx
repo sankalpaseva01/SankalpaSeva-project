@@ -2,29 +2,162 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays, ChevronLeft, MapPin, Sparkles, Star } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, ChevronLeft, MapPin, Minus, Plus, ShoppingCart, Sparkles, Star } from 'lucide-react';
+import { useCart } from '../../cart-provider';
 import { LanguageSwitch, useLanguage } from '../../language-provider';
 import type { Temple } from '../temple-data';
+import { getPoojaName } from '../temple-data';
 
 export default function TempleDetail({ temple }: { temple: Temple }) {
   const { language } = useLanguage();
+  const { count: cartCount, openCart, addItems } = useCart();
+  const [selected, setSelected] = useState<Record<string, number>>({});
   const isKannada = language === 'kn';
   const content = isKannada ? temple.kannada : temple;
   const ui = isKannada
-    ? { all: 'ಎಲ್ಲಾ ದೇವಾಲಯ ಸೇವೆಗಳು', type: 'ದೇವಾಲಯ ಸೇವೆ', featured: 'ವಿಶೇಷ ಪೂಜೆ', info: `${content.name} ನಲ್ಲಿ ಲಭ್ಯವಿರುವ ಈ ಸೇವೆ ಮತ್ತು ಇತರ ದೇವಾಲಯ ಪೂಜೆಗಳನ್ನು ನೋಡಿ.` }
-    : { all: 'All Temple Sevas', type: 'Temple Seva', featured: 'Featured Pooja', info: `Explore this seva and other temple rituals available at ${content.name}.` };
+    ? {
+        all: 'ಎಲ್ಲಾ ದೇವಾಲಯ ಸೇವೆಗಳು',
+        type: 'ದೇವಾಲಯ ಸೇವೆ',
+        featured: 'ವಿಶೇಷ ಪೂಜೆ',
+        info: `${content.name} ನಲ್ಲಿ ಲಭ್ಯವಿರುವ ಈ ಸೇವೆ ಮತ್ತು ಇತರ ದೇವಾಲಯ ಪೂಜೆಗಳನ್ನು ನೋಡಿ.`,
+        home: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ',
+        cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್',
+        poojasTitle: 'ಲಭ್ಯವಿರುವ ಪೂಜೆಗಳು',
+        poojasSubtitle: 'ನಿಮ್ಮ ಸೇವೆಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ, ಪ್ರಮಾಣವನ್ನು ಹೊಂದಿಸಿ, ನಂತರ ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ.',
+        add: 'ಸೇರಿಸಿ',
+        decrease: 'ಕಡಿಮೆ ಮಾಡಿ',
+        increase: 'ಹೆಚ್ಚಿಸಿ',
+        noneSelected: 'ಇನ್ನೂ ಯಾವುದೇ ಪೂಜೆಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿಲ್ಲ.',
+        selectedLabel: 'ಪೂಜೆ(ಗಳು) ಆಯ್ಕೆಯಾಗಿವೆ',
+        addToCart: 'ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ',
+      }
+    : {
+        all: 'All Temple Sevas',
+        type: 'Temple Seva',
+        featured: 'Featured Pooja',
+        info: `Explore this seva and other temple rituals available at ${content.name}.`,
+        home: 'SankalpSeva home',
+        cart: 'Shopping cart',
+        poojasTitle: 'Available Poojas',
+        poojasSubtitle: 'Choose your sevas, set the quantity, then add them to your cart.',
+        add: 'Add',
+        decrease: 'Decrease',
+        increase: 'Increase',
+        noneSelected: 'No poojas selected yet.',
+        selectedLabel: 'pooja(s) selected',
+        addToCart: 'Add to Cart',
+      };
+
+  const selectedCount = Object.values(selected).reduce((total, qty) => total + qty, 0);
+
+  const addPooja = (poojaId: string) => {
+    setSelected((current) => ({ ...current, [poojaId]: 1 }));
+  };
+
+  const increasePooja = (poojaId: string) => {
+    setSelected((current) => ({ ...current, [poojaId]: (current[poojaId] || 0) + 1 }));
+  };
+
+  const decreasePooja = (poojaId: string) => {
+    setSelected((current) => {
+      const next = { ...current };
+      const value = (next[poojaId] || 0) - 1;
+      if (value <= 0) delete next[poojaId];
+      else next[poojaId] = value;
+      return next;
+    });
+  };
+
+  const handleAddToCart = () => {
+    const items = Object.entries(selected)
+      .filter(([, qty]) => qty > 0)
+      .map(([poojaId, qty]) => ({ templeSlug: temple.slug, poojaId, qty }));
+    if (!items.length) return;
+    addItems(items);
+    setSelected({});
+    openCart();
+  };
 
   return <main className="min-h-screen bg-gradient-to-b from-[#fffdf8] to-cream">
-    <header className="mx-auto flex h-20 max-w-[1100px] items-center justify-between gap-2 px-3 sm:h-24 sm:px-8"><Link href="/" aria-label="SankalpSeva home" className="shrink-0"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={76} height={76} priority className="h-[68px] w-[68px] object-contain"/></Link><Link href="/temple-sevas" className="inline-flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-2 text-xs font-semibold text-[#695743] transition hover:bg-white hover:text-saffron sm:px-2 sm:text-sm"><ChevronLeft size={18} className="shrink-0"/><span className="truncate">{ui.all}</span></Link><LanguageSwitch compact/></header>
-    <article className="mx-auto grid max-w-[1100px] overflow-hidden rounded-2xl border border-[#f0e7d8] bg-white shadow-warm md:grid-cols-[1.05fr_.95fr]">
-      <div className="relative aspect-[1.3/1] min-h-64 bg-[#f3eadb] md:aspect-auto md:min-h-[500px]"><Image src={temple.image} alt={content.name} fill priority sizes="(max-width: 768px) 100vw, 55vw" className="object-cover"/></div>
-      <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
-        <span className="mb-5 w-fit rounded-full bg-[#fff5e2] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#96620b]">{ui.type}</span>
-        <div className="flex items-start justify-between gap-3"><h1 className="text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{content.name}</h1><span aria-label={`${isKannada ? 'ರೇಟಿಂಗ್' : 'Rating'} ${temple.rating}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#fff7df] px-2.5 py-1.5 text-sm font-bold text-[#9a6b00]"><Star size={16} fill="currentColor"/>{temple.rating.toFixed(1)}</span></div>
-        <p className="mt-4 text-base leading-relaxed text-muted">{content.description}</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="flex items-center gap-2 rounded-xl border border-[#efe6d7] bg-[#fffaf1] p-3 text-sm font-medium text-[#51483f]"><MapPin size={17} className="text-saffron"/>{content.location}</div><div className="flex items-center gap-2 rounded-xl border border-[#efe6d7] bg-[#fffaf1] p-3 text-sm font-medium text-[#51483f]"><CalendarDays size={17} className="text-saffron"/>{content.availability}</div></div>
-        <section className="mt-6 rounded-xl border border-[#f0e7d8] bg-gradient-to-br from-white to-[#fffaf1] p-4 sm:p-5"><h2 className="text-sm font-bold uppercase tracking-wide text-[#756249]">{ui.featured}</h2><div className="mt-2 flex items-center gap-2 text-lg font-bold text-ink"><Sparkles size={18} className="text-gold"/>{content.featuredPuja}</div><p className="mt-2 text-sm leading-relaxed text-muted">{ui.info}</p></section>
+    <header className="mobile-header-bg sticky top-0 z-40 border-b border-[#e9d6b4] shadow-[0_6px_18px_rgba(138,90,25,.08)]">
+      <div className="mx-auto flex h-20 max-w-[1180px] items-center gap-2 px-3 sm:gap-3 sm:px-6 md:h-24 md:px-8">
+        <Link href="/" aria-label={ui.home} className="shrink-0">
+          <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={76} height={76} priority className="h-12 w-12 object-contain sm:h-16 sm:w-16 md:h-[68px] md:w-[68px]" />
+        </Link>
+        <Link href="/temple-sevas" className="inline-flex min-w-0 flex-1 items-center gap-1 rounded-lg px-1.5 py-2 text-xs font-semibold text-[#695743] transition hover:bg-white hover:text-saffron sm:px-2 sm:text-sm md:flex-none">
+          <ChevronLeft size={18} className="shrink-0" aria-hidden="true" />
+          <span className="truncate">{ui.all}</span>
+        </Link>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <LanguageSwitch compact />
+          <button type="button" aria-label={ui.cart} onClick={openCart} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron sm:h-10 sm:w-10">
+            <ShoppingCart size={18} aria-hidden="true" />
+            {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-saffron px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#fdf7ea]">{cartCount}</span>}
+          </button>
+        </div>
       </div>
-    </article>
+    </header>
+
+    <div className="mx-auto max-w-[1180px] px-3 pb-12 pt-4 sm:px-8 sm:pt-5 lg:px-12">
+      <article className="grid grid-cols-1 overflow-hidden rounded-[22px] border border-[#f0e1c8] bg-white shadow-[0_10px_30px_rgba(120,75,15,.09)] md:grid-cols-[1.05fr_.95fr]">
+        <div className="relative aspect-[1.3/1] w-full overflow-hidden bg-[#f3eadb] md:aspect-auto md:min-h-[500px]"><Image src={temple.image} alt={content.name} fill priority sizes="(max-width: 768px) 100vw, 55vw" className="object-cover"/></div>
+        <div className="flex min-w-0 flex-col justify-center p-5 sm:p-9 lg:p-12">
+          <span className="mb-5 w-fit rounded-full bg-[#fff5e2] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#96620b]">{ui.type}</span>
+          <div className="flex items-start justify-between gap-3"><h1 className="text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{content.name}</h1><span aria-label={`${isKannada ? 'ರೇಟಿಂಗ್' : 'Rating'} ${temple.rating}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#fff7df] px-2.5 py-1.5 text-sm font-bold text-[#9a6b00]"><Star size={16} fill="currentColor"/>{temple.rating.toFixed(1)}</span></div>
+          <p className="mt-4 text-base leading-relaxed text-muted">{content.description}</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="flex items-center gap-2 rounded-xl border border-[#efe6d7] bg-[#fffaf1] p-3 text-sm font-medium text-[#51483f]"><MapPin size={17} className="text-saffron"/>{content.location}</div><div className="flex items-center gap-2 rounded-xl border border-[#efe6d7] bg-[#fffaf1] p-3 text-sm font-medium text-[#51483f]"><CalendarDays size={17} className="text-saffron"/>{content.availability}</div></div>
+          <section className="mt-6 rounded-xl border border-[#f0e7d8] bg-gradient-to-br from-white to-[#fffaf1] p-4 sm:p-5"><h2 className="text-sm font-bold uppercase tracking-wide text-[#756249]">{ui.featured}</h2><div className="mt-2 flex items-center gap-2 text-lg font-bold text-ink"><Sparkles size={18} className="text-gold"/>{content.featuredPuja}</div><p className="mt-2 text-sm leading-relaxed text-muted">{ui.info}</p></section>
+        </div>
+      </article>
+
+      <section aria-labelledby="temple-poojas-heading" className="mt-6 rounded-[22px] border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] p-4 shadow-[0_8px_22px_rgba(120,75,15,.08)] sm:p-6 lg:p-8">
+        <div className="flex items-start gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#f0d5a6] bg-gradient-to-b from-[#fff7e8] to-[#ffeac4] text-[#c47a1c] shadow-[0_4px_10px_rgba(200,130,40,.16)]"><Sparkles size={20} aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <h2 id="temple-poojas-heading" className="font-serif text-xl font-bold leading-tight text-[#3f2f20] sm:text-2xl">{ui.poojasTitle}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#7a6a57]">{ui.poojasSubtitle}</p>
+          </div>
+        </div>
+
+        <ul className="mt-5 space-y-3">
+          {temple.poojas.map((pooja) => {
+            const name = getPoojaName(pooja, language);
+            const qty = selected[pooja.id] || 0;
+            return <li key={pooja.id} className="flex items-center justify-between gap-2 rounded-2xl border border-[#f0e1c8] bg-white px-3 py-3 shadow-[0_4px_14px_rgba(120,75,15,.05)] sm:gap-3 sm:px-5 sm:py-4">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fff4df] text-[#c47a1c] sm:h-9 sm:w-9"><Sparkles size={16} aria-hidden="true" /></span>
+                <div className="min-w-0">
+                  <h3 className="break-words text-sm font-bold leading-snug text-[#3f2f20] sm:text-base">{name}</h3>
+                  <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{content.category}</p>
+                </div>
+              </div>
+              {qty === 0 ? (
+                <button type="button" onClick={() => addPooja(pooja.id)} aria-label={`${ui.add} ${name}`} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3.5 py-2 text-xs font-bold leading-none text-white shadow-md shadow-orange-200/70 transition hover:brightness-105 active:scale-[.98] sm:min-h-10 sm:px-5 sm:text-sm">
+                  <Plus size={15} aria-hidden="true" />{ui.add}
+                </button>
+              ) : (
+                <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-[#f0d5a6] bg-[#fffaf1] p-0.5 shadow-sm sm:gap-1 sm:p-1">
+                  <button type="button" onClick={() => decreasePooja(pooja.id)} aria-label={`${ui.decrease} ${name}`} className="grid h-7 w-7 place-items-center rounded-full text-[#8a5a1f] transition hover:bg-[#ffefcf] active:scale-95 sm:h-8 sm:w-8">
+                    <Minus size={15} aria-hidden="true" />
+                  </button>
+                  <span aria-live="polite" className="min-w-5 text-center text-sm font-bold text-[#3f2f20] sm:min-w-6">{qty}</span>
+                  <button type="button" onClick={() => increasePooja(pooja.id)} aria-label={`${ui.increase} ${name}`} className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-sm transition hover:brightness-105 active:scale-95 sm:h-8 sm:w-8">
+                    <Plus size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </li>;
+          })}
+        </ul>
+
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-4 shadow-[0_6px_18px_rgba(200,120,20,.10)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p className="text-sm font-semibold text-[#6b4a22]" aria-live="polite">{selectedCount === 0 ? ui.noneSelected : `${selectedCount} ${ui.selectedLabel}`}</p>
+          <button type="button" onClick={handleAddToCart} disabled={selectedCount === 0} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-6 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto">
+            <ShoppingCart size={17} aria-hidden="true" />{ui.addToCart}
+          </button>
+        </div>
+      </section>
+    </div>
   </main>;
 }
