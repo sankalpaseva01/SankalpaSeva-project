@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Landmark,
   MessageCircle,
   Minus,
   Pencil,
@@ -20,16 +21,37 @@ import {
 } from 'lucide-react';
 import { useLanguage, type Language } from './language-provider';
 import { getPoojaName, getTempleName, temples } from './temple-sevas/temple-data';
+import type { Pooja, Temple } from './temple-sevas/temple-data';
 
 export type CartItem = { templeSlug: string; poojaId: string; qty: number };
 export type Devotee = { id: string; name: string; phone: string; dob: string; nakshatra: string; rashi: string; gotra: string };
 export type DevoteeInput = Omit<Devotee, 'id'>;
+
+type CartTempleGroup = { temple: Temple; entries: { item: CartItem; pooja: Pooja }[] };
+
+function groupCartItemsByTemple(items: CartItem[]): CartTempleGroup[] {
+  const groups: CartTempleGroup[] = [];
+  for (const item of items) {
+    const temple = temples.find((entry) => entry.slug === item.templeSlug);
+    const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
+    if (!temple || !pooja) continue;
+    let group = groups.find((entry) => entry.temple.slug === temple.slug);
+    if (!group) {
+      group = { temple, entries: [] };
+      groups.push(group);
+    }
+    group.entries.push({ item, pooja });
+  }
+  return groups;
+}
 
 export const MAX_DEVOTEES = 5;
 
 const STORAGE_KEY = 'sankalpseva-cart';
 const ORDER_WHATSAPP_NUMBER = '918970904325';
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const OPTION_CHARGE = 50;
+const SERVICE_CHARGE = 100;
 
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const KN_MONTHS = ['ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ', 'ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್'];
@@ -50,6 +72,11 @@ const copy = {
     decrease: 'Decrease',
     increase: 'Increase',
     itemsSelected: 'pooja(s) selected',
+    clearCart: 'Clear Cart',
+    clearCartAria: 'Remove all items from cart',
+    chargesTitle: 'Charges Summary',
+    serviceCharge: 'Service Charge',
+    totalExtra: 'Total Extra Charges',
     dateTitle: 'Pooja Date',
     dateRequired: 'Please select a date for your pooja.',
     dateSelected: 'Selected date',
@@ -105,6 +132,11 @@ const copy = {
     decrease: 'ಕಡಿಮೆ ಮಾಡಿ',
     increase: 'ಹೆಚ್ಚಿಸಿ',
     itemsSelected: 'ಪೂಜೆ(ಗಳು) ಆಯ್ಕೆಯಾಗಿವೆ',
+    clearCart: 'ಕಾರ್ಟ್ ಖಾಲಿ ಮಾಡಿ',
+    clearCartAria: 'ಕಾರ್ಟ್‌ನ ಎಲ್ಲಾ ಐಟಂಗಳನ್ನು ತೆಗೆದುಹಾಕಿ',
+    chargesTitle: 'ಶುಲ್ಕಗಳ ಸಾರಾಂಶ',
+    serviceCharge: 'ಸೇವಾ ಶುಲ್ಕ',
+    totalExtra: 'ಒಟ್ಟು ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ',
     dateTitle: 'ಪೂಜೆ ದಿನಾಂಕ',
     dateRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂಜೆಗಾಗಿ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
     dateSelected: 'ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ',
@@ -221,6 +253,7 @@ type CartContextValue = {
   setInstantPuja: (value: boolean) => void;
   setPrasadaDelivery: (value: boolean) => void;
   setDate: (value: string | null) => void;
+  clearCart: () => void;
   addDevotee: (input: DevoteeInput) => void;
   updateDevotee: (id: string, input: DevoteeInput) => void;
   removeDevotee: (id: string) => void;
@@ -243,34 +276,32 @@ export function buildCartWhatsAppMessage(
       : 'Namaste SankalpSeva! I would like to book the following temple poojas:',
     '',
   ];
-  let index = 0;
-  for (const item of items) {
-    const temple = temples.find((entry) => entry.slug === item.templeSlug);
-    const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
-    if (!temple || !pooja) continue;
-    index += 1;
-    lines.push(`${index}. ${getPoojaName(pooja, language)} x ${item.qty} — ${getTempleName(temple, language)}`);
-  }
+  const groups = groupCartItemsByTemple(items);
+  groups.forEach((group, groupIndex) => {
+    if (groupIndex > 0) lines.push('');
+    lines.push(`${groupIndex + 1}. ${getTempleName(group.temple, language)}`);
+    for (const { item, pooja } of group.entries) {
+      lines.push(`- ${getPoojaName(pooja, language)} x ${item.qty}`);
+    }
+  });
   lines.push('');
+  const extraCharge = (instantPuja ? OPTION_CHARGE : 0) + (prasadaDelivery ? OPTION_CHARGE : 0);
+  const totalExtra = extraCharge + SERVICE_CHARGE;
   lines.push(
     `${kn ? 'ತಕ್ಷಣದ ಪೂಜೆ' : 'Instant Puja'}: ${
-      instantPuja
-        ? kn
-          ? 'ಹೌದು (ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ ಅನ್ವಯಿಸುತ್ತದೆ)'
-          : 'Yes (extra charges apply)'
-        : kn
-          ? 'ಇಲ್ಲ'
-          : 'No'
+      instantPuja ? (kn ? `ಹೌದು (+ ₹${OPTION_CHARGE})` : `Yes (+ ₹${OPTION_CHARGE})`) : kn ? 'ಇಲ್ಲ' : 'No'
     }`,
   );
   lines.push(
     `${kn ? 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ' : 'Prasada Delivery Required'}: ${
-      prasadaDelivery ? (kn ? 'ಹೌದು' : 'Yes') : kn ? 'ಇಲ್ಲ' : 'No'
+      prasadaDelivery ? (kn ? `ಹೌದು (+ ₹${OPTION_CHARGE})` : `Yes (+ ₹${OPTION_CHARGE})`) : kn ? 'ಇಲ್ಲ' : 'No'
     }`,
   );
-  if ((instantPuja || prasadaDelivery) && date) {
+  if (instantPuja && date) {
     lines.push(`${kn ? 'ಪೂಜೆ ದಿನಾಂಕ' : 'Pooja Date'}: ${formatDateKey(date, language)}`);
   }
+  lines.push(`${kn ? 'ಸೇವಾ ಶುಲ್ಕ' : 'Service Charge'}: ₹${SERVICE_CHARGE}`);
+  lines.push(`${kn ? 'ಒಟ್ಟು ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ' : 'Total Extra Charges'}: ₹${totalExtra}`);
   const validDevotees = devotees.filter((devotee) => isValidDevotee(devotee));
   if (validDevotees.length > 0) {
     lines.push('');
@@ -384,6 +415,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((current) => current.filter((item) => !(item.templeSlug === templeSlug && item.poojaId === poojaId)));
   };
 
+  const clearCart = () => {
+    setItems([]);
+    setInstantPuja(false);
+    setPrasadaDelivery(false);
+    setDateState(null);
+    setDevotees([]);
+  };
+
   const setDate = (value: string | null) => {
     if (value === null) {
       setDateState(null);
@@ -410,7 +449,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const count = useMemo(() => items.reduce((total, item) => total + item.qty, 0), [items]);
-  const needsDate = instantPuja || prasadaDelivery;
+  const needsDate = instantPuja;
   const todayKey = toDateKey(new Date());
   const hasValidDevotee = devotees.some((entry) => isValidDevotee(entry));
   const dateOk = !!date && date >= todayKey;
@@ -437,6 +476,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setInstantPuja,
       setPrasadaDelivery,
       setDate,
+      clearCart,
       addDevotee,
       updateDevotee,
       removeDevotee,
@@ -827,6 +867,9 @@ function CartDrawer() {
   const whatsappUrl = `https://wa.me/${ORDER_WHATSAPP_NUMBER}?text=${encodeURIComponent(
     buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language),
   )}`;
+  const extraCharge = (cart.instantPuja ? OPTION_CHARGE : 0) + (cart.prasadaDelivery ? OPTION_CHARGE : 0);
+  const totalExtra = extraCharge + SERVICE_CHARGE;
+  const templeGroups = groupCartItemsByTemple(cart.items);
   const editingDevotee = editingId ? cart.devotees.find((entry) => entry.id === editingId) ?? null : null;
   const todayKey = toDateKey(new Date());
   const missingDate = cart.needsDate && !(cart.date && cart.date >= todayKey);
@@ -878,47 +921,76 @@ function CartDrawer() {
             </div>
           ) : (
             <>
-              <ul className="space-y-3">
-                {cart.items.map((item) => {
-                  const temple = temples.find((entry) => entry.slug === item.templeSlug);
-                  const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
-                  if (!temple || !pooja) return null;
+              <div className="mb-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={cart.clearCart}
+                  aria-label={ui.clearCartAria}
+                  data-testid="clear-cart"
+                  className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-[#f0c9b8] bg-white px-3 py-1.5 text-xs font-bold text-[#b4532a] shadow-sm transition hover:border-[#e08b6a] hover:bg-[#fff2ec]"
+                >
+                  <Trash2 size={13} aria-hidden="true" /> {ui.clearCart}
+                </button>
+              </div>
+              <div data-testid="cart-groups" className="space-y-3">
+                {templeGroups.map(({ temple, entries }) => {
                   const templeName = getTempleName(temple, language);
-                  const poojaName = getPoojaName(pooja, language);
-                  const key = `${item.templeSlug}:${item.poojaId}`;
                   return (
-                    <li key={key} data-testid="cart-item" data-temple={item.templeSlug} data-pooja={item.poojaId} className="rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.06)]">
-                      <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[#b07a2a]">{templeName}</p>
-                      <div className="mt-1 flex items-start justify-between gap-3">
-                        <h3 className="min-w-0 text-base font-bold leading-tight text-[#3f2f20]">{poojaName}</h3>
-                        <button type="button" onClick={() => cart.remove(item.templeSlug, item.poojaId)} aria-label={`${ui.remove} ${poojaName}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#b0684a] transition hover:bg-[#fff0ea] hover:text-[#c2410c]">
-                          <Trash2 size={16} aria-hidden="true" />
-                        </button>
+                    <section
+                      key={temple.slug}
+                      data-testid="cart-temple-group"
+                      data-temple={temple.slug}
+                      aria-labelledby={`cart-temple-${temple.slug}`}
+                      className="overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_5px_16px_rgba(120,75,15,.06)]"
+                    >
+                      <div className="flex items-center gap-2 border-b border-[#f5ecdd] bg-gradient-to-r from-[#fff3dd] to-[#fffdf8] px-3.5 py-2.5">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#ffefcf] text-[#c06a12]"><Landmark size={14} aria-hidden="true" /></span>
+                        <h3 id={`cart-temple-${temple.slug}`} data-testid="cart-temple-name" className="min-w-0 break-words text-[13px] font-extrabold leading-snug tracking-[.04em] text-[#9a5a12] sm:text-sm">
+                          {templeName}
+                        </h3>
                       </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <button type="button" onClick={() => cart.decrease(item.templeSlug, item.poojaId)} disabled={item.qty <= 1} aria-label={`${ui.decrease} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] disabled:cursor-not-allowed disabled:opacity-40">
-                          <Minus size={15} aria-hidden="true" />
-                        </button>
-                        <span aria-live="polite" className="min-w-8 text-center text-sm font-bold text-[#3f2f20]">{item.qty}</span>
-                        <button type="button" onClick={() => cart.increase(item.templeSlug, item.poojaId)} aria-label={`${ui.increase} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a]">
-                          <Plus size={15} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
+                      <ul className="divide-y divide-[#f5ecdd]">
+                        {entries.map(({ item, pooja }) => {
+                          const poojaName = getPoojaName(pooja, language);
+                          const key = `${item.templeSlug}:${item.poojaId}`;
+                          return (
+                            <li key={key} data-testid="cart-item" data-temple={item.templeSlug} data-pooja={item.poojaId} className="px-3.5 py-3">
+                              <div className="flex items-start justify-between gap-3">
+                                <h4 className="min-w-0 text-base font-bold leading-tight text-[#3f2f20]">{poojaName}</h4>
+                                <button type="button" onClick={() => cart.remove(item.templeSlug, item.poojaId)} aria-label={`${ui.remove} ${poojaName}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#b0684a] transition hover:bg-[#fff0ea] hover:text-[#c2410c]">
+                                  <Trash2 size={16} aria-hidden="true" />
+                                </button>
+                              </div>
+                              <div className="mt-2.5 flex items-center gap-2">
+                                <button type="button" onClick={() => cart.decrease(item.templeSlug, item.poojaId)} disabled={item.qty <= 1} aria-label={`${ui.decrease} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a] disabled:cursor-not-allowed disabled:opacity-40">
+                                  <Minus size={15} aria-hidden="true" />
+                                </button>
+                                <span aria-live="polite" className="min-w-8 text-center text-sm font-bold text-[#3f2f20]">{item.qty}</span>
+                                <button type="button" onClick={() => cart.increase(item.templeSlug, item.poojaId)} aria-label={`${ui.increase} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a]">
+                                  <Plus size={15} aria-hidden="true" />
+                                </button>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
                   );
                 })}
-              </ul>
+              </div>
 
               <div className="mt-4 space-y-2.5">
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
-                  <input type="checkbox" data-testid="opt-instant" checked={cart.instantPuja} onChange={(event) => cart.setInstantPuja(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF7A00]" />
-                  <span className="min-w-0 text-sm font-bold leading-snug text-[#3f2f20]">
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
+                  <input type="checkbox" data-testid="opt-instant" checked={cart.instantPuja} onChange={(event) => cart.setInstantPuja(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#FF7A00]" />
+                  <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-[#3f2f20]">
                     {ui.instantPuja} <span className="font-semibold text-[#b07a2a]">{ui.instantPujaNote}</span>
-                  </span>
+                  </span>{' '}
+                  <span data-testid="opt-instant-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{OPTION_CHARGE}</span>
                 </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
-                  <input type="checkbox" data-testid="opt-prasada" checked={cart.prasadaDelivery} onChange={(event) => cart.setPrasadaDelivery(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF7A00]" />
-                  <span className="min-w-0 text-sm font-bold leading-snug text-[#3f2f20]">{ui.prasada}</span>
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
+                  <input type="checkbox" data-testid="opt-prasada" checked={cart.prasadaDelivery} onChange={(event) => cart.setPrasadaDelivery(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#FF7A00]" />
+                  <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-[#3f2f20]">{ui.prasada}</span>{' '}
+                  <span data-testid="opt-prasada-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{OPTION_CHARGE}</span>
                 </label>
               </div>
 
@@ -1003,12 +1075,43 @@ function CartDrawer() {
                   <p data-testid="devotee-max-note" className="mt-2 text-center text-[11px] font-semibold text-[#a4550e]">{ui.maxDevotees}</p>
                 )}
               </section>
+
+              <div data-testid="charges-card" className="mt-4 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)] sm:p-4">
+                <h3 className="text-sm font-bold text-[#3f2f20]">{ui.chargesTitle}</h3>
+                <dl className="mt-2.5 space-y-1.5 text-xs text-[#6b5844]">
+                  {cart.instantPuja && (
+                    <div data-testid="charge-instant" className="flex items-start justify-between gap-3">
+                      <dt>{ui.instantPuja} {ui.instantPujaNote}:</dt>
+                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{OPTION_CHARGE}</dd>
+                    </div>
+                  )}
+                  {cart.prasadaDelivery && (
+                    <div data-testid="charge-prasada" className="flex items-start justify-between gap-3">
+                      <dt>{ui.prasada}:</dt>
+                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{OPTION_CHARGE}</dd>
+                    </div>
+                  )}
+                  <div data-testid="charge-service" className="flex items-center justify-between gap-3">
+                    <dt className="font-semibold">{ui.serviceCharge}:</dt>
+                    <dd className="shrink-0 font-bold text-[#3f2f20]">₹{SERVICE_CHARGE}</dd>
+                  </div>
+                  <div data-testid="charge-total" className="mt-1.5 flex items-center justify-between gap-3 border-t border-dashed border-[#ecd9b8] pt-2 text-sm font-bold text-[#3f2f20]">
+                    <dt>{ui.totalExtra}:</dt>
+                    <dd className="shrink-0 text-[#b45309]">₹{totalExtra}</dd>
+                  </div>
+                </dl>
+              </div>
             </>
           )}
         </div>
 
         <div className="border-t border-[#f0e1c8] bg-[#fff5e2] px-4 py-4">
           {cart.items.length > 0 && <p className="mb-1.5 text-center text-xs font-semibold text-[#8a6a3f]">{cart.count} {ui.itemsSelected}</p>}
+          {cart.items.length > 0 && (
+            <p data-testid="footer-total" className="mb-1.5 text-center text-[11px] font-semibold text-[#8a6a3f]">
+              {ui.serviceCharge}: ₹{SERVICE_CHARGE} · {ui.totalExtra}: ₹{totalExtra}
+            </p>
+          )}
           {footerHint && (
             <p data-testid="buy-hint" className="mb-2 text-center text-[11px] font-semibold leading-snug text-[#b45309]">{footerHint}</p>
           )}
