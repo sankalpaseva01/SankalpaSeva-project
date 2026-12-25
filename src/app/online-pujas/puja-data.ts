@@ -3,6 +3,8 @@ import type { Language } from '../language-provider';
 type Localized = Record<Language, string>;
 export type OnlinePuja = {
   id: string;
+  category?: 'online_puja' | 'other_service';
+  featured?: boolean;
   name: Localized;
   price: number;
   // Sample weekly schedule in Indian Standard Time. Replace with confirmed slots in production.
@@ -12,6 +14,7 @@ export type OnlinePuja = {
   process: Record<Language, string[]>;
   duration: Localized;
   digital: Localized;
+  details?: Record<string, string>;
 };
 
 // Replace these sample records with Supabase results when the catalogue is connected.

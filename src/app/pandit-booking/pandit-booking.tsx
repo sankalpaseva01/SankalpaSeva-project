@@ -1,12 +1,15 @@
 'use client';
 
+import { SiteHeader, SiteFooter } from '../site-chrome';
+import { useSiteData } from '../../lib/site-data';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalendarDays, Clock, Home, Landmark, MapPin, Menu, MessageCircle, ShoppingCart, UserRound, Users, X } from 'lucide-react';
 import { useCart } from '../cart-provider';
 import { LanguageSwitch, useLanguage } from '../language-provider';
-import { pandits, type Pandit } from './pandit-data';
+import type { Pandit } from './pandit-data';
 import ListingSearch, { matchesSearch } from '../listing-search';
 
 const copy = {
@@ -32,52 +35,14 @@ const copy = {
   },
 } as const;
 
-const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918970904325').replace(/\D/g, '');
+
 
 function localDateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function Header() {
-  const { language } = useLanguage();
-  const { count, openCart } = useCart();
-  const t = copy[language];
-  const [menuOpen, setMenuOpen] = useState(false);
-  const links = [
-    { href: '/', label: t.home, icon: Home },
-    { href: '/temple-sevas', label: t.temples, icon: Landmark },
-    { href: '/pandit-booking', label: t.pandits, icon: Users },
-    { href: '/#about', label: t.about, icon: UserRound },
-  ];
-  return <header className="mobile-header-bg border-b border-[#e9d6b4] shadow-warm">
-    <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-3 py-3 sm:gap-4 sm:px-8 lg:px-12">
-      <Link href="/" aria-label={t.home} className="shrink-0">
-        <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={80} height={80} priority className="h-14 w-14 object-contain sm:h-20 sm:w-20" />
-      </Link>
-      <nav aria-label={t.pandits} className="hidden items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 md:flex">
-        {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={href === '/pandit-booking' ? 'page' : undefined}
-          className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${href === '/pandit-booking' ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200' : 'text-[#65584b] hover:bg-white hover:text-saffron'}`}>
-          <Icon size={16} aria-hidden="true" />{label}
-        </Link>)}
-      </nav>
-      <div className="ml-auto flex items-center gap-2">
-        <LanguageSwitch compact />
-        <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] hover:text-saffron">
-          <ShoppingCart size={18} />{count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-saffron px-1.5 text-[10px] font-bold text-white">{count}</span>}
-        </button>
-        <button type="button" aria-label={t.menu} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] md:hidden">
-          {menuOpen ? <X size={19} /> : <Menu size={19} />}
-        </button>
-      </div>
-      {menuOpen && <nav className="grid w-full gap-1 rounded-2xl bg-[#fffaf1] p-2 md:hidden">
-        {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={href === '/pandit-booking' ? 'page' : undefined}
-          className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${href === '/pandit-booking' ? 'bg-[#ffead0] text-[#a4550e]' : 'text-[#65584b]'}`}><Icon size={17} />{label}</Link>)}
-      </nav>}
-    </div>
-  </header>;
-}
-
 function BookingModal({ pandit, onClose }: { pandit: Pandit; onClose: () => void }) {
+  const { settings } = useSiteData();
   const { language } = useLanguage();
   const t = copy[language];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -98,7 +63,7 @@ function BookingModal({ pandit, onClose }: { pandit: Pandit; onClose: () => void
     const message = language === 'kn'
       ? `ನಮಸ್ಕಾರ, ${pandit.village.kn}, ${pandit.taluk.kn} ನ ${pandit.name.kn} ಅವರನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.\nದಿನಾಂಕ: ${date}\nಪೂಜೆ / ಆಚರಣೆಯ ವಿವರಗಳು: ${details.trim() || 'ನಂತರ ತಿಳಿಸುತ್ತೇನೆ'}\nಈ ದಿನಾಂಕ ಮತ್ತು ಸಮಯಕ್ಕೆ ಲಭ್ಯತೆಯನ್ನು ದೃಢೀಕರಿಸಬಹುದೇ?`
       : `Namaskara, I would like to book ${pandit.name.en} from ${pandit.village.en}, ${pandit.taluk.en}.\nRequested date: ${date}\nPuja / Ritual details: ${details.trim() || 'To be shared'}\nPlease confirm availability for this date and time.`;
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
   return <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); onClose(); }} aria-labelledby="booking-modal-title"
@@ -134,6 +99,7 @@ function BookingModal({ pandit, onClose }: { pandit: Pandit; onClose: () => void
 }
 
 export default function PanditBooking() {
+  const { pandits } = useSiteData();
   const { language } = useLanguage();
   const t = copy[language];
   const [selected, setSelected] = useState<Pandit | null>(null);
@@ -143,7 +109,7 @@ export default function PanditBooking() {
     pandit.taluk.en, pandit.taluk.kn, pandit.experience,
   ]));
   return <div className="flex min-h-screen flex-col">
-    <Header />
+    <SiteHeader />
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-8 sm:py-8 lg:px-12">
       <section className="rounded-3xl border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] p-5 shadow-warm sm:p-8">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#ffebc8] text-[#ad641b]"><Users size={24} /></span>
@@ -173,18 +139,7 @@ export default function PanditBooking() {
         </div>
       </section>
     </main>
-    <footer className="mx-auto mt-5 w-full max-w-[1440px] border-t border-[#eedfc6] px-4 py-6 sm:px-8 lg:px-12">
-      <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
-        <div className="flex items-center gap-3">
-          <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={48} height={48} className="h-12 w-12 object-contain" />
-          <div><p className="font-serif text-xl font-bold text-[#8c4f17]">SankalpSeva</p><p className="text-xs text-[#8a7a68]">{t.tagline}</p></div>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#6d5740]">
-          <Link href="/">{t.home}</Link><Link href="/temple-sevas">{t.temples}</Link><Link href="/pandit-booking">{t.pandits}</Link><Link href="/#about">{t.about}</Link><Link href="/#contact">{t.contact}</Link>
-        </nav>
-      </div>
-      <p className="mt-4 text-center text-xs text-[#a08d76] lg:text-left">{t.rights}</p>
-    </footer>
+    <SiteFooter />
     {selected && <BookingModal key={selected.id} pandit={selected} onClose={() => setSelected(null)} />}
   </div>;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteBrandLogo } from '../../site-brand';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -7,7 +9,7 @@ import { CalendarDays, ChevronLeft, MapPin, Minus, Plus, ShoppingCart, Sparkles,
 import { useCart } from '../../cart-provider';
 import { LanguageSwitch, useLanguage } from '../../language-provider';
 import type { Temple } from '../temple-data';
-import { getPoojaName, POOJA_PRICE } from '../temple-data';
+import { getPoojaName, getPoojaPrice } from '../temple-data';
 
 export default function TempleDetail({ temple }: { temple: Temple }) {
   const { language } = useLanguage();
@@ -33,6 +35,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         addToCart: 'ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ',
         inCart: 'ಕಾರ್ಟ್‌ನಲ್ಲಿದೆ',
         perPuja: 'ಪ್ರತಿ ಪೂಜೆಗೆ',
+        noPoojas: 'ಈ ದೇವಾಲಯಕ್ಕೆ ಇನ್ನೂ ಪೂಜೆಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ.',
       }
     : {
         all: 'All Temple Sevas',
@@ -51,6 +54,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         addToCart: 'Add to Cart',
         inCart: 'In cart',
         perPuja: 'per puja',
+        noPoojas: 'No poojas have been added to this temple yet.',
       };
 
   const selectedCount = Object.values(selected).reduce((total, qty) => total + qty, 0);
@@ -88,7 +92,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
     <header className="mobile-header-bg sticky top-0 z-40 border-b border-[#e9d6b4] shadow-[0_6px_18px_rgba(138,90,25,.08)]">
       <div className="mx-auto flex h-20 max-w-[1180px] items-center gap-2 px-3 sm:gap-3 sm:px-6 md:h-24 md:px-8">
         <Link href="/" aria-label={ui.home} className="shrink-0">
-          <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={76} height={76} priority className="h-12 w-12 object-contain sm:h-16 sm:w-16 md:h-[68px] md:w-[68px]" />
+          <SiteBrandLogo width={76} height={76} priority className="h-12 w-12 object-contain sm:h-16 sm:w-16 md:h-[68px] md:w-[68px]" />
         </Link>
         <Link href="/temple-sevas" className="inline-flex min-w-0 flex-1 items-center gap-1 rounded-lg px-1.5 py-2 text-xs font-semibold text-[#695743] transition hover:bg-white hover:text-saffron sm:px-2 sm:text-sm md:flex-none">
           <ChevronLeft size={18} className="shrink-0" aria-hidden="true" />
@@ -106,7 +110,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
 
     <div className="mx-auto max-w-[1180px] px-3 pb-12 pt-4 sm:px-8 sm:pt-5 lg:px-12">
       <article className="grid grid-cols-1 overflow-hidden rounded-[22px] border border-[#f0e1c8] bg-white shadow-[0_10px_30px_rgba(120,75,15,.09)] md:grid-cols-[1.05fr_.95fr]">
-        <div className="relative aspect-[1.3/1] w-full overflow-hidden bg-[#f3eadb] md:aspect-auto md:min-h-[500px]"><Image src={temple.image} alt={content.name} fill priority sizes="(max-width: 768px) 100vw, 55vw" className="object-cover"/></div>
+        <div className="relative aspect-[1.3/1] w-full overflow-hidden bg-[#f3eadb] md:aspect-auto md:min-h-[500px]"><Image src={temple.image} unoptimized={/^https?:\/\//i.test(temple.image)} alt={content.name} fill priority sizes="(max-width: 768px) 100vw, 55vw" className="object-cover"/></div>
         <div className="flex min-w-0 flex-col justify-center p-5 sm:p-9 lg:p-12">
           <span className="mb-5 w-fit rounded-full bg-[#fff5e2] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#96620b]">{ui.type}</span>
           <div className="flex items-start justify-between gap-3"><h1 className="text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{content.name}</h1><span aria-label={`${isKannada ? 'ರೇಟಿಂಗ್' : 'Rating'} ${temple.rating}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#fff7df] px-2.5 py-1.5 text-sm font-bold text-[#9a6b00]"><Star size={16} fill="currentColor"/>{temple.rating.toFixed(1)}</span></div>
@@ -115,6 +119,22 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
           <section className="mt-6 rounded-xl border border-[#f0e7d8] bg-gradient-to-br from-white to-[#fffaf1] p-4 sm:p-5"><h2 className="text-sm font-bold uppercase tracking-wide text-[#756249]">{ui.featured}</h2><div className="mt-2 flex items-center gap-2 text-lg font-bold text-ink"><Sparkles size={18} className="text-gold"/>{content.featuredPuja}</div><p className="mt-2 text-sm leading-relaxed text-muted">{ui.info}</p></section>
         </div>
       </article>
+
+      {temple.details && Object.values(temple.details).some(Boolean) && <section className="mt-5 rounded-[22px] border border-[#f0e1c8] bg-white p-5 sm:p-7">
+        {[
+          [isKannada ? 'ಇತಿಹಾಸ' : 'Temple history', (isKannada && temple.details.history_kn) || temple.details.history_en],
+          [isKannada ? 'ಸಮಯ' : 'Temple timings', (isKannada && temple.details.timings_kn) || temple.details.timings_en],
+          [isKannada ? 'ರಾಜ್ಯ' : 'State', temple.details.state],
+          [isKannada ? 'ಸಂಪರ್ಕ' : 'Contact', temple.details.contact],
+        ].filter(([, value]) => value).map(([label, value]) => <div key={label} className="mb-3 last:mb-0">
+          <h2 className="font-bold text-[#755025]">{label}</h2><p className="whitespace-pre-line text-sm leading-relaxed text-muted">{value}</p>
+        </div>)}
+      </section>}
+      {!!temple.gallery?.length && <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {temple.gallery.map((src, index) => <div key={`${src}-${index}`} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#f3eadb]">
+          <Image src={src} unoptimized={/^https?:\/\//i.test(src)} alt={`${content.name} ${index + 1}`} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+        </div>)}
+      </div>}
 
       <section aria-labelledby="temple-poojas-heading" className="mt-6 rounded-[22px] border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] p-4 shadow-[0_8px_22px_rgba(120,75,15,.08)] sm:p-6 lg:p-8">
         <div className="flex items-start gap-3">
@@ -126,8 +146,10 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         </div>
 
         <ul className="mt-5 space-y-3">
+          {temple.poojas.length === 0 && <li className="rounded-2xl border border-dashed border-[#e3c48f] bg-white/70 px-4 py-8 text-center text-sm font-medium text-[#7a6a57]">{ui.noPoojas}</li>}
           {temple.poojas.map((pooja) => {
             const name = getPoojaName(pooja, language);
+            const price = getPoojaPrice(pooja);
             const inCart = cartQuantity(pooja.id);
             const qty = inCart || selected[pooja.id] || 0;
             return <li key={pooja.id} className="flex items-center justify-between gap-2 rounded-2xl border border-[#f0e1c8] bg-white px-3 py-3 shadow-[0_4px_14px_rgba(120,75,15,.05)] sm:gap-3 sm:px-5 sm:py-4">
@@ -136,7 +158,13 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                 <div className="min-w-0">
                   <h3 className="break-words text-sm font-bold leading-snug text-[#3f2f20] sm:text-base">{name}</h3>
                   <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{content.category}</p>
-                  <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{POOJA_PRICE} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
+                  <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{price} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
+                  {(pooja.description || Object.values(pooja.details || {}).some(Boolean)) && <details className="mt-1 text-xs text-[#65584b]">
+                    <summary className="cursor-pointer font-semibold text-[#96620b]">{isKannada ? 'ಸೇವೆಯ ವಿವರಗಳು' : 'Seva details'}</summary>
+                    <p>{isKannada ? pooja.descriptionKn || pooja.description : pooja.description}</p>
+                    <p>{isKannada ? pooja.details?.benefits_kn || pooja.details?.benefits_en : pooja.details?.benefits_en}</p>
+                    {[pooja.details?.duration, pooja.details?.samagri, pooja.details?.slots].filter(Boolean).map((value, index) => <p key={index}>{value}</p>)}
+                  </details>}
                   {inCart > 0 && <p className="mt-1 text-xs font-semibold text-[#8a5a1f]">{ui.inCart} · {inCart}</p>}
                 </div>
               </div>

@@ -5,7 +5,16 @@ export type Pandit = {
   village: { en: string; kn: string };
   taluk: { en: string; kn: string };
   experience: number;
+  active?: boolean;
+  sortOrder?: number;
 };
+
+export function panditsFromSettings(rows: Array<{ key: string; value: unknown }>): Pandit[] {
+  const entry = rows.find((row) => row.key === 'pandit_catalogue');
+  if (!entry || !Array.isArray(entry.value)) return pandits;
+  return entry.value.filter((item): item is Pandit => Boolean(item && typeof item.id === 'string' && item.name?.en && item.village?.en && item.taluk?.en && Number.isFinite(item.experience)))
+    .map((item) => ({ ...item, name: { ...item.name, kn: item.name.kn || item.name.en }, village: { ...item.village, kn: item.village.kn || item.village.en }, taluk: { ...item.taluk, kn: item.taluk.kn || item.taluk.en } }));
+}
 
 export const pandits: Pandit[] = [
   { id: 'shankar', name: { en: 'Pandit Shankar Bhat', kn: 'ಪಂಡಿತ ಶಂಕರ ಭಟ್' }, village: { en: 'Kaup', kn: 'ಕಾಪು' }, taluk: { en: 'Kaup', kn: 'ಕಾಪು' }, experience: 18 },

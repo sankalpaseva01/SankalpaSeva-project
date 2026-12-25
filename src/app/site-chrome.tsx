@@ -1,41 +1,52 @@
 'use client';
 
+import { SiteBrandLogo, SiteSocialLinks } from './site-brand';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Flame, Home, Info, Landmark, Menu, ShoppingCart, Users, X } from 'lucide-react';
+import { Flame, Home, Info, Landmark, Menu, Phone, ShoppingCart, Users, X } from 'lucide-react';
 import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage } from './language-provider';
+import { useSiteData } from '../lib/site-data';
+import { localized, type NavButton } from '../lib/site-defaults';
 
 const labels = {
-  en: { home: 'Home', temples: 'Temple Sevas', online: 'Online Pujas', pandits: 'Pandits', about: 'About', contact: 'Contact', login: 'Login', signup: 'Sign Up', cart: 'Shopping cart', menu: 'Toggle navigation', tagline: 'Book Pujas Online', rights: '© 2026 SankalpSeva. All rights reserved.' },
-  kn: { home: 'ಮುಖಪುಟ', temples: 'ದೇವಾಲಯ ಸೇವೆಗಳು', online: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು', pandits: 'ಪಂಡಿತರು', about: 'ನಮ್ಮ ಬಗ್ಗೆ', contact: 'ಸಂಪರ್ಕ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ನ್ಯಾವಿಗೇಶನ್ ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿ', tagline: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', rights: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.' },
+  en: { home: 'Home', login: 'Login', signup: 'Sign Up', cart: 'Shopping cart', menu: 'Toggle navigation' },
+  kn: { home: 'ಮುಖಪುಟ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ನ್ಯಾವಿಗೇಶನ್ ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿ' },
 };
+
+const navIcons = { home: Home, landmark: Landmark, flame: Flame, users: Users, info: Info, phone: Phone } as const;
+
+function iconFor(button: NavButton) {
+  return navIcons[button.icon as keyof typeof navIcons] || Info;
+}
 
 export function SiteHeader() {
   const { language } = useLanguage();
   const { count, openCart } = useCart();
+  const { buttons } = useSiteData();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = labels[language];
-  const links = [
-    { href: '/', label: t.home, icon: Home },
-    { href: '/temple-sevas', label: t.temples, icon: Landmark },
-    { href: '/online-pujas', label: t.online, icon: Flame },
-    { href: '/pandit-booking', label: t.pandits, icon: Users },
-    { href: '/#about', label: t.about, icon: Info },
-  ];
+  const links = buttons.filter((button) => button.isActive && button.location === 'header').sort((a, b) => a.sortOrder - b.sortOrder);
+
   return <header className="mx-auto max-w-[1440px] px-3 pt-3 md:px-8 md:pt-8 lg:px-12">
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-3 py-2 shadow-warm backdrop-blur md:min-h-28 md:px-4 lg:gap-4 lg:px-8 xl:gap-6">
       <Link href="/" aria-label={t.home} className="shrink-0">
-        <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-14 w-14 object-contain md:h-[72px] md:w-[72px] xl:h-[104px] xl:w-[104px]" />
+        <SiteBrandLogo width={104} height={104} priority className="h-14 w-14 object-contain md:h-[72px] md:w-[72px] xl:h-[104px] xl:w-[104px]" />
       </Link>
       <nav aria-label={language === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'} className="hidden items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 md:flex">
-        {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
-          className={`flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-sm font-semibold transition xl:px-4 ${pathname === href ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200/70' : 'text-[#65584b] hover:bg-white hover:text-saffron'}`}>
-          <Icon size={16} aria-hidden="true" /><span className="hidden xl:inline">{label}</span><span className="sr-only xl:hidden">{label}</span>
-        </Link>)}
+        {links.map((button) => {
+          const Icon = iconFor(button);
+          const active = pathname === button.href;
+          const label = localized(button.labelEn, button.labelKn, language);
+          const className = `flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-sm font-semibold transition xl:px-4 ${active ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200/70' : 'text-[#65584b] hover:bg-white hover:text-saffron'}`;
+          const content = <><Icon size={16} aria-hidden="true" /><span className="hidden xl:inline">{label}</span><span className="sr-only xl:hidden">{label}</span></>;
+          if (button.isExternal) return <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>;
+          return <Link key={button.id} href={button.href} aria-current={active ? 'page' : undefined} className={className}>{content}</Link>;
+        })}
       </nav>
       <div className="ml-auto flex flex-wrap items-center gap-1.5">
         <LanguageSwitch compact />
@@ -49,8 +60,14 @@ export function SiteHeader() {
         </button>
       </div>
       {menuOpen && <nav className="grid w-full gap-1 rounded-2xl bg-[#fffaf1] p-2 md:hidden">
-        {links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? 'page' : undefined}
-          className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${pathname === href ? 'bg-[#ffead0] text-[#a4550e]' : 'text-[#65584b]'}`}><Icon size={18} />{label}</Link>)}
+        {links.map((button) => {
+          const Icon = iconFor(button);
+          const active = pathname === button.href;
+          const label = localized(button.labelEn, button.labelKn, language);
+          const className = `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${active ? 'bg-[#ffead0] text-[#a4550e]' : 'text-[#65584b]'}`;
+          if (button.isExternal) return <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)} className={className}><Icon size={18} />{label}</a>;
+          return <Link key={button.id} href={button.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined} className={className}><Icon size={18} />{label}</Link>;
+        })}
         <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
           <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b]">{t.login}</button>
           <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{t.signup} →</button>
@@ -62,18 +79,21 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const { language } = useLanguage();
-  const t = labels[language];
+  const { buttons, settings } = useSiteData();
+  const links = buttons.filter((button) => button.isActive && button.location === 'footer').sort((a, b) => a.sortOrder - b.sortOrder);
   return <footer className="mx-auto mt-7 w-full max-w-[1440px] border-t border-[#eedfc6] bg-[#fdf4e4] px-4 py-6 md:bg-transparent md:px-8 md:py-8 lg:px-12">
     <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
       <div className="flex items-center gap-3">
-        <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={48} height={48} className="h-12 w-12 object-contain" />
-        <div><p className="font-serif text-xl font-bold text-[#8c4f17]">SankalpSeva</p><p className="text-xs text-[#8a7a68]">{t.tagline}</p></div>
+        <SiteBrandLogo width={48} height={48} className="h-12 w-12 object-contain" />
+        <div><p className="font-serif text-xl font-bold text-[#8c4f17]">{localized(settings.siteNameEn, settings.siteNameKn, language)}</p><p className="text-xs text-[#8a7a68]">{localized(settings.taglineEn, settings.taglineKn, language)}</p></div>
       </div>
       <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#6d5740] [&_a:hover]:text-saffron">
-        <Link href="/">{t.home}</Link><Link href="/temple-sevas">{t.temples}</Link><Link href="/online-pujas">{t.online}</Link>
-        <Link href="/pandit-booking">{t.pandits}</Link><Link href="/#about">{t.about}</Link><Link href="/#contact">{t.contact}</Link>
+        {links.map((button) => button.isExternal
+          ? <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer">{localized(button.labelEn, button.labelKn, language)}</a>
+          : <Link key={button.id} href={button.href}>{localized(button.labelEn, button.labelKn, language)}</Link>)}
       </nav>
     </div>
-    <p className="mt-4 text-center text-xs text-[#a08d76] lg:text-left">{t.rights}</p>
+    <SiteSocialLinks />
+    <p className="mt-4 text-center text-xs text-[#a08d76] lg:text-left">{localized(settings.footerNoteEn, settings.footerNoteKn, language)}</p>
   </footer>;
 }

@@ -20,7 +20,9 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage, type Language } from './language-provider';
-import { getPoojaName, getTempleName, POOJA_PRICE, temples } from './temple-sevas/temple-data';
+import { useSiteData } from '../lib/site-data';
+import { defaultSettings } from '../lib/site-defaults';
+import { getPoojaName, getPoojaPrice, getTempleName, temples as fallbackTemples } from './temple-sevas/temple-data';
 import type { Pooja, Temple } from './temple-sevas/temple-data';
 
 export type CartItem = { templeSlug: string; poojaId: string; qty: number };
@@ -29,10 +31,10 @@ export type DevoteeInput = Omit<Devotee, 'id'>;
 
 type CartTempleGroup = { temple: Temple; entries: { item: CartItem; pooja: Pooja }[] };
 
-function groupCartItemsByTemple(items: CartItem[]): CartTempleGroup[] {
+function groupCartItemsByTemple(items: CartItem[], catalog: Temple[] = fallbackTemples): CartTempleGroup[] {
   const groups: CartTempleGroup[] = [];
   for (const item of items) {
-    const temple = temples.find((entry) => entry.slug === item.templeSlug);
+    const temple = catalog.find((entry) => entry.slug === item.templeSlug);
     const pooja = temple?.poojas.find((entry) => entry.id === item.poojaId);
     if (!temple || !pooja) continue;
     let group = groups.find((entry) => entry.temple.slug === temple.slug);
@@ -48,16 +50,14 @@ function groupCartItemsByTemple(items: CartItem[]): CartTempleGroup[] {
 export const MAX_DEVOTEES = 5;
 
 const STORAGE_KEY = 'sankalpseva-cart';
-const ORDER_WHATSAPP_NUMBER = '918970904325';
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const OPTION_CHARGE = 50;
-const SERVICE_CHARGE = 100;
 
-function cleanCartItems(items: CartItem[]): CartItem[] {
-  return items
+function cleanCartItems(items: CartItem[], catalog: Temple[] = fallbackTemples, keepUnknown = false): CartItem[] {
+  const structural = items
     .filter((item) => item && typeof item.templeSlug === 'string' && typeof item.poojaId === 'string' && Number.isFinite(item.qty) && item.qty >= 1)
-    .map((item) => ({ templeSlug: item.templeSlug, poojaId: item.poojaId, qty: Math.floor(item.qty) }))
-    .filter((item) => temples.find((temple) => temple.slug === item.templeSlug)?.poojas.some((pooja) => pooja.id === item.poojaId));
+    .map((item) => ({ templeSlug: item.templeSlug, poojaId: item.poojaId, qty: Math.floor(item.qty) }));
+  if (keepUnknown) return structural;
+  return structural.filter((item) => catalog.find((temple) => temple.slug === item.templeSlug)?.poojas.some((pooja) => pooja.id === item.poojaId));
 }
 
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -279,7 +279,11 @@ export function buildCartWhatsAppMessage(
   date: string | null,
   devotees: Devotee[],
   language: Language,
+  catalog: Temple[] = fallbackTemples,
+  charges: { optionCharge: number; serviceCharge: number } = { optionCharge: defaultSettings.optionCharge, serviceCharge: defaultSettings.serviceCharge },
 ) {
+  const optionCharge = charges.optionCharge;
+  const serviceCharge = charges.serviceCharge;
   const kn = language === 'kn';
   const lines: string[] = [
     kn
@@ -287,32 +291,33 @@ export function buildCartWhatsAppMessage(
       : 'Namaste SankalpSeva! I would like to book the following temple poojas:',
     '',
   ];
-  const groups = groupCartItemsByTemple(items);
+  const groups = groupCartItemsByTemple(items, catalog);
   groups.forEach((group, groupIndex) => {
     if (groupIndex > 0) lines.push('');
     lines.push(`${groupIndex + 1}. ${getTempleName(group.temple, language)}`);
     for (const { item, pooja } of group.entries) {
-      lines.push(`- ${getPoojaName(pooja, language)} x ${item.qty} (₹${POOJA_PRICE} × ${item.qty} = ₹${POOJA_PRICE * item.qty})`);
+      const price = getPoojaPrice(pooja);
+      lines.push(`- ${getPoojaName(pooja, language)} x ${item.qty} (₹${price} × ${item.qty} = ₹${price * item.qty})`);
     }
   });
   lines.push('');
-  const extraCharge = (instantPuja ? OPTION_CHARGE : 0) + (prasadaDelivery ? OPTION_CHARGE : 0);
-  const totalExtra = extraCharge + SERVICE_CHARGE;
-  const poojaSubtotal = items.reduce((total, item) => total + item.qty * POOJA_PRICE, 0);
+  const extraCharge = (instantPuja ? optionCharge : 0) + (prasadaDelivery ? optionCharge : 0);
+  const totalExtra = extraCharge + serviceCharge;
+  const poojaSubtotal = groups.reduce((total, group) => total + group.entries.reduce((sum, { item, pooja }) => sum + item.qty * getPoojaPrice(pooja), 0), 0);
   lines.push(
     `${kn ? 'ತಕ್ಷಣದ ಪೂಜೆ' : 'Instant Puja'}: ${
-      instantPuja ? (kn ? `ಹೌದು (+ ₹${OPTION_CHARGE})` : `Yes (+ ₹${OPTION_CHARGE})`) : kn ? 'ಇಲ್ಲ' : 'No'
+      instantPuja ? (kn ? `ಹೌದು (+ ₹${optionCharge})` : `Yes (+ ₹${optionCharge})`) : kn ? 'ಇಲ್ಲ' : 'No'
     }`,
   );
   lines.push(
     `${kn ? 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ' : 'Prasada Delivery Required'}: ${
-      prasadaDelivery ? (kn ? `ಹೌದು (+ ₹${OPTION_CHARGE})` : `Yes (+ ₹${OPTION_CHARGE})`) : kn ? 'ಇಲ್ಲ' : 'No'
+      prasadaDelivery ? (kn ? `ಹೌದು (+ ₹${optionCharge})` : `Yes (+ ₹${optionCharge})`) : kn ? 'ಇಲ್ಲ' : 'No'
     }`,
   );
   if (instantPuja && date) {
     lines.push(`${kn ? 'ಪೂಜೆ ದಿನಾಂಕ' : 'Pooja Date'}: ${formatDateKey(date, language)}`);
   }
-  lines.push(`${kn ? 'ಸೇವಾ ಶುಲ್ಕ' : 'Service Charge'}: ₹${SERVICE_CHARGE}`);
+  lines.push(`${kn ? 'ಸೇವಾ ಶುಲ್ಕ' : 'Service Charge'}: ₹${serviceCharge}`);
   lines.push(`${kn ? 'ಒಟ್ಟು ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ' : 'Total Extra Charges'}: ₹${totalExtra}`);
   lines.push(`${kn ? 'ಪೂಜೆಯ ಉಪಮೊತ್ತ' : 'Pooja subtotal'}: ₹${poojaSubtotal}`);
   lines.push(`${kn ? 'ಆರ್ಡರ್ ಒಟ್ಟು ಮೊತ್ತ' : 'Order total'}: ₹${poojaSubtotal + totalExtra}`);
@@ -335,6 +340,7 @@ export function buildCartWhatsAppMessage(
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { temples, loading: dataLoading, source: dataSource } = useSiteData();
   const [items, setItems] = useState<CartItem[]>([]);
   const itemsRef = useRef<CartItem[]>([]);
   const [instantPuja, setInstantPuja] = useState(false);
@@ -355,7 +361,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           date: string | null;
           devotees: Devotee[];
         }>;
-        const clean = Array.isArray(saved.items) ? cleanCartItems(saved.items) : [];
+        const clean = Array.isArray(saved.items) ? cleanCartItems(saved.items, fallbackTemples, true) : [];
         itemsRef.current = clean;
         setItems(clean);
         setInstantPuja(saved.instantPuja === true);
@@ -397,6 +403,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('storage', onStorage);
     };
   }, []);
+
+  // Once the live catalogue is available, drop any stored items whose temple or pooja no longer exists.
+  useEffect(() => {
+    if (!hydrated || dataLoading || dataSource === 'error') return;
+    const valid = cleanCartItems(itemsRef.current, temples, false);
+    if (valid.length !== itemsRef.current.length) {
+      itemsRef.current = valid;
+      setItems(valid);
+    }
+  }, [hydrated, dataLoading, dataSource, temples]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -867,6 +883,7 @@ function DevoteeModal({
 function CartDrawer() {
   const { language } = useLanguage();
   const cart = useCart();
+  const { temples, settings } = useSiteData();
   const ui = copy[language];
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -898,13 +915,16 @@ function CartDrawer() {
 
   if (!cart.isOpen) return null;
 
-  const whatsappUrl = `https://wa.me/${ORDER_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language),
+  const optionCharge = settings.optionCharge;
+  const serviceCharge = settings.serviceCharge;
+  const whatsappNumber = (settings.whatsappNumber || defaultSettings.whatsappNumber).replace(/\D/g, '');
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+    buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language, temples, { optionCharge, serviceCharge }),
   )}`;
-  const extraCharge = (cart.instantPuja ? OPTION_CHARGE : 0) + (cart.prasadaDelivery ? OPTION_CHARGE : 0);
-  const totalExtra = extraCharge + SERVICE_CHARGE;
-  const poojaSubtotal = cart.count * POOJA_PRICE;
-  const templeGroups = groupCartItemsByTemple(cart.items);
+  const extraCharge = (cart.instantPuja ? optionCharge : 0) + (cart.prasadaDelivery ? optionCharge : 0);
+  const totalExtra = extraCharge + serviceCharge;
+  const templeGroups = groupCartItemsByTemple(cart.items, temples);
+  const poojaSubtotal = templeGroups.reduce((total, group) => total + group.entries.reduce((sum, { item, pooja }) => sum + item.qty * getPoojaPrice(pooja), 0), 0);
   const editingDevotee = editingId ? cart.devotees.find((entry) => entry.id === editingId) ?? null : null;
   const todayKey = toDateKey(new Date());
   const missingDate = cart.needsDate && !(cart.date && cart.date >= todayKey);
@@ -987,6 +1007,7 @@ function CartDrawer() {
                       <ul className="divide-y divide-[#f5ecdd]">
                         {entries.map(({ item, pooja }) => {
                           const poojaName = getPoojaName(pooja, language);
+                          const poojaPrice = getPoojaPrice(pooja);
                           const key = `${item.templeSlug}:${item.poojaId}`;
                           return (
                             <li key={key} data-testid="cart-item" data-temple={item.templeSlug} data-pooja={item.poojaId} className="px-3.5 py-3">
@@ -1004,9 +1025,9 @@ function CartDrawer() {
                                 <button type="button" onClick={() => cart.increase(item.templeSlug, item.poojaId)} aria-label={`${ui.increase} ${poojaName}`} className="grid h-8 w-8 place-items-center rounded-lg border border-[#ead8b8] bg-[#fffaf1] text-[#8a5a1f] transition hover:border-[#e3b25a]">
                                   <Plus size={15} aria-hidden="true" />
                                 </button>
-                                <span className="ml-auto text-sm font-bold text-[#a4550e]">₹{POOJA_PRICE * item.qty}</span>
+                                <span className="ml-auto text-sm font-bold text-[#a4550e]">₹{poojaPrice * item.qty}</span>
                               </div>
-                              <p className="mt-1 text-xs text-[#7a6a57]">₹{POOJA_PRICE} × {item.qty}</p>
+                              <p className="mt-1 text-xs text-[#7a6a57]">₹{poojaPrice} × {item.qty}</p>
                             </li>
                           );
                         })}
@@ -1022,12 +1043,12 @@ function CartDrawer() {
                   <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-[#3f2f20]">
                     {ui.instantPuja} <span className="font-semibold text-[#b07a2a]">{ui.instantPujaNote}</span>
                   </span>{' '}
-                  <span data-testid="opt-instant-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{OPTION_CHARGE}</span>
+                  <span data-testid="opt-instant-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{optionCharge}</span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
                   <input type="checkbox" data-testid="opt-prasada" checked={cart.prasadaDelivery} onChange={(event) => cart.setPrasadaDelivery(event.target.checked)} className="h-4 w-4 shrink-0 accent-[#FF7A00]" />
                   <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-[#3f2f20]">{ui.prasada}</span>{' '}
-                  <span data-testid="opt-prasada-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{OPTION_CHARGE}</span>
+                  <span data-testid="opt-prasada-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{optionCharge}</span>
                 </label>
               </div>
 
@@ -1116,28 +1137,28 @@ function CartDrawer() {
               <div data-testid="charges-card" className="mt-4 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)] sm:p-4">
                 <h3 className="text-sm font-bold text-[#3f2f20]">{ui.chargesTitle}</h3>
                 <dl className="mt-2.5 space-y-1.5 text-xs text-[#6b5844]">
-                  <div className="flex items-center justify-between gap-3"><dt>{ui.poojaSubtotal}</dt><dd className="font-bold text-[#3f2f20]">₹{poojaSubtotal}</dd></div>
+                  <div data-testid="charge-subtotal" className="flex items-center justify-between gap-3"><dt>{ui.poojaSubtotal}</dt><dd className="font-bold text-[#3f2f20]">₹{poojaSubtotal}</dd></div>
                   {cart.instantPuja && (
                     <div data-testid="charge-instant" className="flex items-start justify-between gap-3">
                       <dt>{ui.instantPuja} {ui.instantPujaNote}:</dt>
-                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{OPTION_CHARGE}</dd>
+                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{optionCharge}</dd>
                     </div>
                   )}
                   {cart.prasadaDelivery && (
                     <div data-testid="charge-prasada" className="flex items-start justify-between gap-3">
                       <dt>{ui.prasada}:</dt>
-                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{OPTION_CHARGE}</dd>
+                      <dd className="shrink-0 font-bold text-[#3f2f20]">+ ₹{optionCharge}</dd>
                     </div>
                   )}
                   <div data-testid="charge-service" className="flex items-center justify-between gap-3">
                     <dt className="font-semibold">{ui.serviceCharge}:</dt>
-                    <dd className="shrink-0 font-bold text-[#3f2f20]">₹{SERVICE_CHARGE}</dd>
+                    <dd className="shrink-0 font-bold text-[#3f2f20]">₹{serviceCharge}</dd>
                   </div>
                   <div data-testid="charge-total" className="mt-1.5 flex items-center justify-between gap-3 border-t border-dashed border-[#ecd9b8] pt-2 text-sm font-bold text-[#3f2f20]">
                     <dt>{ui.totalExtra}:</dt>
                     <dd className="shrink-0 text-[#b45309]">₹{totalExtra}</dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 text-sm font-bold text-[#3f2f20]"><dt>{ui.orderTotal}</dt><dd className="text-[#b45309]">₹{poojaSubtotal + totalExtra}</dd></div>
+                  <div data-testid="charge-order-total" className="flex items-center justify-between gap-3 text-sm font-bold text-[#3f2f20]"><dt>{ui.orderTotal}</dt><dd className="text-[#b45309]">₹{poojaSubtotal + totalExtra}</dd></div>
                 </dl>
               </div>
             </>

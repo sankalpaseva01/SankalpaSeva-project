@@ -5,6 +5,7 @@ import { useState } from 'react';
 import SevaFilters from './seva-filters';
 import TempleSevasHeader from './temple-sevas-header';
 import BookingSteps from './booking-steps';
+import SiteBanners from '../site-banners';
 
 export default function TempleSevasClient() {
   const [query, setQuery] = useState('');
@@ -16,6 +17,7 @@ export default function TempleSevasClient() {
         <Image src="/images/temple-sevas-banner.png" alt="Ornate Indian temple beneath a clear sky" fill priority sizes="(max-width: 768px) 100vw, 1440px" className="object-cover object-[62%_42%] md:object-center" />
       </div>
     </section>
+    <SiteBanners placement="temple_sevas" className="mx-auto mt-5 max-w-[1440px] px-3 sm:px-8 lg:px-12" />
     <SevaFilters query={query} />
     <BookingSteps />
   </>;

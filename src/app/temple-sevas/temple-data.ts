@@ -2,6 +2,10 @@ export type Pooja = {
   id: string;
   name: string;
   nameKn: string;
+  price: number;
+  description?: string;
+  descriptionKn?: string;
+  details?: Record<string, string>;
 };
 
 export const POOJA_PRICE = 10;
@@ -16,6 +20,8 @@ export type Temple = {
   availability: string;
   featuredPuja: string;
   image: string;
+  gallery?: string[];
+  details?: Record<string, string>;
   distanceKm: number;
   poojas: Pooja[];
   kannada: { name: string; description: string; location: string; category: string; availability: string; featuredPuja: string };
@@ -23,13 +29,13 @@ export type Temple = {
 
 function makePoojas(featuredEn: string, featuredKn: string): Pooja[] {
   return [
-    { id: 'kumkum-archane', name: 'Kumkum Archane', nameKn: 'ಕುಂಕುಮ ಅರ್ಚನೆ' },
-    { id: 'mangal-aarti', name: 'Mangal Aarti', nameKn: 'ಮಂಗಳ ಆರತಿ' },
-    { id: 'featured', name: featuredEn, nameKn: featuredKn },
-    { id: 'pooja-a', name: 'Pooja A', nameKn: 'ಪೂಜೆ ಎ' },
-    { id: 'pooja-b', name: 'Pooja B', nameKn: 'ಪೂಜೆ ಬಿ' },
-    { id: 'pooja-c', name: 'Pooja C', nameKn: 'ಪೂಜೆ ಸಿ' },
-    { id: 'pooja-d', name: 'Pooja D', nameKn: 'ಪೂಜೆ ಡಿ' },
+    { id: 'kumkum-archane', name: 'Kumkum Archane', nameKn: 'ಕುಂಕುಮ ಅರ್ಚನೆ', price: POOJA_PRICE },
+    { id: 'mangal-aarti', name: 'Mangal Aarti', nameKn: 'ಮಂಗಳ ಆರತಿ', price: POOJA_PRICE },
+    { id: 'featured', name: featuredEn, nameKn: featuredKn, price: POOJA_PRICE },
+    { id: 'pooja-a', name: 'Pooja A', nameKn: 'ಪೂಜೆ ಎ', price: POOJA_PRICE },
+    { id: 'pooja-b', name: 'Pooja B', nameKn: 'ಪೂಜೆ ಬಿ', price: POOJA_PRICE },
+    { id: 'pooja-c', name: 'Pooja C', nameKn: 'ಪೂಜೆ ಸಿ', price: POOJA_PRICE },
+    { id: 'pooja-d', name: 'Pooja D', nameKn: 'ಪೂಜೆ ಡಿ', price: POOJA_PRICE },
   ];
 }
 
@@ -48,4 +54,8 @@ export function getTempleName(temple: Temple, language: 'en' | 'kn') {
 
 export function getPoojaName(pooja: Pooja, language: 'en' | 'kn') {
   return language === 'kn' ? pooja.nameKn : pooja.name;
+}
+
+export function getPoojaPrice(pooja: Pooja) {
+  return typeof pooja.price === 'number' && Number.isFinite(pooja.price) ? pooja.price : POOJA_PRICE;
 }

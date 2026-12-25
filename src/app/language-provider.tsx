@@ -49,8 +49,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 function getPageTitle(language: Language, path: string) {
   const pathname = path.length > 1 ? path.replace(/\/+$/, '') || '/' : path;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'Admin Studio | SankalpSeva';
   if (pathname === '/online-pujas') return language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು | ಸಂಕಲ್ಪಸೇವಾ' : 'Online Pujas | SankalpSeva';
-  if (pathname === '/pandit-booking') return language === 'kn' ? 'ಪಂಡಿತರ ಬುಕ್ಕಿಂಗ್ | ಸಂಕಲ್ಪಸೇವಾ' : 'Pandit Booking | SankalpSeva';
+  if (pathname === '/pandit-booking' || pathname === '/pandits') return language === 'kn' ? 'ಪಂಡಿತರ ಬುಕ್ಕಿಂಗ್ | ಸಂಕಲ್ಪಸೇವಾ' : 'Pandit Booking | SankalpSeva';
   if (language === 'kn') {
     return pathname === '/' ? 'ಸಂಕಲ್ಪಸೇವಾ | ಆನ್‌ಲೈನ್ ಪೂಜೆ' : pathname === '/temple-sevas' ? 'ದೇವಾಲಯ ಸೇವೆಗಳು | ಸಂಕಲ್ಪಸೇವಾ' : 'ದೇವಾಲಯ ಪೂಜೆ | ಸಂಕಲ್ಪಸೇವಾ';
   }

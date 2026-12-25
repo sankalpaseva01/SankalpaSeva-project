@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import { CalendarDays, ChevronDown, Flame, MessageCircle, Radio, ReceiptText, Sparkles, X } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../site-chrome';
 import { useLanguage } from '../language-provider';
-import { onlinePujas, type OnlinePuja } from './puja-data';
+import { useSiteData } from '../../lib/site-data';
+import type { OnlinePuja } from './puja-data';
 import UpcomingBanner, { nextSlot, type UpcomingSlot } from './upcoming-slot';
 import ListingSearch, { matchesSearch } from '../listing-search';
+import SiteBanners from '../site-banners';
 
 const labels = {
   en: {
@@ -37,8 +40,6 @@ const labels = {
   },
 } as const;
 
-const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918970904325').replace(/\D/g, '');
-
 const ticketFee = (price: number) => Math.round(price * 2) / 100;
 const rupees = (amount: number) => `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -59,25 +60,37 @@ function PujaCard({ puja, onBook, slot }: { puja: OnlinePuja; onBook: () => void
   const t = labels[language];
   const [expanded, setExpanded] = useState(false);
   const panelId = `details-${puja.id}`;
+  const isService = puja.category === 'other_service';
+  const hasProcess = puja.process[language].length > 0;
+  const hasDetails = Boolean(puja.benefits[language] || hasProcess || puja.duration[language] || puja.digital[language] || puja.details?.stream_instructions || puja.details?.delivery || puja.details?.dates);
   return <article className="min-w-0 rounded-2xl border border-[#f0e1c8] bg-white p-4 shadow-[0_6px_18px_rgba(120,75,15,.08)] sm:p-5">
-    <UpcomingBanner slot={slot} language={language} />
+    {puja.details?.image_url && <div className="relative mb-3 aspect-[16/8] overflow-hidden rounded-xl bg-[#f3eadb]">
+      <Image src={puja.details.image_url} unoptimized={/^https?:\/\//i.test(puja.details.image_url)} alt={puja.name[language]} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
+    </div>}
+    {!isService && <UpcomingBanner slot={slot} language={language} />}
+    {isService && <span className="mb-3 inline-flex rounded-full bg-[#fff1d6] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-[#9a5a12]">{language === 'kn' ? 'ಇತರ ಸೇವೆ' : 'Other service'}</span>}
     <div className="flex flex-wrap items-start justify-between gap-2">
       <h3 className="font-serif text-xl font-bold leading-tight text-[#3f2f20]">{puja.name[language]}</h3>
       <span className="rounded-full bg-[#fff1d6] px-3 py-1 text-sm font-extrabold text-[#a4550e]">₹{puja.price.toLocaleString('en-IN')}</span>
     </div>
     <p className="mt-2 text-sm leading-relaxed text-[#65584b]">{puja.description[language]}</p>
-    <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}
+    {hasDetails && <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}
       className="my-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-bold text-[#a4550e] transition hover:text-saffron">
       {expanded ? t.less : t.details}<ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
-    </button>
+    </button>}
     <div id={panelId} hidden={!expanded}>
-      {expanded && <div className="mb-4 space-y-3 rounded-xl border border-[#f0e1c8] bg-[#fffaf2] p-3.5 text-sm leading-relaxed text-[#65584b]">
-        <div><h4 className="font-bold text-[#3f2f20]">{t.benefits}</h4><p>{puja.benefits[language]}</p></div>
-        <div><h4 className="font-bold text-[#3f2f20]">{t.process}</h4>
+      {expanded && hasDetails && <div className="mb-4 space-y-3 rounded-xl border border-[#f0e1c8] bg-[#fffaf2] p-3.5 text-sm leading-relaxed text-[#65584b]">
+        {puja.benefits[language] && <div><h4 className="font-bold text-[#3f2f20]">{t.benefits}</h4><p>{puja.benefits[language]}</p></div>}
+        {hasProcess && <div><h4 className="font-bold text-[#3f2f20]">{t.process}</h4>
           <ol className="mt-1 list-decimal space-y-1 pl-5">{puja.process[language].map((step) => <li key={step}>{step}</li>)}</ol>
-        </div>
-        <div><h4 className="flex items-center gap-1.5 font-bold text-[#3f2f20]"><CalendarDays size={15} />{t.duration}</h4><p>{puja.duration[language]}</p></div>
-        <div><h4 className="flex items-center gap-1.5 font-bold text-[#3f2f20]"><ReceiptText size={15} />{t.digital}</h4><p>{puja.digital[language]}</p></div>
+        </div>}
+        {puja.duration[language] && <div><h4 className="flex items-center gap-1.5 font-bold text-[#3f2f20]"><CalendarDays size={15} />{t.duration}</h4><p>{puja.duration[language]}</p></div>}
+        {puja.digital[language] && <div><h4 className="flex items-center gap-1.5 font-bold text-[#3f2f20]"><ReceiptText size={15} />{t.digital}</h4><p>{puja.digital[language]}</p></div>}
+        {[
+          [language === 'kn' ? 'ಲೈವ್ ಸೂಚನೆಗಳು' : 'Live stream instructions', puja.details?.stream_instructions],
+          [language === 'kn' ? 'ವಿತರಣೆ' : 'Delivery / prasadam', puja.details?.delivery],
+          [language === 'kn' ? 'ಲಭ್ಯ ದಿನಾಂಕಗಳು' : 'Available dates and slots', puja.details?.dates],
+        ].filter(([, value]) => value).map(([label, value]) => <div key={label}><h4 className="font-bold text-[#3f2f20]">{label}</h4><p className="whitespace-pre-line">{value}</p></div>)}
       </div>}
     </div>
     <BookingActions onBook={onBook} />
@@ -86,6 +99,7 @@ function PujaCard({ puja, onBook, slot }: { puja: OnlinePuja; onBook: () => void
 
 function BookingModal({ puja, onClose }: { puja: OnlinePuja; onClose: () => void }) {
   const { language } = useLanguage();
+  const { settings } = useSiteData();
   const t = labels[language];
   const dialog = useRef<HTMLDialogElement>(null);
   const [phoneError, setPhoneError] = useState('');
@@ -129,7 +143,7 @@ function BookingModal({ puja, onClose }: { puja: OnlinePuja; onClose: () => void
       `Total: ${rupees(total)}`,
       'Please confirm the live slot and share payment instructions.',
     ].join('\n');
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
   const inputClass = 'min-h-11 w-full rounded-xl border border-[#e5d3b4] bg-white px-3 text-base text-[#3f2f20] outline-none focus:border-[#d99b42] focus:ring-2 focus:ring-[#ffd69b]/60';
@@ -181,6 +195,7 @@ function BookingModal({ puja, onClose }: { puja: OnlinePuja; onClose: () => void
 export default function OnlinePujas() {
   const { language } = useLanguage();
   const t = labels[language];
+  const { onlinePujas, loading } = useSiteData();
   const [selected, setSelected] = useState<OnlinePuja | null>(null);
   const [query, setQuery] = useState('');
   const results = onlinePujas.filter((puja) => matchesSearch(query, [
@@ -195,6 +210,7 @@ export default function OnlinePujas() {
   return <div className="flex min-h-screen flex-col">
     <SiteHeader />
     <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-8 sm:py-6 lg:px-12">
+      <SiteBanners placement="online_pujas" className="mb-4" />
       <section className="relative overflow-hidden rounded-[24px] border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] p-5 shadow-warm sm:p-8 lg:p-10">
         <div aria-hidden="true" className="mandala pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full opacity-60 sm:h-80 sm:w-80" />
         <div className="relative max-w-4xl">
@@ -213,10 +229,16 @@ export default function OnlinePujas() {
         </div>
         <div className="mt-4 max-w-2xl"><ListingSearch kind="pujas" query={query} onSearch={setQuery} /></div>
         {query && <p role="status" className="mt-3 text-sm text-[#65584b]">{language === 'kn' ? `${results.length} ಪೂಜೆಗಳು ಕಂಡುಬಂದಿವೆ` : `${results.length} pujas found`}</p>}
-        {results.length === 0 && <p className="mt-4 rounded-xl border border-[#ead8b8] bg-white p-4 text-sm text-[#65584b]">{language === 'kn' ? 'ಯಾವುದೇ ಪೂಜೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಪದಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.' : 'No pujas found. Try a different search.'}</p>}
-        <div className="mt-4 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-5">
-          {results.map((puja) => <PujaCard key={puja.id} puja={puja} slot={now === null ? null : nextSlot(puja.schedule, now)} onBook={() => setSelected(puja)} />)}
-        </div>
+        {loading ? (
+          <div data-testid="pujas-loading" aria-busy="true" aria-label="Loading online pujas" className="mt-4 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+            {Array.from({ length: 6 }, (_, index) => <div key={index} className="rounded-2xl border border-[#f0e1c8] bg-white p-4 shadow-[0_6px_18px_rgba(120,75,15,.06)] sm:p-5"><div className="mb-4 h-[92px] animate-pulse rounded-xl bg-[#f6ead6]" /><div className="h-6 w-2/3 animate-pulse rounded-lg bg-[#f1e3cd]" /><div className="mt-3 h-4 w-full animate-pulse rounded bg-[#f7ecdc]" /><div className="mt-2 h-4 w-5/6 animate-pulse rounded bg-[#f7ecdc]" /><div className="mt-5 h-11 animate-pulse rounded-xl bg-[#f6e5cb]" /></div>)}
+          </div>
+        ) : <>
+          {results.length === 0 && <p className="mt-4 rounded-xl border border-[#ead8b8] bg-white p-4 text-sm text-[#65584b]">{language === 'kn' ? 'ಯಾವುದೇ ಪೂಜೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಪದಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.' : 'No pujas found. Try a different search.'}</p>}
+          <div className="mt-4 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+            {results.map((puja) => <PujaCard key={puja.id} puja={puja} slot={now === null ? null : nextSlot(puja.schedule, now)} onBook={() => setSelected(puja)} />)}
+          </div>
+        </>}
       </section>
     </main>
     <SiteFooter />

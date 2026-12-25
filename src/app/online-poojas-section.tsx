@@ -3,10 +3,14 @@
 import Link from 'next/link';
 import { ArrowRight, Flame } from 'lucide-react';
 import { useLanguage } from './language-provider';
+import { useSiteData } from '../lib/site-data';
+import { localized } from '../lib/site-defaults';
 
 export default function OnlinePoojasSection({ mobile = false }: { mobile?: boolean }) {
   const { language } = useLanguage();
+  const { sections } = useSiteData();
   const id = mobile ? 'online-poojas-mobile' : 'online-poojas';
+  const section = sections.find((entry) => entry.page === 'home' && entry.sectionKey === 'online_poojas');
   const t = language === 'kn'
     ? {
         title: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು',
@@ -18,6 +22,8 @@ export default function OnlinePoojasSection({ mobile = false }: { mobile?: boole
         description: 'Request sacred poojas from the comfort of your home. Connect with our team to arrange a ritual for your sankalpa.',
         action: 'Explore Online Pujas',
       };
+  const title = section ? localized(section.headingEn, section.headingKn, language) : t.title;
+  const description = section ? localized(section.subheadingEn, section.subheadingKn, language) : t.description;
 
   return <section id={id} aria-labelledby={`${id}-heading`} className="mx-3 mt-4 scroll-mt-24 md:mx-0 md:mt-6">
     <div className="relative flex flex-col gap-4 overflow-hidden rounded-[22px] border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] p-4 shadow-[0_8px_22px_rgba(120,75,15,.10)] sm:flex-row sm:items-center sm:gap-6 sm:p-6">
@@ -26,8 +32,8 @@ export default function OnlinePoojasSection({ mobile = false }: { mobile?: boole
           <Flame size={28} />
         </span>
         <div>
-          <h2 id={`${id}-heading`} className="font-serif text-xl font-bold leading-tight text-[#3f2f20] sm:text-2xl">{t.title}</h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5d4d3d]">{t.description}</p>
+          <h2 id={`${id}-heading`} className="font-serif text-xl font-bold leading-tight text-[#3f2f20] sm:text-2xl">{title}</h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5d4d3d]">{description}</p>
         </div>
       </div>
       <Link href="/online-pujas"

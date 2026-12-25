@@ -4,8 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowDownWideNarrow, CalendarDays, MapPin, SearchX, Sparkles, Star } from 'lucide-react';
-import { temples } from './temple-data';
 import { useLanguage } from '../language-provider';
+import { useSiteData } from '../../lib/site-data';
+import type { Temple } from './temple-data';
 
 const filters = [
   { key: 'all', en: 'All', kn: 'ಎಲ್ಲಾ', kind: 'all' },
@@ -17,12 +18,12 @@ const filters = [
   { key: 'rating', en: 'By Rating', kn: 'ರೇಟಿಂಗ್ ಪ್ರಕಾರ', kind: 'rating', icon: Star },
 ] as const;
 
-function TempleCard({ temple, language }: { temple: (typeof temples)[number]; language: 'en' | 'kn' }) {
+function TempleCard({ temple, language }: { temple: Temple; language: 'en' | 'kn' }) {
   const content = language === 'kn' ? temple.kannada : temple;
   const ui = language === 'kn' ? { view: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ', featured: 'ವಿಶೇಷ ಸೇವೆ', category: 'ದೇವಾಲಯ ಪೂಜೆ', availability: 'ಲಭ್ಯತೆ' } : { view: 'View Pujas', featured: 'Featured seva:', category: 'Temple seva', availability: 'Availability' };
   return <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)] transition duration-300 hover:-translate-y-1 hover:border-[#e8bd7b] hover:shadow-[0_16px_38px_rgba(120,75,15,.15)]">
     <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-[#f3eadb]">
-      <Image src={temple.image} alt={`${content.name} ದೇವಾಲಯ`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
+      <Image src={temple.image} unoptimized={/^https?:\/\//i.test(temple.image)} alt={`${content.name} ದೇವಾಲಯ`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
       <span className="absolute left-3 top-3 rounded-full border border-white/70 bg-white/90 px-3 py-1 text-xs font-semibold text-[#7a4c13] shadow-sm backdrop-blur">{content.category}</span>
       <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#8a5a1f] shadow-sm"><Star size={12} fill="#e0a120" className="text-[#e0a120]" aria-hidden="true" />{temple.rating.toFixed(1)}</span>
     </div>
@@ -41,6 +42,7 @@ function TempleCard({ temple, language }: { temple: (typeof temples)[number]; la
 
 export default function SevaFilters({ query = '' }: { query?: string }) {
   const { language } = useLanguage();
+  const { temples, loading } = useSiteData();
   const [active, setActive] = useState<(typeof filters)[number]['key']>('all');
   const visibleTemples = useMemo(() => {
     const selected = filters.find((filter) => filter.key === active)!;
@@ -61,7 +63,7 @@ export default function SevaFilters({ query = '' }: { query?: string }) {
     if (selected.kind === 'distance') result.sort((a, b) => a.distanceKm - b.distanceKm);
     if (selected.kind === 'rating') result.sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
     return result;
-  }, [active, query]);
+  }, [active, query, temples]);
 
   return <section aria-label="Temple and pooja listings" className="mx-auto mt-5 max-w-[1440px] px-4 pb-12 sm:px-8 lg:mt-7 lg:px-12">
     <nav aria-label="Filter temple sevas" className="overflow-x-auto pb-1">
@@ -83,7 +85,11 @@ export default function SevaFilters({ query = '' }: { query?: string }) {
       </div>
       <span className="shrink-0 pb-1 text-xs font-medium text-muted sm:text-sm">{visibleTemples.length} {language === 'kn' ? 'ದೇವಾಲಯಗಳು' : visibleTemples.length === 1 ? 'temple' : 'temples'}</span>
     </div>
-    {visibleTemples.length === 0 ? (
+    {loading ? (
+      <div data-testid="temples-loading" aria-busy="true" aria-label="Loading temples" className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.06)]"><div className="aspect-[1.55/1] animate-pulse bg-[#f3e7d4]" /><div className="space-y-3 p-4 sm:p-5"><div className="h-6 w-2/3 animate-pulse rounded-lg bg-[#f1e3cd]" /><div className="h-4 w-full animate-pulse rounded bg-[#f7ecdc]" /><div className="h-4 w-5/6 animate-pulse rounded bg-[#f7ecdc]" /><div className="h-11 animate-pulse rounded-full bg-[#f6e5cb]" /></div></div>)}
+      </div>
+    ) : visibleTemples.length === 0 ? (
       <div className="rounded-2xl border border-dashed border-[#e3c48f] bg-white/70 px-4 py-12 text-center">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#fff1d6] text-[#c47a1c]"><SearchX size={22} aria-hidden="true" /></span>
         <p className="mt-3 text-sm font-bold text-[#3f2f20]">{language === 'kn' ? 'ಯಾವುದೇ ದೇವಾಲಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ.' : 'No temples found.'}</p>

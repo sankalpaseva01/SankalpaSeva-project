@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteBrandLogo } from '../site-brand';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Search, ShoppingCart } from 'lucide-react';
@@ -19,7 +21,7 @@ export default function TempleSevasHeader({ query = '', onQueryChange }: { query
   return <header className="mobile-header-bg sticky top-0 z-40 border-b border-[#e9d6b4] shadow-[0_6px_18px_rgba(138,90,25,.08)]">
     <div className="mx-auto flex min-h-20 max-w-[1440px] flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-8 lg:gap-4 lg:px-12">
       <Link href="/" aria-label={t.home} className="flex shrink-0 items-center">
-        <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={72} height={72} priority className="h-12 w-12 object-contain sm:h-16 sm:w-16 lg:h-[72px] lg:w-[72px]" />
+        <SiteBrandLogo width={72} height={72} priority className="h-12 w-12 object-contain sm:h-16 sm:w-16 lg:h-[72px] lg:w-[72px]" />
       </Link>
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative order-3 w-full sm:order-none sm:mx-auto sm:w-[min(42vw,410px)]">
         <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7864]" />

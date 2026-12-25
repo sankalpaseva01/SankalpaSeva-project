@@ -1,5 +1,7 @@
 'use client';
 
+import { SiteBrandLogo, SiteSocialLinks } from './site-brand';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -7,6 +9,10 @@ import { ArrowRight, Bell, CalendarDays, Check, Clock, Flame, Flower2, Home, Inf
 import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage, type Language } from './language-provider';
 import OnlinePoojasSection from './online-poojas-section';
+import HomeHero from './home-hero';
+import { CustomHomeSections, SectionOrder } from './section-order';
+import { useSiteData } from '../lib/site-data';
+import { localized } from '../lib/site-defaults';
 
 const copy = {
   en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas', sevaTitle: 'Temple Sevas', sevaDescription: 'Discover sacred temples and book traditional rituals.', sevaAction: 'Explore temples', closeMenu: 'Close menu', navigation: 'Mobile navigation', searchPlaceholder: 'Search pujas, sevas, temples...', voiceSearch: 'Voice search', notifications: 'Notifications', trust1: 'Verified Priests', trust2: '100% Authentic Rituals', trust3: 'Live Streaming Available', categories: [{ id: 'all', label: 'All Pujas' }, { id: 'temple', label: 'Temple Sevas' }, { id: 'homa', label: 'Homas & Havans' }, { id: 'special', label: 'Special Rituals' }], popularTitle: 'Most Booked Pujas', popularAction: 'View all', book: 'Book', popularPujas: [{ name: 'Satyanarayana Puja', duration: '2 hrs', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'Griha Pravesh Puja', duration: '3 hrs', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'Navagraha Shanti', duration: '2.5 hrs', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'Rudrabhishekam', duration: '2 hrs', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: 'Book in 3 Easy Steps', steps: [{ title: 'Choose Puja', detail: 'Choose from sacred sevas' }, { title: 'Date & Pandit', detail: 'Pick date and verified pandit' }, { title: 'Live & Prasadam', detail: 'Live darshan & home prasadam' }], auspiciousTitle: 'Upcoming Auspicious Days', auspiciousAction: 'Book Now', festivals: [{ day: '14', month: 'Jan', name: 'Makar Sankranti', note: 'Sankranti Special Puja' }, { day: '06', month: 'Mar', name: 'Maha Shivratri', note: 'Rudrabhishekam & Night Puja' }, { day: '04', month: 'Sep', name: 'Ganesh Chaturthi', note: 'Ganesh Puja & Homa' }], helpTitle: 'Need help choosing a Puja?', helpText: 'Talk to our puja experts for free guidance.', helpWhatsApp: 'WhatsApp', helpCall: 'Call Us', helpWhatsAppMessage: 'Namaste! I need help choosing a puja on SankalpSeva.', contact: 'Contact', footerTagline: 'Book Pujas Online', footerRights: '© 2026 SankalpSeva. All rights reserved.' },
@@ -57,6 +63,32 @@ export default function HomePage() {
   const onlinePoojasLabel = language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು' : 'Online Poojas';
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
+  const { buttons, sections, settings, source, onlinePujas, homeContent } = useSiteData();
+  const homeSteps = homeContent.steps.map((step) => ({ title: localized(step.titleEn, step.titleKn, language), detail: localized(step.detailEn, step.detailKn, language) }));
+  const homeFestivals = homeContent.festivals.map((festival) => ({ day: festival.day, month: localized(festival.monthEn, festival.monthKn, language), name: localized(festival.nameEn, festival.nameKn, language), note: localized(festival.noteEn, festival.noteKn, language) }));
+  const homeNav = buttons.filter((button) => button.isActive && button.location === 'home_header').sort((a, b) => a.sortOrder - b.sortOrder);
+  const mobileNav = buttons.filter((button) => button.isActive && button.location === 'home_mobile_menu').sort((a, b) => a.sortOrder - b.sortOrder);
+  const footerButtons = buttons.filter((button) => button.isActive && button.location === 'footer').sort((a, b) => a.sortOrder - b.sortOrder);
+  const navIcon = (name: string) => ({ home: Home, landmark: Landmark, flame: Flame, users: Users, info: Info, phone: Phone } as Record<string, typeof Home>)[name] || Info;
+  const homeFooterHref = (href: string) => (href.startsWith('/#') ? href.slice(1) : href);
+  const desktopFooterHref = (href: string) => (href === '/#contact' ? '#contact-desktop' : homeFooterHref(href));
+  const footerTagline = localized(settings.taglineEn, settings.taglineKn, language);
+  const footerNote = localized(settings.footerNoteEn, settings.footerNoteKn, language);
+  const siteName = localized(settings.siteNameEn, settings.siteNameKn, language);
+  const popularPujas = source === 'supabase'
+    ? onlinePujas.filter((puja) => puja.featured && puja.category !== 'other_service').slice(0, 4).map((puja) => ({
+      name: puja.name[language], duration: puja.duration[language], price: `₹${puja.price.toLocaleString('en-IN')}`,
+      rating: '', image: puja.details?.image_url || '/images/hero-banner.png', href: '/online-pujas',
+    }))
+    : t.popularPujas.map((puja) => ({ ...puja, href: '/temple-sevas' }));
+  const sectionData = (key: string) => sections.find((section) => section.page === 'home' && section.sectionKey === key);
+  const canShowSection = (key: string) => { const section = sectionData(key); return section ? section.isVisible : source !== 'supabase'; };
+  const sectionHeading = (key: string, fallback: string) => { const section = sectionData(key); return section ? localized(section.headingEn, section.headingKn, language) || fallback : fallback; };
+  const sectionSub = (key: string, fallback: string) => { const section = sectionData(key); return section ? localized(section.subheadingEn, section.subheadingKn, language) || fallback : fallback; };
+  const helpWhatsAppNumber = (settings.whatsappNumber || HELP_WHATSAPP_NUMBER).replace(/\D/g, '') || HELP_WHATSAPP_NUMBER;
+  const helpPhoneNumber = settings.phoneNumber || HELP_PHONE_NUMBER;
+  const helpPhoneDisplay = settings.phoneDisplay || HELP_PHONE_DISPLAY;
+  const helpWhatsAppUrl = `https://wa.me/${helpWhatsAppNumber}?text=${encodeURIComponent(t.helpWhatsAppMessage)}`;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -72,16 +104,20 @@ export default function HomePage() {
   return <main className="min-h-screen">
     <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
       <header className="flex h-28 items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 min-[1360px]:gap-12">
-        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[72px] lg:w-[72px] xl:h-[104px] xl:w-[104px]" /></a>
+        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><SiteBrandLogo width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[72px] lg:w-[72px] xl:h-[104px] xl:w-[104px]" /></a>
         <nav aria-label="Main navigation" className="flex items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 text-sm font-semibold shadow-inner shadow-[#8b5b1b]/[.04]">
-          <a aria-label={t.home} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-saffron to-[#f49a16] px-2.5 py-2.5 text-white shadow-md shadow-orange-200/70 xl:px-4" href="#home"><Home size={16} strokeWidth={2.3}/><span className="hidden xl:inline">{t.home}</span></a>
-          <Link aria-label={t.temple} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/temple-sevas"><Landmark size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.temple}</span></Link>
-          <Link aria-label={onlinePoojasLabel} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/online-pujas"><Flame size={16} strokeWidth={2}/><span className="hidden xl:inline">{onlinePoojasLabel}</span></Link>
-          <a aria-label={t.pandits} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="/pandit-booking"><Users size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.pandits}</span></a>
-          <a aria-label={t.about} className="flex items-center gap-2 rounded-xl px-2.5 py-2.5 text-[#65584b] transition hover:bg-white hover:text-saffron hover:shadow-sm xl:px-4" href="#about"><Info size={16} strokeWidth={2}/><span className="hidden xl:inline">{t.about}</span></a>
+          {homeNav.map((button) => {
+            const Icon = navIcon(button.icon);
+            const label = localized(button.labelEn, button.labelKn, language);
+            const className = `flex items-center gap-2 rounded-xl px-2.5 py-2.5 transition xl:px-4 ${button.style === 'primary' ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200/70' : 'text-[#65584b] hover:bg-white hover:text-saffron hover:shadow-sm'}`;
+            const content = <><Icon size={16} strokeWidth={button.style === 'primary' ? 2.3 : 2} aria-hidden="true" /><span className="hidden xl:inline">{label}</span></>;
+            if (button.isExternal || button.href.startsWith('#') || button.href === '/') return <a key={button.id} aria-label={label} className={className} href={button.href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined}>{content}</a>;
+            return <Link key={button.id} aria-label={label} className={className} href={button.href}>{content}</Link>;
+          })}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
       </header>
+      <HomeHero>
       <div id="home" className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
         <div className="absolute inset-y-0 right-[5%] flex w-[43%] flex-col items-center justify-center px-2 text-center sm:right-[7%] sm:w-[39%]">
           <h1 className="text-[clamp(1.25rem,3.2vw,3.5rem)] font-bold leading-tight tracking-tight text-[#1f1a17]">{t.heroTitle}</h1>
@@ -89,6 +125,8 @@ export default function HomePage() {
           <Link href="/temple-sevas" className="mt-3 rounded-lg bg-saffron px-4 py-2 text-[clamp(.65rem,1vw,.95rem)] font-semibold text-white shadow-lg shadow-orange-200/70 transition hover:bg-[#E06C00] sm:mt-5 sm:px-7 sm:py-3">{t.explore}</Link>
         </div>
       </div>
+
+      </HomeHero>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-[#5a4632]">
         <span className="inline-flex items-center gap-2"><Check size={15} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust1}</span>
@@ -98,62 +136,67 @@ export default function HomePage() {
         <span className="inline-flex items-center gap-2"><Check size={15} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust3}</span>
       </div>
 
-      <Link href="/temple-sevas" className="relative mt-6 flex items-center gap-5 overflow-hidden rounded-3xl border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] px-6 py-6 shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a] xl:gap-8 xl:px-10">
+      <div className="flex flex-col">
+      <SectionOrder section="temple_sevas">
+      {canShowSection('temple_sevas') && <Link href="/temple-sevas" className="relative mt-6 flex items-center gap-5 overflow-hidden rounded-3xl border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] px-6 py-6 shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a] xl:gap-8 xl:px-10">
         <CornerFlourish className="pointer-events-none absolute left-3 top-3 w-10 text-[#d9a441]/45" />
         <CornerFlourish className="pointer-events-none absolute bottom-3 right-3 w-10 rotate-180 text-[#d9a441]/45" />
         <TempleIllustration className="relative h-[74px] w-[74px] shrink-0 xl:h-[92px] xl:w-[92px]" />
         <div className="relative min-w-0 flex-1">
-          <h2 className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.sevaTitle}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#5d4d3d] xl:text-base">{t.sevaDescription}</p>
+          <h2 className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{sectionHeading('temple_sevas', t.sevaTitle)}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#5d4d3d] xl:text-base">{sectionSub('temple_sevas', t.sevaDescription)}</p>
         </div>
         <span className="relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 ring-2 ring-white/70">
           {t.sevaAction}
           <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20"><ArrowRight size={17} /></span>
         </span>
-      </Link>
-
-      <OnlinePoojasSection />
-
-      <section className="mt-10" aria-labelledby="desktop-popular-pujas-heading">
+      </Link>}
+      </SectionOrder>
+      <SectionOrder section="online_poojas">
+      {canShowSection('online_poojas') && <OnlinePoojasSection />}
+      </SectionOrder>
+      <SectionOrder section="popular_pujas">
+      {canShowSection('popular_pujas') && <section className="mt-10" aria-labelledby="desktop-popular-pujas-heading">
         <div className="flex items-end justify-between gap-4 px-1">
           <div className="flex min-w-0 items-center gap-2">
             <Sparkles size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
-            <h2 id="desktop-popular-pujas-heading" className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.popularTitle}</h2>
+            <h2 id="desktop-popular-pujas-heading" className="font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{sectionHeading('popular_pujas', t.popularTitle)}</h2>
           </div>
           <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-1 text-sm font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={15} /></Link>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4 xl:gap-6">
-          {t.popularPujas.map((puja) => (
+          {popularPujas.map((puja) => (
             <article key={puja.name} className="group overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(120,75,15,.13)]">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fdf1dc]">
-                <Image src={puja.image} alt={puja.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#8a5a1f] shadow-sm"><Star size={11} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>
+                <Image src={puja.image} unoptimized={/^https?:\/\//i.test(puja.image)} alt={puja.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                {puja.rating && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#8a5a1f] shadow-sm"><Star size={11} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>}
               </div>
               <div className="p-4 xl:p-5">
                 <h3 className="line-clamp-2 min-h-[2.7em] text-base font-bold leading-tight text-[#3a2c1e] xl:text-[17px]">{puja.name}</h3>
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#8a7a68] xl:text-[13px]"><Clock size={13} aria-hidden="true" />{puja.duration}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="whitespace-nowrap text-lg font-extrabold text-[#8c4f17] xl:text-xl">{puja.price}</span>
-                  <Link href="/temple-sevas" aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2 text-xs font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
+                  <Link href={puja.href} aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2 text-xs font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
                 </div>
               </div>
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="mt-10" aria-labelledby="desktop-easy-steps-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="steps">
+      {canShowSection('steps') && <section className="mt-10" aria-labelledby="desktop-easy-steps-heading">
         <div className="flex items-center gap-2 px-1">
           <Sparkles size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
-          <h2 id="desktop-easy-steps-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.stepsTitle}</h2>
+          <h2 id="desktop-easy-steps-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{sectionHeading('steps', t.stepsTitle)}</h2>
         </div>
         <div className="relative mt-5 overflow-hidden rounded-3xl border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] px-6 py-8 shadow-[0_8px_22px_rgba(120,75,15,.08)] xl:px-10 xl:py-10">
           <CornerFlourish className="pointer-events-none absolute left-3 top-3 w-10 text-[#d9a441]/35" />
           <CornerFlourish className="pointer-events-none absolute bottom-3 right-3 w-10 rotate-180 text-[#d9a441]/35" />
           <div aria-hidden="true" className="absolute left-[16%] right-[16%] top-[60px] border-t-2 border-dashed border-[#e3c48f] xl:top-[72px]" />
           <div className="relative grid grid-cols-3 gap-4 xl:gap-10">
-            {t.steps.map((step, index) => {
-              const Icon = stepIcons[index];
+            {homeSteps.map((step, index) => {
+              const Icon = stepIcons[index % stepIcons.length];
               return <div key={step.title} className="flex flex-col items-center text-center">
                 <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#f0d5a6] bg-gradient-to-b from-[#fff7e8] to-[#ffeac4] text-[#c47a1c] shadow-[0_4px_10px_rgba(200,130,40,.16)] xl:h-16 xl:w-16">
                   <Icon size={24} aria-hidden="true" />
@@ -165,15 +208,16 @@ export default function HomePage() {
             })}
           </div>
         </div>
-      </section>
-
-      <section className="mt-10" aria-labelledby="desktop-auspicious-days-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="auspicious_days">
+      {canShowSection('auspicious_days') && <section className="mt-10" aria-labelledby="desktop-auspicious-days-heading">
         <div className="flex items-center gap-2 px-1">
           <CalendarDays size={19} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
-          <h2 id="desktop-auspicious-days-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{t.auspiciousTitle}</h2>
+          <h2 id="desktop-auspicious-days-heading" className="min-w-0 font-serif text-xl font-bold leading-tight text-[#3f2f20] xl:text-2xl">{sectionHeading('auspicious_days', t.auspiciousTitle)}</h2>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-4 xl:gap-6">
-          {t.festivals.map((festival) => (
+          {homeFestivals.map((festival) => (
             <div key={festival.name} className="flex flex-col rounded-2xl border border-[#f0e1c8] bg-white p-4 shadow-[0_5px_16px_rgba(120,75,15,.06)] xl:p-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#f2d7a8] bg-gradient-to-b from-[#fff6e6] to-[#ffe9c2] text-center leading-none xl:h-14 xl:w-14">
@@ -189,44 +233,49 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="relative mt-10 overflow-hidden rounded-3xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] px-6 py-6 shadow-[0_8px_22px_rgba(200,120,20,.12)] xl:px-10 xl:py-8" aria-labelledby="desktop-help-banner-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="help_banner">
+      {canShowSection('help_banner') && <section className="relative mt-10 overflow-hidden rounded-3xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] px-6 py-6 shadow-[0_8px_22px_rgba(200,120,20,.12)] xl:px-10 xl:py-8" aria-labelledby="desktop-help-banner-heading">
         <CornerFlourish className="pointer-events-none absolute right-4 top-4 w-10 text-[#d9a441]/35" />
         <div className="relative flex flex-col items-center gap-5 text-center lg:flex-row lg:justify-between lg:gap-8 lg:text-left">
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:min-w-0">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/80 text-[#d07a14] shadow-sm xl:h-16 xl:w-16"><MessageCircle size={26} aria-hidden="true" /></span>
             <div className="min-w-0">
-              <h2 id="desktop-help-banner-heading" className="font-serif text-xl font-bold leading-tight text-[#4a3217] xl:text-2xl">{t.helpTitle}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#7a5b33] xl:text-base">{t.helpText}</p>
+              <h2 id="desktop-help-banner-heading" className="font-serif text-xl font-bold leading-tight text-[#4a3217] xl:text-2xl">{sectionHeading('help_banner', t.helpTitle)}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[#7a5b33] xl:text-base">{sectionSub('help_banner', t.helpText)}</p>
             </div>
           </div>
           <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
-            <a href={`https://wa.me/${HELP_WHATSAPP_NUMBER}?text=${encodeURIComponent(t.helpWhatsAppMessage)}`} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${HELP_PHONE_DISPLAY}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-6 py-3 text-sm font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={17} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
-            <a href={`tel:${HELP_PHONE_NUMBER}`} aria-label={`${t.helpCall}: ${HELP_PHONE_DISPLAY}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-6 py-3 text-sm font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={17} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
+            <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${helpPhoneDisplay}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-6 py-3 text-sm font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={17} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
+            <a href={`tel:${helpPhoneNumber}`} aria-label={`${t.helpCall}: ${helpPhoneDisplay}`} className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-6 py-3 text-sm font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={17} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
           </div>
         </div>
-      </section>
+      </section>}
+      </SectionOrder>
+      <CustomHomeSections />
+      </div>
 
       <footer id="contact-desktop" className="mt-10 border-t border-[#eedfc6] px-1 pb-2 pt-8">
         <div className="flex flex-col items-center justify-between gap-5 lg:flex-row">
           <div className="flex items-center gap-3">
-            <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={48} height={48} className="h-12 w-12 object-contain" />
+            <SiteBrandLogo width={48} height={48} className="h-12 w-12 object-contain" />
             <div className="text-left">
-              <p className="font-serif text-xl font-bold leading-tight text-[#8c4f17]">SankalpSeva</p>
-              <p className="text-xs text-[#8a7a68]">{t.footerTagline}</p>
+              <p className="font-serif text-xl font-bold leading-tight text-[#8c4f17]">{siteName}</p>
+              <p className="text-xs text-[#8a7a68]">{footerTagline}</p>
             </div>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#6d5740]">
-            <a href="/" className="transition hover:text-saffron">{t.home}</a>
-            <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
-            <Link href="/online-pujas" className="transition hover:text-saffron">{onlinePoojasLabel}</Link>
-            <a href="/pandit-booking" className="transition hover:text-saffron">{t.pandits}</a>
-            <a href="#about" className="transition hover:text-saffron">{t.about}</a>
-            <a href="#contact-desktop" className="transition hover:text-saffron">{t.contact}</a>
+            {footerButtons.map((button) => {
+              const label = localized(button.labelEn, button.labelKn, language);
+              const href = desktopFooterHref(button.href);
+              if (button.isExternal || href.startsWith('#') || href === '/') return <a key={button.id} href={href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className="transition hover:text-saffron">{label}</a>;
+              return <Link key={button.id} href={href} className="transition hover:text-saffron">{label}</Link>;
+            })}
           </nav>
         </div>
-        <p className="mt-5 text-center text-xs leading-relaxed text-[#a08d76] lg:text-left">{t.footerRights}</p>
+        <SiteSocialLinks />
+        <p className="mt-5 text-center text-xs leading-relaxed text-[#a08d76] lg:text-left">{footerNote}</p>
       </footer>
     </section>
 
@@ -237,7 +286,7 @@ export default function HomePage() {
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
           <Link href="/" aria-label={t.homeLabel} onClick={closeMenu} className="flex shrink-0 items-center">
-            <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={80} height={80} priority className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(200,120,20,.18)] min-[360px]:h-14 min-[360px]:w-14" />
+            <SiteBrandLogo width={80} height={80} priority className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(200,120,20,.18)] min-[360px]:h-14 min-[360px]:w-14" />
           </Link>
           <div className="ml-auto flex shrink-0 items-center gap-0">
             <LanguageSwitch compact withIcon />
@@ -248,11 +297,13 @@ export default function HomePage() {
         {menuOpen && (
           <div id="mobile-menu" className="absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-2xl border-x border-b border-[#f0e4ce] bg-[#fffaf2] text-ink shadow-warm">
             <nav aria-label={t.navigation} className="flex flex-col gap-1 p-3">
-              <a href="/" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Home size={18} />{t.home}</a>
-              <Link href="/temple-sevas" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Landmark size={18} />{t.temple}</Link>
-              <a href="/pandit-booking" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Users size={18} />{t.pandits}</a>
-              <Link href="/online-pujas" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Flame size={18} />{onlinePoojasLabel}</Link>
-              <a href="#about" onClick={closeMenu} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron"><Info size={18} />{t.about}</a>
+              {mobileNav.map((button) => {
+                const Icon = navIcon(button.icon);
+                const label = localized(button.labelEn, button.labelKn, language);
+                const className = 'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron';
+                if (button.isExternal || button.href.startsWith('#') || button.href === '/') return <a key={button.id} href={button.href} onClick={closeMenu} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className={className}><Icon size={18} aria-hidden="true" />{label}</a>;
+                return <Link key={button.id} href={button.href} onClick={closeMenu} className={className}><Icon size={18} aria-hidden="true" />{label}</Link>;
+              })}
               <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
                 <button type="button" onClick={closeMenu} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron">{t.login}</button>
                 <button type="button" onClick={closeMenu} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:bg-[#E06C00]">{t.signup} →</button>
@@ -262,6 +313,7 @@ export default function HomePage() {
         )}
       </header>
       {menuOpen && <button type="button" aria-label={t.closeMenu} onClick={closeMenu} className="fixed inset-0 z-20 bg-[#1f1a17]/40 md:hidden" />}
+      
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative mx-3 mt-4">
         <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7864]" />
@@ -279,6 +331,7 @@ export default function HomePage() {
         })}
       </div>
 
+      <HomeHero>
       <div aria-label={t.hero} className="diya-scene-mobile relative mx-3 mt-3.5 flex min-h-[clamp(170px,62vw,287px)] overflow-hidden rounded-[22px] border border-[#ead8b8] bg-[#fdf3e4] shadow-[0_10px_26px_rgba(120,75,15,.14)]">
         <CornerFlourish className="pointer-events-none absolute right-2 top-2 w-8 text-[#d9a441]/55 min-[360px]:w-10" />
         <CornerFlourish className="pointer-events-none absolute bottom-2 left-2 w-8 rotate-180 text-[#d9a441]/35 min-[360px]:w-10" />
@@ -289,6 +342,8 @@ export default function HomePage() {
         </div>
       </div>
 
+      </HomeHero>
+
       <div className={`mx-3 mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium leading-tight text-[#5a4632] ${language === 'en' ? 'text-[clamp(8.5px,2.55vw,11px)] min-[360px]:gap-x-[clamp(3px,1.5vw,10px)] min-[360px]:flex-nowrap' : 'text-[clamp(9.5px,2.6vw,11px)] min-[360px]:gap-x-3'}`}>
         <span className="flex items-center gap-1 whitespace-nowrap"><Check size={11} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust1}</span>
         {language === 'en' && <span aria-hidden="true" className="hidden h-3 w-px shrink-0 bg-[#e4d2b4] min-[360px]:block" />}
@@ -297,55 +352,60 @@ export default function HomePage() {
         <span className="flex items-center gap-1 whitespace-nowrap"><Check size={11} strokeWidth={2.8} className="shrink-0 text-[#b07a2a]" />{t.trust3}</span>
       </div>
 
-      <Link href="/temple-sevas" className="relative mx-3 mb-6 mt-4 flex items-center gap-[clamp(8px,3vw,12px)] overflow-hidden rounded-[20px] border border-[#ecd9b8] bg-gradient-to-b from-[#fffbf2] to-[#fcf1dd] px-[clamp(10px,4vw,16px)] py-[clamp(12px,4.1vw,16px)] shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a]">
+      <div className="flex flex-col">
+      <SectionOrder section="temple_sevas">
+      {canShowSection('temple_sevas') && <Link href="/temple-sevas" className="relative mx-3 mb-6 mt-4 flex items-center gap-[clamp(8px,3vw,12px)] overflow-hidden rounded-[20px] border border-[#ecd9b8] bg-gradient-to-b from-[#fffbf2] to-[#fcf1dd] px-[clamp(10px,4vw,16px)] py-[clamp(12px,4.1vw,16px)] shadow-[0_8px_22px_rgba(120,75,15,.10)] transition hover:border-[#e3b25a]">
         <CornerFlourish className="pointer-events-none absolute left-1.5 top-1.5 w-8 text-[#d9a441]/45 min-[360px]:w-9" />
         <CornerFlourish className="pointer-events-none absolute bottom-1.5 right-1.5 w-8 rotate-180 text-[#d9a441]/45 min-[360px]:w-9" />
         <TempleIllustration className="relative h-[clamp(52px,18vw,70px)] w-[clamp(52px,18vw,70px)] shrink-0" />
         <div className="relative min-w-0 flex-1">
-          <h2 className="text-[clamp(16px,4.5vw,18px)] font-bold leading-tight text-[#3f2f20]">{t.sevaTitle}</h2>
-          <p className="mt-1 text-[clamp(10.5px,3vw,12px)] leading-relaxed text-[#5d4d3d]">{t.sevaDescription}</p>
+          <h2 className="text-[clamp(16px,4.5vw,18px)] font-bold leading-tight text-[#3f2f20]">{sectionHeading('temple_sevas', t.sevaTitle)}</h2>
+          <p className="mt-1 text-[clamp(10.5px,3vw,12px)] leading-relaxed text-[#5d4d3d]">{sectionSub('temple_sevas', t.sevaDescription)}</p>
         </div>
         <span className="relative grid h-[clamp(38px,11.3vw,44px)] w-[clamp(38px,11.3vw,44px)] shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-300/60 ring-2 ring-white/70"><ArrowRight size={19} className="h-[clamp(16px,4.6vw,19px)] w-[clamp(16px,4.6vw,19px)]" /></span>
-      </Link>
-
-      <OnlinePoojasSection mobile />
-
-      <section className="mt-6" aria-labelledby="popular-pujas-heading">
+      </Link>}
+      </SectionOrder>
+      <SectionOrder section="online_poojas">
+      {canShowSection('online_poojas') && <OnlinePoojasSection mobile />}
+      </SectionOrder>
+      <SectionOrder section="popular_pujas">
+      {canShowSection('popular_pujas') && <section className="mt-6" aria-labelledby="popular-pujas-heading">
         <div className="flex items-end justify-between gap-2 px-3">
-          <h2 id="popular-pujas-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.popularTitle}</h2>
+          <h2 id="popular-pujas-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{sectionHeading('popular_pujas', t.popularTitle)}</h2>
           <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-0.5 text-[clamp(10.5px,3vw,12px)] font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={13} /></Link>
         </div>
         <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {t.popularPujas.map((puja) => (
+          {popularPujas.map((puja) => (
             <article key={puja.name} className="w-[clamp(136px,39.5vw,168px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)]">
               <div className="relative h-[clamp(84px,23.5vw,100px)] w-full overflow-hidden bg-[#fdf1dc]">
-                <Image src={puja.image} alt={puja.name} fill sizes="168px" className="object-cover" />
-                <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#8a5a1f] shadow-sm"><Star size={9} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>
+                <Image src={puja.image} unoptimized={/^https?:\/\//i.test(puja.image)} alt={puja.name} fill sizes="168px" className="object-cover" />
+                {puja.rating && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#8a5a1f] shadow-sm"><Star size={9} className="fill-[#e0a120] text-[#e0a120]" />{puja.rating}</span>}
               </div>
               <div className="p-[clamp(10px,3vw,12px)]">
                 <h3 className="line-clamp-2 min-h-[2.7em] text-[clamp(12px,3.4vw,13px)] font-bold leading-tight text-[#3a2c1e]">{puja.name}</h3>
                 <p className="mt-1 flex items-center gap-1 text-[clamp(9.5px,2.7vw,10px)] text-[#8a7a68]"><Clock size={11} aria-hidden="true" />{puja.duration}</p>
                 <div className="mt-2 flex items-center justify-between gap-1.5">
                   <span className="whitespace-nowrap text-[clamp(13px,3.7vw,14px)] font-extrabold text-[#8c4f17]">{puja.price}</span>
-                  <Link href="/temple-sevas" aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(8px,2.6vw,10px)] py-[clamp(4px,1.4vw,6px)] text-[clamp(9.5px,2.6vw,10px)] font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
+                  <Link href={puja.href} aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(8px,2.6vw,10px)] py-[clamp(4px,1.4vw,6px)] text-[clamp(9.5px,2.6vw,10px)] font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
                 </div>
               </div>
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="mt-5" aria-labelledby="easy-steps-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="steps">
+      {canShowSection('steps') && <section className="mt-5" aria-labelledby="easy-steps-heading">
         <div className="flex items-center gap-2 px-3">
           <Sparkles size={16} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
-          <h2 id="easy-steps-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.stepsTitle}</h2>
+          <h2 id="easy-steps-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{sectionHeading('steps', t.stepsTitle)}</h2>
         </div>
         <div className="relative mx-3 mt-3 overflow-hidden rounded-[20px] border border-[#f0e1c8] bg-gradient-to-b from-[#fffdf8] to-[#fdf5e6] px-1.5 py-4 shadow-[0_8px_22px_rgba(120,75,15,.08)] min-[360px]:px-2">
           <CornerFlourish className="pointer-events-none absolute right-1.5 top-1.5 w-7 text-[#d9a441]/35 min-[360px]:w-8" />
           <div aria-hidden="true" className="absolute left-[17%] right-[17%] top-[38px] border-t border-dashed border-[#e3c48f]" />
           <div className="relative grid grid-cols-3 gap-0.5 min-[360px]:gap-1">
-            {t.steps.map((step, index) => {
-              const Icon = stepIcons[index];
+            {homeSteps.map((step, index) => {
+              const Icon = stepIcons[index % stepIcons.length];
               return <div key={step.title} className="flex flex-col items-center px-0.5 text-center min-[360px]:px-1">
                 <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#f0d5a6] bg-gradient-to-b from-[#fff7e8] to-[#ffeac4] text-[#c47a1c] shadow-[0_4px_10px_rgba(200,130,40,.16)]">
                   <Icon size={19} aria-hidden="true" />
@@ -357,15 +417,16 @@ export default function HomePage() {
             })}
           </div>
         </div>
-      </section>
-
-      <section className="mt-6" aria-labelledby="auspicious-days-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="auspicious_days">
+      {canShowSection('auspicious_days') && <section className="mt-6" aria-labelledby="auspicious-days-heading">
         <div className="flex items-center gap-2 px-3">
           <CalendarDays size={16} aria-hidden="true" className="shrink-0 text-[#d08a24]" />
-          <h2 id="auspicious-days-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{t.auspiciousTitle}</h2>
+          <h2 id="auspicious-days-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{sectionHeading('auspicious_days', t.auspiciousTitle)}</h2>
         </div>
         <div className="mt-3 space-y-2.5 px-3">
-          {t.festivals.map((festival) => (
+          {homeFestivals.map((festival) => (
             <div key={festival.name} className="flex items-center gap-[clamp(8px,2.6vw,12px)] rounded-2xl border border-[#f0e1c8] bg-white px-[clamp(9px,2.8vw,12px)] py-[clamp(10px,3vw,12px)] shadow-[0_5px_16px_rgba(120,75,15,.06)]">
               <div className="grid h-[clamp(42px,12.5vw,48px)] w-[clamp(42px,12.5vw,48px)] shrink-0 place-items-center rounded-xl border border-[#f2d7a8] bg-gradient-to-b from-[#fff6e6] to-[#ffe9c2] text-center leading-none">
                 <span>
@@ -381,39 +442,44 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="mx-3 mt-6 overflow-hidden rounded-[20px] border border-[#f2cf96] bg-gradient-to-br from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-[clamp(12px,3.8vw,16px)] shadow-[0_8px_22px_rgba(200,120,20,.12)]" aria-labelledby="help-banner-heading">
+      </section>}
+      </SectionOrder>
+      <SectionOrder section="help_banner">
+      {canShowSection('help_banner') && <section className="mx-3 mt-6 overflow-hidden rounded-[20px] border border-[#f2cf96] bg-gradient-to-br from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-[clamp(12px,3.8vw,16px)] shadow-[0_8px_22px_rgba(200,120,20,.12)]" aria-labelledby="help-banner-heading">
         <div className="flex items-start gap-3">
           <span className="grid h-[clamp(40px,11vw,44px)] w-[clamp(40px,11vw,44px)] shrink-0 place-items-center rounded-full bg-white/80 text-[#d07a14] shadow-sm"><MessageCircle size={20} aria-hidden="true" /></span>
           <div className="min-w-0 flex-1">
-            <h2 id="help-banner-heading" className="text-balance text-[clamp(14px,4vw,15px)] font-bold leading-tight text-[#4a3217]">{t.helpTitle}</h2>
-            <p className="mt-1 text-[clamp(10px,2.9vw,11px)] leading-relaxed text-[#7a5b33]">{t.helpText}</p>
+            <h2 id="help-banner-heading" className="text-balance text-[clamp(14px,4vw,15px)] font-bold leading-tight text-[#4a3217]">{sectionHeading('help_banner', t.helpTitle)}</h2>
+            <p className="mt-1 text-[clamp(10px,2.9vw,11px)] leading-relaxed text-[#7a5b33]">{sectionSub('help_banner', t.helpText)}</p>
           </div>
         </div>
         <div className="mt-3.5 grid grid-cols-2 gap-[clamp(8px,2.5vw,10px)]">
-          <a href={`https://wa.me/${HELP_WHATSAPP_NUMBER}?text=${encodeURIComponent(t.helpWhatsAppMessage)}`} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${HELP_PHONE_DISPLAY}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366] px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={15} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
-          <a href={`tel:${HELP_PHONE_NUMBER}`} aria-label={`${t.helpCall}: ${HELP_PHONE_DISPLAY}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={15} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
+          <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${helpPhoneDisplay}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366] px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={15} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
+          <a href={`tel:${helpPhoneNumber}`} aria-label={`${t.helpCall}: ${helpPhoneDisplay}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={15} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
         </div>
-      </section>
+      </section>}
+      </SectionOrder>
+      <CustomHomeSections />
+      </div>
 
       <footer id="contact" className="mt-7 border-t border-[#eedfc6] bg-[#fdf4e4] px-4 pb-8 pt-5 text-center">
         <div className="flex items-center justify-center gap-2">
-          <Image src="/images/sankalpseva-logo.png" alt="SankalpSeva" width={40} height={40} className="h-10 w-10 object-contain" />
+          <SiteBrandLogo width={40} height={40} className="h-10 w-10 object-contain" />
           <div className="text-left">
-            <p className="font-serif text-base font-bold leading-tight text-[#8c4f17]">SankalpSeva</p>
-            <p className="text-[10px] text-[#8a7a68]">{t.footerTagline}</p>
+            <p className="font-serif text-base font-bold leading-tight text-[#8c4f17]">{siteName}</p>
+            <p className="text-[10px] text-[#8a7a68]">{footerTagline}</p>
           </div>
         </div>
         <nav aria-label="Footer" className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-[#6d5740]">
-          <a href="/" className="transition hover:text-saffron">{t.home}</a>
-          <Link href="/temple-sevas" className="transition hover:text-saffron">{t.temple}</Link>
-          <Link href="/online-pujas" className="transition hover:text-saffron">{onlinePoojasLabel}</Link>
-          <a href="/pandit-booking" className="transition hover:text-saffron">{t.pandits}</a>
-          <a href="#about" className="transition hover:text-saffron">{t.about}</a>
-          <a href="#contact" className="transition hover:text-saffron">{t.contact}</a>
+          {footerButtons.map((button) => {
+            const label = localized(button.labelEn, button.labelKn, language);
+            const href = homeFooterHref(button.href);
+            if (button.isExternal || href.startsWith('#') || href === '/') return <a key={button.id} href={href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className="transition hover:text-saffron">{label}</a>;
+            return <Link key={button.id} href={href} className="transition hover:text-saffron">{label}</Link>;
+          })}
         </nav>
-        <p className="mx-auto max-w-[300px] text-balance text-[10px] leading-relaxed text-[#a08d76]">{t.footerRights}</p>
+        <SiteSocialLinks />
+        <p className="mx-auto max-w-[300px] text-balance text-[10px] leading-relaxed text-[#a08d76]">{footerNote}</p>
       </footer>
     </section>
   </main>;
