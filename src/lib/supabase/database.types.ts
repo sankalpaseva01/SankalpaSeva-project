@@ -149,6 +149,31 @@ export type MediaUpdate = Partial<MediaInsert>;
 
 export type AdminUserRow = { id: string; user_id: string; email: string; created_at: string };
 
+export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
+export type BookingSource = 'pandit' | 'online_puja' | 'temple_seva';
+export type BookingRequestRow = Base & {
+  reference: string;
+  source: BookingSource;
+  item_slug: string;
+  item_name: string;
+  seva: string;
+  name: string;
+  phone: string;
+  email: string;
+  preferred_date: string | null;
+  nakshatra: string;
+  rashi: string;
+  gotra: string;
+  pada: string;
+  purpose: string;
+  family_details: string;
+  details: Record<string, string | number | boolean>;
+  amount: number;
+  status: BookingStatus;
+  admin_notes: string;
+};
+export type BookingRequestInsert = Omit<BookingRequestRow, keyof Base> & WithId;
+
 export type Database = {
   public: {
     Tables: {
@@ -161,6 +186,7 @@ export type Database = {
       site_sections: TableDef<SiteSectionRow, SiteSectionInsert, SiteSectionUpdate>;
       site_settings: TableDef<SiteSettingRow, SiteSettingInsert, Partial<SiteSettingInsert>>;
       media: TableDef<MediaRow, MediaInsert, MediaUpdate>;
+      booking_requests: TableDef<BookingRequestRow, BookingRequestInsert, Partial<BookingRequestInsert>>;
       admin_users: TableDef<AdminUserRow, Omit<AdminUserRow, 'id' | 'created_at'> & { id?: string; created_at?: string }, Partial<AdminUserRow>>;
     };
     Views: Record<string, never>;

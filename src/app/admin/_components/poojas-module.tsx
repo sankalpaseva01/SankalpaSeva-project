@@ -3,6 +3,7 @@
 import { ContentFields, poojaContentFields } from './content-fields';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import BulkPoojaImport from './bulk-pooja-import';
 import { Check, Edit3, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { deleteRecord, insertRecord, setPoojaTemples, updateRecord } from '../../../lib/supabase/services';
 import type { PoojaRow } from '../../../lib/supabase/database.types';
@@ -205,6 +206,7 @@ export default function PoojasModule({ ctx }: { ctx: AdminContext }) {
   };
 
   return <div data-testid="module-poojas" className="space-y-4">
+    <BulkPoojaImport poojas={snapshot.poojas} afterChange={ctx.afterChange} />
     <div className="flex flex-col gap-3 rounded-2xl border border-[#f0e1c8] bg-white p-3.5 shadow-[0_6px_18px_rgba(120,75,15,.06)] sm:flex-row sm:items-center sm:p-4">
       <div className="relative min-w-0 flex-1">
         <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9a8a76]" />

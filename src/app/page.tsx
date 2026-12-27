@@ -63,7 +63,7 @@ export default function HomePage() {
   const onlinePoojasLabel = language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು' : 'Online Poojas';
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
-  const { buttons, sections, settings, source, onlinePujas, homeContent } = useSiteData();
+  const { buttons, sections, settings, source, loading, onlinePujas, homeContent } = useSiteData();
   const homeSteps = homeContent.steps.map((step) => ({ title: localized(step.titleEn, step.titleKn, language), detail: localized(step.detailEn, step.detailKn, language) }));
   const homeFestivals = homeContent.festivals.map((festival) => ({ day: festival.day, month: localized(festival.monthEn, festival.monthKn, language), name: localized(festival.nameEn, festival.nameKn, language), note: localized(festival.noteEn, festival.noteKn, language) }));
   const homeNav = buttons.filter((button) => button.isActive && button.location === 'home_header').sort((a, b) => a.sortOrder - b.sortOrder);
@@ -101,7 +101,7 @@ export default function HomePage() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  return <main className="min-h-screen">
+  return <main data-testid="home-page" data-loading={loading ? 'true' : 'false'} className="min-h-screen">
     <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
       <header className="flex h-28 items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 min-[1360px]:gap-12">
         <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><SiteBrandLogo width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[72px] lg:w-[72px] xl:h-[104px] xl:w-[104px]" /></a>
@@ -117,7 +117,7 @@ export default function HomePage() {
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
       </header>
-      <HomeHero>
+      <HomeHero id="home">
       <div id="home" className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
         <div className="absolute inset-y-0 right-[5%] flex w-[43%] flex-col items-center justify-center px-2 text-center sm:right-[7%] sm:w-[39%]">
           <h1 className="text-[clamp(1.25rem,3.2vw,3.5rem)] font-bold leading-tight tracking-tight text-[#1f1a17]">{t.heroTitle}</h1>

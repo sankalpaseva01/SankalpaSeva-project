@@ -234,6 +234,7 @@ alter table public.nav_buttons enable row level security;
 alter table public.site_sections enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.media enable row level security;
+alter table public.booking_requests enable row level security;
 
 -- admin_users: an admin can read the admin list; a signed-in user can check their own membership.
 drop policy if exists "admin_users_select" on public.admin_users;
@@ -287,6 +288,20 @@ create policy "site_settings_admin_update" on public.site_settings for update to
 drop policy if exists "site_settings_admin_delete" on public.site_settings;
 create policy "site_settings_admin_delete" on public.site_settings for delete to authenticated using (public.is_admin());
 
+
+-- booking_requests: public can submit a pending request (status must be 'pending'); admins manage all rows.
+drop policy if exists "booking_requests_public_insert" on public.booking_requests;
+create policy "booking_requests_public_insert" on public.booking_requests for insert to anon, authenticated
+  with check (status = 'pending');
+drop policy if exists "booking_requests_admin_select" on public.booking_requests;
+create policy "booking_requests_admin_select" on public.booking_requests for select to authenticated
+  using (public.is_admin());
+drop policy if exists "booking_requests_admin_update" on public.booking_requests;
+create policy "booking_requests_admin_update" on public.booking_requests for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "booking_requests_admin_delete" on public.booking_requests;
+create policy "booking_requests_admin_delete" on public.booking_requests for delete to authenticated
+  using (public.is_admin());
 -- media: public read, admin write.
 drop policy if exists "media_public_read" on public.media;
 create policy "media_public_read" on public.media for select to anon, authenticated using (true);
@@ -302,6 +317,8 @@ grant usage on schema public to anon, authenticated;
 grant select on public.temples, public.poojas, public.temple_poojas, public.online_pujas, public.banners,
   public.nav_buttons, public.site_sections, public.site_settings, public.media to anon, authenticated;
 grant select on public.admin_users to authenticated;
+grant insert on public.booking_requests to anon, authenticated;
+grant select, update, delete on public.booking_requests to authenticated;
 grant insert, update, delete on public.temples, public.poojas, public.temple_poojas, public.online_pujas, public.banners,
   public.nav_buttons, public.site_sections, public.site_settings, public.media to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
@@ -338,7 +355,7 @@ create policy "site_assets_admin_delete" on storage.objects for delete to authen
 do $$
 declare t text;
 begin
-  foreach t in array array['temples', 'poojas', 'temple_poojas', 'online_pujas', 'banners', 'nav_buttons', 'site_sections', 'site_settings', 'media'] loop
+  foreach t in array array['temples', 'poojas', 'temple_poojas', 'online_pujas', 'banners', 'nav_buttons', 'site_sections', 'site_settings', 'media', 'booking_requests'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object then null;

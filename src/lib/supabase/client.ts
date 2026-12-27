@@ -20,3 +20,5 @@ export function getSupabaseClient(): SupabaseClient<Database> | null {
 
 export const CMS_TABLES = ['temples', 'poojas', 'temple_poojas', 'online_pujas', 'banners', 'nav_buttons', 'site_sections', 'site_settings', 'media'] as const;
 export type CmsTable = (typeof CMS_TABLES)[number];
+/** Admin-only table: do not subscribe to it on public pages (visitors cannot read bookings). */
+export const ADMIN_REALTIME_TABLES = [...CMS_TABLES, 'booking_requests'] as const;

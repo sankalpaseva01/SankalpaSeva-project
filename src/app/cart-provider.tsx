@@ -913,8 +913,10 @@ function CartDrawer() {
     };
   }, [cart.isOpen, formOpen]);
 
-  if (!cart.isOpen) return null;
+  const cartEnabled = settings.enableCart !== false;
+  if (!cart.isOpen || !cartEnabled) return null;
 
+  const whatsappEnabled = settings.enableWhatsappBooking !== false;
   const optionCharge = settings.optionCharge;
   const serviceCharge = settings.serviceCharge;
   const whatsappNumber = (settings.whatsappNumber || defaultSettings.whatsappNumber).replace(/\D/g, '');
@@ -1175,7 +1177,7 @@ function CartDrawer() {
           {footerHint && (
             <p data-testid="buy-hint" className="mb-2 text-center text-[11px] font-semibold leading-snug text-[#b45309]">{footerHint}</p>
           )}
-          {cart.canBuy ? (
+          {cart.canBuy && whatsappEnabled ? (
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="buy-link" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99]">
               <MessageCircle size={18} aria-hidden="true" /> {ui.buy}
             </a>

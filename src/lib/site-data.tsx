@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { temples as fallbackTemples } from '../app/temple-sevas/temple-data';
 import { onlinePujas as fallbackOnlinePujas } from '../app/online-pujas/puja-data';
-import { pandits as fallbackPandits } from '../app/pandit-booking/pandit-data';
+import { defaultPanditServices, pandits as fallbackPandits } from '../app/pandit-booking/pandit-data';
 import { defaultHomeContent } from './home-content';
 import { defaultButtons, defaultSections, defaultSettings } from './site-defaults';
 import { CMS_TABLES, isSupabaseConfigured } from './supabase/client';
@@ -22,6 +22,7 @@ type SiteDataContextValue = PublicSnapshot & {
 const initialSnapshot: PublicSnapshot = {
   homeContent: defaultHomeContent,
   pandits: fallbackPandits,
+  panditServices: defaultPanditServices,
   temples: fallbackTemples,
   onlinePujas: fallbackOnlinePujas,
   banners: [],

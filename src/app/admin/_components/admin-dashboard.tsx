@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Loader2, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
-import { CMS_TABLES, isSupabaseConfigured } from '../../../lib/supabase/client';
+import { ADMIN_REALTIME_TABLES, isSupabaseConfigured } from '../../../lib/supabase/client';
 import {
   fetchAdminIdentity, fetchAdminSnapshot, notifyCmsChanged, signOutAdmin, type AdminIdentity, type AdminSnapshot,
 } from '../../../lib/supabase/services';
 import AdminShell from './admin-shell';
 import { isModuleKey, type AdminContext, type ModuleKey } from './admin-types';
 import BannersModule from './banners-module';
+import BookingsModule from './bookings-module';
 import ButtonsModule from './buttons-module';
 import MediaModule from './media-module';
 import OnlineModule from './online-module';
@@ -99,7 +100,7 @@ function DashboardBody({ identity, onSignOut, signingOut }: { identity: AdminIde
       if (!client || !mountedRef.current || cancelled) return;
       const channel = client.channel(`site-data-admin-${Date.now()}-${Math.random().toString(36).slice(2)}`);
       let timer: number | null = null;
-      for (const table of CMS_TABLES) {
+      for (const table of ADMIN_REALTIME_TABLES) {
         channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
           if (timer) window.clearTimeout(timer);
           timer = window.setTimeout(() => { void load(false); }, 280);
@@ -175,6 +176,7 @@ function DashboardBody({ identity, onSignOut, signingOut }: { identity: AdminIde
       || module === 'poojas' && <PoojasModule ctx={ctx} />
       || module === 'online' && <OnlineModule ctx={ctx} />
       || module === 'pandits' && <PanditsModule ctx={ctx} />
+      || module === 'bookings' && <BookingsModule ctx={ctx} />
       || module === 'banners' && <BannersModule ctx={ctx} />
       || module === 'buttons' && <ButtonsModule ctx={ctx} />
       || module === 'sections' && <SectionsModule ctx={ctx} />

@@ -7,7 +7,7 @@ import { useSiteData } from '../lib/site-data';
 import { bannerIsScheduled, localized } from '../lib/site-defaults';
 import { useLanguage } from './language-provider';
 
-export default function HomeHero({ children }: { children: ReactNode }) {
+export default function HomeHero({ children, id }: { children: ReactNode; id?: string }) {
   const { banners, source } = useSiteData();
   const { language } = useLanguage();
   const [now, setNow] = useState(Date.now);
@@ -23,7 +23,7 @@ export default function HomeHero({ children }: { children: ReactNode }) {
   const color = /^#[0-9a-f]{6}$/i.test(banner.details?.button_color || '') ? banner.details?.button_color : undefined;
   const opacity = Math.min(100, Math.max(0, Number(banner.details?.overlay_percent) || 0)) / 100;
   const buttonClass = 'mt-4 inline-flex items-center justify-center rounded-xl bg-saffron px-6 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-95';
-  return <section id="home" className="relative mt-5 overflow-hidden rounded-2xl border border-[#ead8b8] bg-[#fdf3e4] shadow-warm md:min-h-[clamp(220px,25vw,450px)]">
+  return <section id={id} className="relative mt-5 overflow-hidden rounded-2xl border border-[#ead8b8] bg-[#fdf3e4] shadow-warm md:min-h-[clamp(220px,25vw,450px)]">
     {banner.imageUrl && <div className="relative aspect-[2.5/1] w-full md:absolute md:inset-0 md:aspect-auto">
       <Image src={banner.imageUrl} alt="" fill priority sizes="100vw" unoptimized={/^https?:\/\//i.test(banner.imageUrl)} className={`object-cover object-left ${mobileImage ? 'hidden md:block' : ''}`} />
       {mobileImage && <Image src={mobileImage} alt="" fill sizes="100vw" unoptimized={/^https?:\/\//i.test(mobileImage)} className="object-cover md:hidden" />}

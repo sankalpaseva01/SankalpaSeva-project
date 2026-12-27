@@ -23,6 +23,17 @@ export function bannerIsScheduled(banner: Banner, now = Date.now()) {
   return banner.isActive && (!Number.isFinite(start) || now >= start) && (!Number.isFinite(end) || now < end);
 }
 
+/** Reads a boolean flag stored inside a content_details JSON object as "true" / "false". */
+export function detailFlag(details: Record<string, string> | undefined, key: string, fallback = true): boolean {
+  const raw = details?.[key];
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  if (typeof raw === 'boolean') return raw;
+  const value = String(raw).trim().toLowerCase();
+  if (value === 'true' || value === '1' || value === 'yes' || value === 'on') return true;
+  if (value === 'false' || value === '0' || value === 'no' || value === 'off') return false;
+  return fallback;
+}
+
 export type NavButton = {
   id: string;
   labelEn: string; labelKn: string;
@@ -49,8 +60,15 @@ export type SiteSettings = {
   siteNameEn: string; siteNameKn: string;
   logoUrl: string; faviconUrl: string;
   announcementEn: string; announcementKn: string;
+  announcementBar: boolean;
+  announcementLink: string;
+  announcementLinkLabelEn: string; announcementLinkLabelKn: string;
   instagramUrl: string; facebookUrl: string; youtubeUrl: string;
   taglineEn: string; taglineKn: string;
+  headerCtaLabelEn: string; headerCtaLabelKn: string;
+  headerCtaLink: string;
+  loginLabelEn: string; loginLabelKn: string;
+  signupLabelEn: string; signupLabelKn: string;
   whatsappNumber: string;
   phoneDisplay: string;
   phoneNumber: string;
@@ -59,6 +77,16 @@ export type SiteSettings = {
   footerNoteEn: string; footerNoteKn: string;
   serviceCharge: number;
   optionCharge: number;
+  // Feature flags. Public pages read these live from site_settings.
+  enableCart: boolean;
+  enableRazorpay: boolean;
+  enableWhatsappBooking: boolean;
+  enableLanguageSwitcher: boolean;
+  // Default WhatsApp message templates (first line of the prefilled message).
+  whatsappMessageEn: string; whatsappMessageKn: string;
+  onlinePayMessageEn: string; onlinePayMessageKn: string;
+  onlineWhatsappMessageEn: string; onlineWhatsappMessageKn: string;
+  panditMessageEn: string; panditMessageKn: string;
   disclaimerTitleEn: string; disclaimerTitleKn: string;
   disclaimerP1En: string; disclaimerP1Kn: string;
   disclaimerP2En: string; disclaimerP2Kn: string;
@@ -85,14 +113,27 @@ export const defaultSettings: SiteSettings = {
   siteNameEn: 'SankalpSeva', siteNameKn: 'ಸಂಕಲ್ಪಸೇವಾ',
   logoUrl: '/images/sankalpseva-logo.png', faviconUrl: '',
   announcementEn: '', announcementKn: '',
+  announcementBar: true, announcementLink: '', announcementLinkLabelEn: '', announcementLinkLabelKn: '',
   instagramUrl: '', facebookUrl: '', youtubeUrl: '',
   taglineEn: 'Book Pujas Online', taglineKn: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ',
+  headerCtaLabelEn: '', headerCtaLabelKn: '', headerCtaLink: '',
+  loginLabelEn: 'Login', loginLabelKn: 'ಲಾಗಿನ್',
+  signupLabelEn: 'Sign Up', signupLabelKn: 'ನೋಂದಣಿ',
   whatsappNumber: '918970904325',
   phoneDisplay: '+91 89709 04325', phoneNumber: '+918970904325',
   email: 'hello@sankalpseva.in',
   addressEn: 'Mangaluru, Karnataka, India', addressKn: 'ಮಂಗಳೂರು, ಕರ್ನಾಟಕ, ಭಾರತ',
   footerNoteEn: '© 2026 SankalpSeva. All rights reserved.', footerNoteKn: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.',
   serviceCharge: 100, optionCharge: 50,
+  enableCart: true, enableRazorpay: true, enableWhatsappBooking: true, enableLanguageSwitcher: true,
+  whatsappMessageEn: 'Namaskara! I would like to know more about booking a puja on SankalpSeva.',
+  whatsappMessageKn: 'ನಮಸ್ಕಾರ! ಸಂಕಲ್ಪಸೇವಾ ಮೂಲಕ ಪೂಜೆ ಬುಕ್ ಮಾಡುವ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಲು ಬಯಸುತ್ತೇನೆ.',
+  onlinePayMessageEn: 'Namaskara, I would like to pay and book an online puja.',
+  onlinePayMessageKn: 'ನಮಸ್ಕಾರ, ನಾನು ಆನ್‌ಲೈನ್ ಪೂಜೆಯನ್ನು ಪಾವತಿಸಿ ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
+  onlineWhatsappMessageEn: 'Namaskara, I would like to book an online puja via WhatsApp.',
+  onlineWhatsappMessageKn: 'ನಮಸ್ಕಾರ, WhatsApp ಮೂಲಕ ಆನ್‌ಲೈನ್ ಪೂಜೆಯನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
+  panditMessageEn: 'Namaskara, I would like to book a pandit for a puja.',
+  panditMessageKn: 'ನಮಸ್ಕಾರ, ಪೂಜೆಗಾಗಿ ಪಂಡಿತರನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
   disclaimerTitleEn: 'Disclaimer', disclaimerTitleKn: 'ಮುಖ್ಯ ಸೂಚನೆ',
   disclaimerP1En: 'We are an independent seva facilitation service and are not officially affiliated with, endorsed by, or part of any temple listed on this platform.',
   disclaimerP1Kn: 'ನಾವು ಸ್ವತಂತ್ರ ಸೇವಾ ಸಹಾಯಕ ಸೇವೆಯಾಗಿದ್ದೇವೆ ಮತ್ತು ಈ ವೇದಿಕೆಯಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಲಾದ ಯಾವುದೇ ದೇವಾಲಯದೊಂದಿಗೆ ಅಧಿಕೃತವಾಗಿ ಸಂಬಂಧ ಹೊಂದಿಲ್ಲ, ಅನುಮೋದಿಸಲಾಗಿಲ್ಲ ಅಥವಾ ಅವುಗಳ ಭಾಗವಲ್ಲ.',
@@ -100,29 +141,64 @@ export const defaultSettings: SiteSettings = {
   disclaimerP2Kn: 'ನಾವು ಕೇವಲ ಅನುಕೂಲಕರ ಸೇತುವೆಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತೇವೆ—ಆಚರಣೆಗಳು, ಅರ್ಪಣೆಗಳು ಮತ್ತು ಸಂಬಂಧಿತ ಸೇವೆಗಳನ್ನು ಕಾಳಜಿ ಮತ್ತು ಪಾರದರ್ಶಕತೆಯೊಂದಿಗೆ ನಿಮ್ಮ ಪರವಾಗಿ ಆಯೋಜಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ.',
 };
 
+export type SettingsGroup = 'general' | 'contact' | 'announcement' | 'labels' | 'features' | 'cart' | 'templates' | 'disclaimer';
+export type SettingsFieldDef = {
+  key: string; label: string; group: SettingsGroup; multiline?: boolean; type?: 'number' | 'text' | 'toggle'; help?: string;
+};
+
 // Key/value form used by the admin Settings screen and the SQL seed.
-export const settingsFieldDefs: Array<{ key: string; label: string; group: 'general' | 'contact' | 'cart' | 'disclaimer'; multiline?: boolean; type?: 'number' | 'text'; help?: string }> = [
+export const settingsFieldDefs: SettingsFieldDef[] = [
   { key: 'logo_url', label: 'Site logo image URL', group: 'general' },
   { key: 'favicon_url', label: 'Browser icon URL', group: 'general' },
-  { key: 'announcement_en', label: 'Announcement bar (English)', group: 'general' },
-  { key: 'announcement_kn', label: 'Announcement bar (Kannada)', group: 'general' },
-  { key: 'instagram_url', label: 'Instagram URL', group: 'contact' },
-  { key: 'facebook_url', label: 'Facebook URL', group: 'contact' },
-  { key: 'youtube_url', label: 'YouTube URL', group: 'contact' },
   { key: 'site_name_en', label: 'Site name (English)', group: 'general' },
   { key: 'site_name_kn', label: 'Site name (Kannada)', group: 'general' },
   { key: 'tagline_en', label: 'Tagline (English)', group: 'general' },
   { key: 'tagline_kn', label: 'Tagline (Kannada)', group: 'general' },
+  { key: 'footer_note_en', label: 'Footer note (English)', group: 'general' },
+  { key: 'footer_note_kn', label: 'Footer note (Kannada)', group: 'general' },
+
   { key: 'whatsapp_number', label: 'WhatsApp number (digits only, with country code)', group: 'contact', help: 'Used in booking links, e.g. 918970904325' },
   { key: 'phone_display', label: 'Phone display', group: 'contact' },
   { key: 'phone_number', label: 'Phone number (tel: format)', group: 'contact' },
   { key: 'email', label: 'Email', group: 'contact' },
   { key: 'address_en', label: 'Address (English)', group: 'contact', multiline: true },
   { key: 'address_kn', label: 'Address (Kannada)', group: 'contact', multiline: true },
-  { key: 'footer_note_en', label: 'Footer note (English)', group: 'general' },
-  { key: 'footer_note_kn', label: 'Footer note (Kannada)', group: 'general' },
+  { key: 'instagram_url', label: 'Instagram URL', group: 'contact' },
+  { key: 'facebook_url', label: 'Facebook URL', group: 'contact' },
+  { key: 'youtube_url', label: 'YouTube URL', group: 'contact' },
+
+  { key: 'announcement_bar', label: 'Show the announcement bar at the top of every public page', group: 'announcement', type: 'toggle' },
+  { key: 'announcement_en', label: 'Announcement text (English)', group: 'announcement', multiline: true },
+  { key: 'announcement_kn', label: 'Announcement text (Kannada)', group: 'announcement', multiline: true },
+  { key: 'announcement_link_en', label: 'Announcement link label (English)', group: 'announcement' },
+  { key: 'announcement_link_kn', label: 'Announcement link label (Kannada)', group: 'announcement' },
+  { key: 'announcement_link', label: 'Announcement link URL', group: 'announcement', help: 'Optional, e.g. /online-pujas or https://…' },
+
+  { key: 'header_cta_label_en', label: 'Header CTA button label (English)', group: 'labels', help: 'Leave empty to hide the header CTA button.' },
+  { key: 'header_cta_label_kn', label: 'Header CTA button label (Kannada)', group: 'labels' },
+  { key: 'header_cta_link', label: 'Header CTA button link', group: 'labels', help: 'Required when the CTA label is set, e.g. /online-pujas' },
+  { key: 'login_label_en', label: 'Login button label (English)', group: 'labels' },
+  { key: 'login_label_kn', label: 'Login button label (Kannada)', group: 'labels' },
+  { key: 'signup_label_en', label: 'Sign Up button label (English)', group: 'labels' },
+  { key: 'signup_label_kn', label: 'Sign Up button label (Kannada)', group: 'labels' },
+
+  { key: 'enable_cart', label: 'Shopping cart & Add to Cart', group: 'features', type: 'toggle', help: 'Turn off to hide the cart buttons, cart drawer and the temple Add to Cart bar.' },
+  { key: 'enable_razorpay', label: 'Book & Pay (Razorpay) on online pujas', group: 'features', type: 'toggle', help: 'Shows the Pay & Book button on online pujas that also allow it.' },
+  { key: 'enable_whatsapp_booking', label: 'Book via WhatsApp', group: 'features', type: 'toggle', help: 'Shows WhatsApp booking buttons across online pujas, temple poojas and pandit booking.' },
+  { key: 'enable_language_switcher', label: 'Language switcher (EN / ಕನ್ನಡ)', group: 'features', type: 'toggle', help: 'Turn off to hide the language switch; English is shown.' },
+
   { key: 'service_charge', label: 'Service charge (₹)', group: 'cart', type: 'number' },
   { key: 'option_charge', label: 'Instant Puja / Prasada option charge each (₹)', group: 'cart', type: 'number' },
+
+  { key: 'whatsapp_message_en', label: 'General WhatsApp greeting (English)', group: 'templates', multiline: true },
+  { key: 'whatsapp_message_kn', label: 'General WhatsApp greeting (Kannada)', group: 'templates', multiline: true },
+  { key: 'online_pay_message_en', label: 'Online puja — Pay & Book first line (English)', group: 'templates', multiline: true },
+  { key: 'online_pay_message_kn', label: 'Online puja — Pay & Book first line (Kannada)', group: 'templates', multiline: true },
+  { key: 'online_whatsapp_message_en', label: 'Online puja — Book via WhatsApp first line (English)', group: 'templates', multiline: true },
+  { key: 'online_whatsapp_message_kn', label: 'Online puja — Book via WhatsApp first line (Kannada)', group: 'templates', multiline: true },
+  { key: 'pandit_message_en', label: 'Pandit booking first line (English)', group: 'templates', multiline: true },
+  { key: 'pandit_message_kn', label: 'Pandit booking first line (Kannada)', group: 'templates', multiline: true },
+
   { key: 'disclaimer_title_en', label: 'Disclaimer title (English)', group: 'disclaimer' },
   { key: 'disclaimer_title_kn', label: 'Disclaimer title (Kannada)', group: 'disclaimer' },
   { key: 'disclaimer_p1_en', label: 'Disclaimer paragraph 1 (English)', group: 'disclaimer', multiline: true },
@@ -133,33 +209,56 @@ export const settingsFieldDefs: Array<{ key: string; label: string; group: 'gene
 
 export const settingsKeyMap: Record<string, keyof SiteSettings> = {
   logo_url: 'logoUrl', favicon_url: 'faviconUrl', announcement_en: 'announcementEn', announcement_kn: 'announcementKn',
+  announcement_bar: 'announcementBar', announcement_link: 'announcementLink', announcement_link_en: 'announcementLinkLabelEn', announcement_link_kn: 'announcementLinkLabelKn',
   instagram_url: 'instagramUrl', facebook_url: 'facebookUrl', youtube_url: 'youtubeUrl',
   site_name_en: 'siteNameEn', site_name_kn: 'siteNameKn', tagline_en: 'taglineEn', tagline_kn: 'taglineKn',
+  header_cta_label_en: 'headerCtaLabelEn', header_cta_label_kn: 'headerCtaLabelKn', header_cta_link: 'headerCtaLink',
+  login_label_en: 'loginLabelEn', login_label_kn: 'loginLabelKn', signup_label_en: 'signupLabelEn', signup_label_kn: 'signupLabelKn',
   whatsapp_number: 'whatsappNumber', phone_display: 'phoneDisplay', phone_number: 'phoneNumber', email: 'email',
   address_en: 'addressEn', address_kn: 'addressKn', footer_note_en: 'footerNoteEn', footer_note_kn: 'footerNoteKn',
   service_charge: 'serviceCharge', option_charge: 'optionCharge',
+  enable_cart: 'enableCart', enable_razorpay: 'enableRazorpay', enable_whatsapp_booking: 'enableWhatsappBooking', enable_language_switcher: 'enableLanguageSwitcher',
+  whatsapp_message_en: 'whatsappMessageEn', whatsapp_message_kn: 'whatsappMessageKn',
+  online_pay_message_en: 'onlinePayMessageEn', online_pay_message_kn: 'onlinePayMessageKn',
+  online_whatsapp_message_en: 'onlineWhatsappMessageEn', online_whatsapp_message_kn: 'onlineWhatsappMessageKn',
+  pandit_message_en: 'panditMessageEn', pandit_message_kn: 'panditMessageKn',
   disclaimer_title_en: 'disclaimerTitleEn', disclaimer_title_kn: 'disclaimerTitleKn',
-  disclaimer_p1_en: 'disclaimerP1En', disclaimer_p1_kn: 'disclaimerP1Kn', disclaimer_p2_en: 'disclaimerP2En', disclaimer_p2_kn: 'disclaimerP2Kn',
+  disclaimer_p1_en: 'disclaimerP1En', disclaimer_p1_kn: 'disclaimerP1Kn',
+  disclaimer_p2_en: 'disclaimerP2En', disclaimer_p2_kn: 'disclaimerP2Kn',
 };
 
 export const settingsToKeyValues = (settings: SiteSettings) => Object.fromEntries(
   Object.entries(settingsKeyMap).map(([key, prop]) => [key, settings[prop]]),
 );
 
+const truthy = (value: unknown) => value === true || value === 'true';
+
 export const settingsFromRows = (rows: Array<{ key: string; value: unknown }>): SiteSettings => {
-  const merged = { ...defaultSettings } as Record<string, string | number>;
+  const merged = { ...defaultSettings } as Record<string, string | number | boolean>;
   for (const row of rows) {
     const prop = settingsKeyMap[row.key];
     if (!prop) continue;
     const current = merged[prop];
-    if (typeof current === 'number') {
+    if (typeof current === 'boolean') {
+      if (typeof row.value === 'boolean') merged[prop] = row.value;
+      else if (row.value === 'true' || row.value === 'false') merged[prop] = row.value === 'true';
+    } else if (typeof current === 'number') {
       const numeric = typeof row.value === 'number' ? row.value : Number(row.value);
       if (Number.isFinite(numeric) && numeric >= 0) merged[prop] = numeric;
     } else if (typeof row.value === 'string') {
       merged[prop] = row.value;
     }
   }
-  return merged as SiteSettings;
+  return merged as unknown as SiteSettings;
+};
+
+/** True when a site_settings row stores a boolean flag as true / "true". */
+export const settingFlag = (rows: Array<{ key: string; value: unknown }>, key: string, fallback = true): boolean => {
+  const row = rows.find((item) => item.key === key);
+  if (!row) return fallback;
+  if (typeof row.value === 'boolean') return row.value;
+  if (typeof row.value === 'string') return truthy(row.value);
+  return fallback;
 };
 
 export const defaultSections: SiteSection[] = [

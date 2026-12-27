@@ -1,6 +1,7 @@
 'use client';
 
 import { ContentFields, templeContentFields } from './content-fields';
+import BulkPoojaImport from './bulk-pooja-import';
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { Check, Edit3, Landmark, Plus, Search, Star, Trash2 } from 'lucide-react';
@@ -56,6 +57,7 @@ function TempleEditor({ temple, ctx, nextSort, onClose }: { temple: TempleRow | 
   const [quickSlugTouched, setQuickSlugTouched] = useState(false);
   const [quickErrors, setQuickErrors] = useState<Record<string, string>>({});
   const [quickSaving, setQuickSaving] = useState(false);
+  const [importBusy, setImportBusy] = useState(false);
 
   const poojas = useMemo(() => [...snapshot.poojas].sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en)), [snapshot.poojas]);
   const galleryPreview = useMemo(() => form.galleryText.split('\n').map((line) => line.trim()).filter(Boolean).filter(isValidImageSource).slice(0, 8), [form.galleryText]);
@@ -164,12 +166,12 @@ function TempleEditor({ temple, ctx, nextSort, onClose }: { temple: TempleRow | 
     }
   };
 
-  return <Modal open onClose={() => { if (!saving) onClose(); }} size="xl"
+  return <Modal open onClose={() => { if (!saving && !importBusy && !quickSaving) onClose(); }} size="xl"
     title={temple ? `Edit ${temple.name_en}` : 'Add New Temple'}
     subtitle="Fields marked * are required. Changes go live as soon as you save."
     footer={<>
-      <Button variant="secondary" onClick={onClose} disabled={saving} data-testid="temple-cancel">Cancel</Button>
-      <Button type="submit" form="temple-form" busy={saving} data-testid="temple-save">{temple ? 'Save Changes' : 'Create Temple'}</Button>
+      <Button variant="secondary" onClick={onClose} disabled={saving || importBusy || quickSaving} data-testid="temple-cancel">Cancel</Button>
+      <Button type="submit" form="temple-form" busy={saving} disabled={importBusy || quickSaving} data-testid="temple-save">{temple ? 'Save Changes' : 'Create Temple'}</Button>
     </>}>
     <form id="temple-form" onSubmit={handleSave} noValidate className="space-y-4">
       <ContentFields fields={templeContentFields} value={details} onChange={setDetails} />
@@ -296,6 +298,7 @@ function TempleEditor({ temple, ctx, nextSort, onClose }: { temple: TempleRow | 
             </Field>
           </div>
         </div>
+        <BulkPoojaImport poojas={poojas} afterChange={ctx.afterChange} onBusyChange={setImportBusy} onAdded={(ids) => setSelectedPoojas((prev) => Array.from(new Set([...prev, ...ids])))} />
       </FormSection>
     </form>
   </Modal>;

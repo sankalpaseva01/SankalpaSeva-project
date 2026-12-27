@@ -27,7 +27,13 @@ export function SiteIdentityEffects() {
     return () => icon.remove();
   }, [settings.faviconUrl]);
   const announcement = localized(settings.announcementEn, settings.announcementKn, language);
-  return announcement && !pathname.startsWith('/admin') ? <aside className="bg-[#fff1d6] px-4 py-2 text-center text-sm font-semibold text-[#704516]" role="status">{announcement}</aside> : null;
+  const linkLabel = localized(settings.announcementLinkLabelEn, settings.announcementLinkLabelKn, language);
+  const href = settings.announcementLink.trim();
+  if (pathname.startsWith('/admin') || settings.announcementBar === false || !announcement.trim()) return null;
+  return <aside className="bg-[#fff1d6] px-4 py-2 text-center text-sm font-semibold text-[#704516]" role="status">
+    <span>{announcement}</span>
+    {href && linkLabel && (href.startsWith('http') ? <a href={href} target="_blank" rel="noopener noreferrer" className="ml-2 underline decoration-[#d49a4a] underline-offset-2 hover:text-saffron">{linkLabel}</a> : <a href={href} className="ml-2 underline decoration-[#d49a4a] underline-offset-2 hover:text-saffron">{linkLabel}</a>)}
+  </aside>;
 }
 
 export function SiteSocialLinks() {

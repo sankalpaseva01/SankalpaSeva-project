@@ -1,12 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from './client';
 import type {
-  BannerRow, Database, MediaRow, NavButtonRow, OnlinePujaRow, PoojaRow, SiteSectionRow, SiteSettingRow,
+  BannerRow, BookingRequestInsert, BookingRequestRow, BookingSource, BookingStatus, Database, MediaRow, NavButtonRow, OnlinePujaRow, PoojaRow, SiteSectionRow, SiteSettingRow,
   TemplePoojaRow, TempleRow,
 } from './database.types';
 import { temples as fallbackTemples, type Temple, type Pooja } from '../../app/temple-sevas/temple-data';
 import { onlinePujas as fallbackOnlinePujas, type OnlinePuja } from '../../app/online-pujas/puja-data';
-import { pandits, panditsFromSettings, type Pandit } from '../../app/pandit-booking/pandit-data';
+import { defaultPanditServices, pandits, panditsFromSettings, panditServicesFromSettings, type Pandit, type PanditService } from '../../app/pandit-booking/pandit-data';
 import { defaultHomeContent, homeContentFromSettings, type HomeContent } from '../home-content';
 import {
   defaultButtons, defaultMedia, defaultSections, defaultSettings, seedBanners, settingsFromRows, settingsToKeyValues,
@@ -30,7 +30,23 @@ export function friendlyError(error: unknown): string {
   if (value.code === '42501' || /row-level security|permission denied/i.test(message)) return 'You do not have permission for this action. Sign in with an admin account.';
   if (/invalid api key/i.test(message)) return 'Invalid Supabase API key. Copy the full publishable/anon key from Supabase Dashboard → Project Settings → API Keys into .env.local and restart the dev server.';
   if (/Failed to fetch|NetworkError|fetch failed/i.test(message)) return 'Could not reach Supabase. Check your internet connection and project URL.';
+  if (value.code === 'PGRST205' || /schema cache|Could not find the table|relation .* does not exist/i.test(message)) {
+    return 'A required Supabase table is missing. Run supabase/schema.sql (and supabase/booking-requests.sql for the live project) in the Supabase SQL Editor, then try again.';
+  }
   return message;
+}
+
+/** True when an error is only caused by the optional booking_requests migration not being applied yet. */
+function isMissingTableError(error: unknown): boolean {
+  const value = (error || {}) as { message?: string; code?: string; details?: string };
+  const message = `${value.message || ''} ${value.details || ''}`;
+  return value.code === '42P01' || value.code === 'PGRST205' || /Could not find the table|schema cache|relation .* does not exist/i.test(message);
+}
+
+const BOOKING_TABLE_MISSING_MESSAGE = 'Booking requests are not set up in Supabase yet. Run supabase/booking-requests.sql in the Supabase SQL Editor, then try again.';
+
+function missingBookingTable(error: unknown): boolean {
+  return isMissingTableError(error);
 }
 
 export function slugify(value: string) {
@@ -94,6 +110,7 @@ export function notifyCmsChanged() {
 export type PublicSnapshot = {
   homeContent: HomeContent;
   pandits: Pandit[];
+  panditServices: PanditService[];
   temples: Temple[];
   onlinePujas: OnlinePuja[];
   banners: Banner[];
@@ -219,6 +236,7 @@ export async function fetchPublicSnapshot(): Promise<PublicSnapshot> {
     temples,
     homeContent: homeContentFromSettings(settingRows),
     pandits: panditsFromSettings(settingRows).filter((item) => item.active !== false).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)),
+    panditServices: panditServicesFromSettings(settingRows).filter((item) => item.active !== false).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)),
     onlinePujas: onlineRows.map(mapOnlinePujaRow),
     banners: bannerRows.map(mapBannerRow),
     buttons,
@@ -239,6 +257,86 @@ export async function savePanditCatalogue(pandits: Pandit[]): Promise<void> {
   notifyCmsChanged();
 }
 
+export async function savePanditServices(services: PanditService[]): Promise<void> {
+  const { error } = await db().from('site_settings').upsert({ key: 'pandit_services', value: services }, { onConflict: 'key' });
+  if (error) throw new Error(friendlyError(error));
+  notifyCmsChanged();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Booking requests (public submit, admin triage)                             */
+/* -------------------------------------------------------------------------- */
+
+export type BookingDraft = {
+  source: BookingSource;
+  itemSlug?: string;
+  itemName: string;
+  seva?: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  preferredDate?: string;
+  nakshatra?: string;
+  rashi?: string;
+  gotra?: string;
+  pada?: string;
+  purpose?: string;
+  familyDetails?: string;
+  details?: Record<string, string | number | boolean>;
+  amount?: number;
+};
+
+function bookingReference() {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `SS-${stamp}-${random}`;
+}
+
+/** Public booking submission. Always stored as "pending" — the database policy enforces this too. */
+export async function submitBookingRequest(draft: BookingDraft): Promise<BookingRequestRow> {
+  const payload: BookingRequestInsert = {
+    reference: bookingReference(),
+    source: draft.source,
+    item_slug: draft.itemSlug || '',
+    item_name: draft.itemName.trim().slice(0, 160),
+    seva: (draft.seva || '').trim().slice(0, 160),
+    name: draft.name.trim().slice(0, 120),
+    phone: (draft.phone || '').trim().slice(0, 24),
+    email: (draft.email || '').trim().slice(0, 160),
+    preferred_date: draft.preferredDate || null,
+    nakshatra: (draft.nakshatra || '').trim().slice(0, 80),
+    rashi: (draft.rashi || '').trim().slice(0, 80),
+    gotra: (draft.gotra || '').trim().slice(0, 80),
+    pada: (draft.pada || '').trim().slice(0, 80),
+    purpose: (draft.purpose || '').trim().slice(0, 300),
+    family_details: (draft.familyDetails || '').trim().slice(0, 800),
+    details: draft.details || {},
+    amount: Number.isFinite(Number(draft.amount)) ? Number(draft.amount) : 0,
+    status: 'pending',
+    admin_notes: '',
+  };
+  const { data, error } = await db().from('booking_requests').insert(payload as never).select().single();
+  if (error) {
+    if (isMissingTableError(error)) throw new Error(BOOKING_TABLE_MISSING_MESSAGE);
+    throw new Error(friendlyError(error));
+  }
+  return data as BookingRequestRow;
+}
+
+export async function updateBookingRequest(id: string, payload: Partial<Pick<BookingRequestRow, 'status' | 'admin_notes'>>): Promise<BookingRequestRow> {
+  const { data, error } = await db().from('booking_requests').update(payload as never).eq('id', id).select().single();
+  if (error) throw new Error(friendlyError(error));
+  notifyCmsChanged();
+  return data as BookingRequestRow;
+}
+
+export async function deleteBookingRequest(id: string): Promise<void> {
+  const { error } = await db().from('booking_requests').delete().eq('id', id);
+  if (error) throw new Error(friendlyError(error));
+  notifyCmsChanged();
+}
+
 /* -------------------------------------------------------------------------- */
 /* Admin data + CRUD                                                          */
 /* -------------------------------------------------------------------------- */
@@ -253,6 +351,7 @@ export type AdminSnapshot = {
   sections: SiteSectionRow[];
   settings: SiteSettingRow[];
   media: MediaRow[];
+  bookingRequests: BookingRequestRow[];
 };
 
 export async function fetchAdminSnapshot(): Promise<AdminSnapshot> {
@@ -267,11 +366,20 @@ export async function fetchAdminSnapshot(): Promise<AdminSnapshot> {
     client.from('site_sections').select('*').order('page', { ascending: true }).order('sort_order', { ascending: true }),
     client.from('site_settings').select('*').order('key', { ascending: true }),
     client.from('media').select('*').order('created_at', { ascending: false }),
+    client.from('booking_requests').select('*').order('created_at', { ascending: false }),
   ]);
-  const names = ['temples', 'poojas', 'temple_poojas', 'online_pujas', 'banners', 'nav_buttons', 'site_sections', 'site_settings', 'media'];
+  const names = ['temples', 'poojas', 'temple_poojas', 'online_pujas', 'banners', 'nav_buttons', 'site_sections', 'site_settings', 'media', 'booking_requests'];
+  // booking_requests is an optional additive migration: keep the admin usable before it is applied.
+  let bookingRequests: BookingRequestRow[] = [];
   queries.forEach((result, index) => {
-    if (result.error) throw new Error(`${names[index]}: ${friendlyError(result.error)}`);
+    if (!result.error) return;
+    if (index === 9 && isMissingTableError(result.error)) {
+      if (process.env.NODE_ENV !== 'production') console.warn(BOOKING_TABLE_MISSING_MESSAGE);
+      return;
+    }
+    throw new Error(`${names[index]}: ${friendlyError(result.error)}`);
   });
+  bookingRequests = (queries[9].data || []) as BookingRequestRow[];
   return {
     temples: (queries[0].data || []) as TempleRow[],
     poojas: (queries[1].data || []) as PoojaRow[],
@@ -282,6 +390,7 @@ export async function fetchAdminSnapshot(): Promise<AdminSnapshot> {
     sections: (queries[6].data || []) as SiteSectionRow[],
     settings: (queries[7].data || []) as SiteSettingRow[],
     media: (queries[8].data || []) as MediaRow[],
+    bookingRequests,
   };
 }
 
@@ -476,7 +585,7 @@ export async function seedExistingData(): Promise<string> {
 
   const settingRows = Object.entries(settingsToKeyValues(defaultSettings)).map(([key, value]) => ({ key, value }));
   const { error: settingsError } = await client.from('site_settings').upsert([
-    ...settingRows, { key: 'home_content', value: defaultHomeContent }, { key: 'pandit_catalogue', value: pandits },
+    ...settingRows, { key: 'home_content', value: defaultHomeContent }, { key: 'pandit_catalogue', value: pandits }, { key: 'pandit_services', value: defaultPanditServices },
   ], { onConflict: 'key', ignoreDuplicates: true });
   if (settingsError) throw new Error(friendlyError(settingsError));
 

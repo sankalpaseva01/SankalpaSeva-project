@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import {
-  ArrowRight, CheckCircle2, Database, Flame, GalleryHorizontalEnd, Images, Landmark, LayoutTemplate, Navigation, RefreshCw, Sparkles, type LucideIcon,
+  ArrowRight, CheckCircle2, Database, ExternalLink, Flame, GalleryHorizontalEnd, Images, Landmark, LayoutTemplate, Navigation, RefreshCw, Sparkles, type LucideIcon,
 } from 'lucide-react';
 import { seedExistingData } from '../../../lib/supabase/services';
 import type { AdminContext, ModuleKey } from './admin-types';

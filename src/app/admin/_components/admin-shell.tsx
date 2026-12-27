@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  ExternalLink, Flame, GalleryHorizontalEnd, Images, Landmark, LayoutDashboard, LayoutTemplate, LogOut, Menu, Navigation, RefreshCw, Sparkles, X,
+  ExternalLink, Flame, GalleryHorizontalEnd, Images, Inbox, Landmark, LayoutDashboard, LayoutTemplate, LogOut, Menu, Navigation, RefreshCw, Sparkles, X,
 } from 'lucide-react';
 import type { AdminIdentity } from '../../../lib/supabase/services';
 import { MODULE_META, type ModuleKey } from './admin-types';
@@ -16,6 +16,7 @@ const iconMap: Record<ModuleKey, typeof LayoutDashboard> = {
   poojas: Sparkles,
   online: Flame,
   pandits: Sparkles,
+  bookings: Inbox,
   banners: GalleryHorizontalEnd,
   buttons: Navigation,
   sections: LayoutTemplate,
@@ -24,7 +25,7 @@ const iconMap: Record<ModuleKey, typeof LayoutDashboard> = {
 
 const groups: Array<{ label: string; items: ModuleKey[] }> = [
   { label: 'Workspace', items: ['overview'] },
-  { label: 'Catalogue', items: ['temples', 'poojas', 'online', 'pandits'] },
+  { label: 'Catalogue', items: ['temples', 'poojas', 'online', 'pandits', 'bookings'] },
   { label: 'Website', items: ['banners', 'buttons', 'sections', 'media'] },
 ];
 

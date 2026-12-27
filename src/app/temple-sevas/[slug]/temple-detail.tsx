@@ -5,14 +5,17 @@ import { SiteBrandLogo } from '../../site-brand';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft, MapPin, Minus, Plus, ShoppingCart, Sparkles, Star } from 'lucide-react';
+import { CalendarDays, ChevronLeft, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Star } from 'lucide-react';
 import { useCart } from '../../cart-provider';
 import { LanguageSwitch, useLanguage } from '../../language-provider';
+import { useSiteData } from '../../../lib/site-data';
+import { defaultSettings, localized } from '../../../lib/site-defaults';
 import type { Temple } from '../temple-data';
 import { getPoojaName, getPoojaPrice } from '../temple-data';
 
 export default function TempleDetail({ temple }: { temple: Temple }) {
   const { language } = useLanguage();
+  const { settings } = useSiteData();
   const { items: cartItems, count: cartCount, openCart, addItems, increase, decrease } = useCart();
   const [selected, setSelected] = useState<Record<string, number>>({});
   const isKannada = language === 'kn';
@@ -36,6 +39,10 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         inCart: 'ಕಾರ್ಟ್‌ನಲ್ಲಿದೆ',
         perPuja: 'ಪ್ರತಿ ಪೂಜೆಗೆ',
         noPoojas: 'ಈ ದೇವಾಲಯಕ್ಕೆ ಇನ್ನೂ ಪೂಜೆಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ.',
+        whatsapp: 'WhatsApp ಮೂಲಕ ಬುಕ್ ಮಾಡಿ',
+        templeLabel: 'ದೇವಾಲಯ',
+        selectedPoojasLabel: 'ಆಯ್ದ ಪೂಜೆಗಳು',
+        whatsappClosing: 'ದಯವಿಟ್ಟು ವಿವರ ಮತ್ತು ಪಾವತಿ ಮಾಹಿತಿ ನೀಡಿ.',
       }
     : {
         all: 'All Temple Sevas',
@@ -55,7 +62,34 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         inCart: 'In cart',
         perPuja: 'per puja',
         noPoojas: 'No poojas have been added to this temple yet.',
+        whatsapp: 'Book on WhatsApp',
+        templeLabel: 'Temple',
+        selectedPoojasLabel: 'Selected poojas',
+        whatsappClosing: 'Please share the details and payment information.',
       };
+
+  const cartEnabled = settings.enableCart !== false;
+  const whatsappEnabled = settings.enableWhatsappBooking !== false;
+  const whatsappNumber = (settings.whatsappNumber || defaultSettings.whatsappNumber).replace(/\D/g, '');
+  const selectedPoojaLines = Object.entries(selected)
+    .filter(([, qty]) => qty > 0)
+    .map(([poojaId, qty]) => {
+      const pooja = temple.poojas.find((entry) => entry.id === poojaId);
+      return pooja ? `- ${getPoojaName(pooja, language)} x ${qty} (₹${getPoojaPrice(pooja) * qty})` : '';
+    })
+    .filter(Boolean);
+  const greeting = localized(
+    settings.whatsappMessageEn || defaultSettings.whatsappMessageEn,
+    settings.whatsappMessageKn || defaultSettings.whatsappMessageKn,
+    language,
+  ).trim();
+  const whatsappMessage = [
+    greeting,
+    `${ui.templeLabel}: ${content.name}`,
+    ...(selectedPoojaLines.length ? [`${ui.selectedPoojasLabel}:`, ...selectedPoojaLines] : []),
+    ui.whatsappClosing,
+  ].join('\n');
+  const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 
   const selectedCount = Object.values(selected).reduce((total, qty) => total + qty, 0);
   const templeCartCount = cartItems.filter((item) => item.templeSlug === temple.slug).reduce((total, item) => total + item.qty, 0);
@@ -80,6 +114,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
   };
 
   const handleAddToCart = () => {
+    if (!cartEnabled) return;
     const items = Object.entries(selected)
       .filter(([, qty]) => qty > 0)
       .map(([poojaId, qty]) => ({ templeSlug: temple.slug, poojaId, qty }));
@@ -100,10 +135,10 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         </Link>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <LanguageSwitch compact />
-          <button type="button" aria-label={ui.cart} onClick={openCart} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron sm:h-10 sm:w-10">
+          {cartEnabled && <button type="button" aria-label={ui.cart} onClick={openCart} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron sm:h-10 sm:w-10">
             <ShoppingCart size={18} aria-hidden="true" />
             {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-saffron px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#fdf7ea]">{cartCount}</span>}
-          </button>
+          </button>}
         </div>
       </div>
     </header>
@@ -157,7 +192,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fff4df] text-[#c47a1c] sm:h-9 sm:w-9"><Sparkles size={16} aria-hidden="true" /></span>
                 <div className="min-w-0">
                   <h3 className="break-words text-sm font-bold leading-snug text-[#3f2f20] sm:text-base">{name}</h3>
-                  <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{content.category}</p>
+                  <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{(!isKannada && pooja.details?.category) || content.category}</p>
                   <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{price} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
                   {(pooja.description || Object.values(pooja.details || {}).some(Boolean)) && <details className="mt-1 text-xs text-[#65584b]">
                     <summary className="cursor-pointer font-semibold text-[#96620b]">{isKannada ? 'ಸೇವೆಯ ವಿವರಗಳು' : 'Seva details'}</summary>
@@ -165,10 +200,10 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                     <p>{isKannada ? pooja.details?.benefits_kn || pooja.details?.benefits_en : pooja.details?.benefits_en}</p>
                     {[pooja.details?.duration, pooja.details?.samagri, pooja.details?.slots].filter(Boolean).map((value, index) => <p key={index}>{value}</p>)}
                   </details>}
-                  {inCart > 0 && <p className="mt-1 text-xs font-semibold text-[#8a5a1f]">{ui.inCart} · {inCart}</p>}
+                  {cartEnabled && inCart > 0 && <p className="mt-1 text-xs font-semibold text-[#8a5a1f]">{ui.inCart} · {inCart}</p>}
                 </div>
               </div>
-              {qty === 0 ? (
+              {cartEnabled && (qty === 0 ? (
                 <button type="button" onClick={() => addPooja(pooja.id)} aria-label={`${ui.add} ${name}`} className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3.5 py-2 text-xs font-bold leading-none text-white shadow-md shadow-orange-200/70 transition hover:brightness-105 active:scale-[.98] sm:min-h-10 sm:px-5 sm:text-sm">
                   <Plus size={15} aria-hidden="true" />{ui.add}
                 </button>
@@ -182,17 +217,22 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                     <Plus size={15} aria-hidden="true" />
                   </button>
                 </div>
-              )}
+              ))}
             </li>;
           })}
         </ul>
 
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-4 shadow-[0_6px_18px_rgba(200,120,20,.10)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        {(cartEnabled || whatsappEnabled) && <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#f2cf96] bg-gradient-to-r from-[#fff3dc] via-[#ffefd2] to-[#ffe6bb] p-4 shadow-[0_6px_18px_rgba(200,120,20,.10)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <p className="text-sm font-semibold text-[#6b4a22]" role="status">{selectedCount > 0 ? `${selectedCount} ${ui.selectedLabel}` : templeCartCount > 0 ? `${ui.inCart} · ${templeCartCount}` : ui.noneSelected}</p>
-          <button type="button" onClick={handleAddToCart} disabled={selectedCount === 0} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-6 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto">
-            <ShoppingCart size={17} aria-hidden="true" />{ui.addToCart}
-          </button>
-        </div>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            {whatsappEnabled && whatsappNumber.length >= 10 && <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-testid="temple-whatsapp" className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#bfe3cb] bg-[#eefaf1] px-5 py-2.5 text-sm font-bold leading-tight text-[#1f6b3c] transition hover:border-[#8fcea4] hover:bg-[#e3f6e8] sm:w-auto">
+              <MessageCircle size={17} aria-hidden="true" />{ui.whatsapp}
+            </a>}
+            {cartEnabled && <button type="button" onClick={handleAddToCart} disabled={selectedCount === 0} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-6 py-2.5 text-sm font-bold leading-tight text-white shadow-md shadow-orange-300/60 transition hover:brightness-105 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto">
+              <ShoppingCart size={17} aria-hidden="true" />{ui.addToCart}
+            </button>}
+          </div>
+        </div>}
       </section>
     </div>
   </main>;

@@ -26,11 +26,18 @@ function iconFor(button: NavButton) {
 export function SiteHeader() {
   const { language } = useLanguage();
   const { count, openCart } = useCart();
-  const { buttons } = useSiteData();
+  const { buttons, settings } = useSiteData();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = labels[language];
   const links = buttons.filter((button) => button.isActive && button.location === 'header').sort((a, b) => a.sortOrder - b.sortOrder);
+  const cartEnabled = settings.enableCart !== false;
+  const languageEnabled = settings.enableLanguageSwitcher !== false;
+  const loginLabel = localized(settings.loginLabelEn || t.login, settings.loginLabelKn || t.login, language);
+  const signupLabel = localized(settings.signupLabelEn || t.signup, settings.signupLabelKn || t.signup, language);
+  const ctaLabel = localized(settings.headerCtaLabelEn, settings.headerCtaLabelKn, language).trim();
+  const ctaHref = settings.headerCtaLink.trim();
+  const showCta = Boolean(ctaLabel && ctaHref);
 
   return <header className="mx-auto max-w-[1440px] px-3 pt-3 md:px-8 md:pt-8 lg:px-12">
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-3 py-2 shadow-warm backdrop-blur md:min-h-28 md:px-4 lg:gap-4 lg:px-8 xl:gap-6">
@@ -49,12 +56,13 @@ export function SiteHeader() {
         })}
       </nav>
       <div className="ml-auto flex flex-wrap items-center gap-1.5">
-        <LanguageSwitch compact />
-        <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] hover:text-saffron">
+        {languageEnabled && <LanguageSwitch compact />}
+        {cartEnabled && <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] hover:text-saffron">
           <ShoppingCart size={18} />{count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-saffron px-1.5 text-[10px] font-bold text-white">{count}</span>}
-        </button>
-        <button type="button" className="hidden rounded-xl border border-[#e8d9bf] bg-white px-3 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron md:block xl:px-4 xl:text-sm">{t.login}</button>
-        <button type="button" className="hidden rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105 md:block xl:px-5 xl:text-sm">{t.signup} →</button>
+        </button>}
+        {showCta && (ctaHref.startsWith('http') ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" className="hidden rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105 md:block xl:px-5 xl:text-sm">{ctaLabel}</a> : <Link href={ctaHref} className="hidden rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105 md:block xl:px-5 xl:text-sm">{ctaLabel}</Link>)}
+        <button type="button" className="hidden rounded-xl border border-[#e8d9bf] bg-white px-3 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron md:block xl:px-4 xl:text-sm">{loginLabel}</button>
+        <button type="button" className="hidden rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105 md:block xl:px-5 xl:text-sm">{signupLabel} →</button>
         <button type="button" aria-label={t.menu} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] md:hidden">
           {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
@@ -69,8 +77,8 @@ export function SiteHeader() {
           return <Link key={button.id} href={button.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined} className={className}><Icon size={18} />{label}</Link>;
         })}
         <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
-          <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b]">{t.login}</button>
-          <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{t.signup} →</button>
+          <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b]">{loginLabel}</button>
+          <button type="button" onClick={() => setMenuOpen(false)} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{showCta ? ctaLabel : `${signupLabel} →`}</button>
         </div>
       </nav>}
     </div>

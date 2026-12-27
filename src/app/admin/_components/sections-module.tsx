@@ -5,7 +5,7 @@ import { Edit3, Eye, EyeOff, List, Plus, RotateCcw, Save, Search, Settings, Tras
 import { deleteRecord, insertRecord, saveSettings, updateRecord } from '../../../lib/supabase/services';
 import type { SiteSectionRow } from '../../../lib/supabase/database.types';
 import {
-  defaultSettings, settingsFieldDefs, settingsFromRows, settingsKeyMap, type SiteSettings,
+  defaultSettings, settingsFieldDefs, settingsFromRows, settingsKeyMap, type SettingsGroup, type SiteSettings,
 } from '../../../lib/site-defaults';
 import type { AdminContext } from './admin-types';
 import {
@@ -262,7 +262,11 @@ function SectionsPanel({ ctx }: { ctx: AdminContext }) {
 const GROUP_TITLES: Record<string, { title: string; description: string }> = {
   general: { title: 'Site identity', description: 'Brand name, tagline and footer note shown in the header, footer and page titles.' },
   contact: { title: 'Contact & WhatsApp', description: 'Used by the “Need help choosing a Puja?” banner and WhatsApp booking links.' },
+  announcement: { title: 'Announcement bar', description: 'The slim strip that appears above the header on every public page. Toggle it off to hide it everywhere.' },
+  labels: { title: 'Navigation buttons & labels', description: 'Header CTA button, Login and Sign Up labels. Leave the header CTA labels empty to hide that button.' },
+  features: { title: 'Site features', description: 'Switch storefront features on or off instantly. Everything public reads these flags live from Supabase.' },
   cart: { title: 'Cart charges', description: 'Applied in the cart drawer, the charges card and the WhatsApp booking message.' },
+  templates: { title: 'WhatsApp message templates', description: 'First line of each prefilled WhatsApp booking message. Choose the language matching the visitor.' },
   disclaimer: { title: 'Disclaimer popup', description: 'Shown on every public page load and again five minutes after a visitor closes it.' },
 };
 
@@ -325,14 +329,13 @@ function SettingsPanel({ ctx }: { ctx: AdminContext }) {
     setSaveError(null);
     setSaving(true);
     const payload: SiteSettings = { ...defaultSettings };
+    const mutable = payload as unknown as Record<string, string | number | boolean>;
     for (const def of settingsFieldDefs) {
       const prop = settingsKeyMap[def.key];
       const raw = form[def.key] ?? '';
-      if (prop === 'serviceCharge' || prop === 'optionCharge') {
-        (payload as Record<string, string | number>)[prop] = Number(raw);
-      } else {
-        (payload as Record<string, string | number>)[prop] = raw.trim();
-      }
+      if (typeof defaultSettings[prop] === 'boolean') mutable[prop] = raw === 'true';
+      else if (typeof defaultSettings[prop] === 'number') mutable[prop] = Number(raw);
+      else mutable[prop] = raw.trim();
     }
     try {
       await saveSettings(payload);
@@ -348,7 +351,7 @@ function SettingsPanel({ ctx }: { ctx: AdminContext }) {
     }
   };
 
-  const groups: Array<'general' | 'contact' | 'cart' | 'disclaimer'> = ['general', 'contact', 'cart', 'disclaimer'];
+  const groups: SettingsGroup[] = ['general', 'contact', 'announcement', 'labels', 'features', 'cart', 'templates', 'disclaimer'];
 
   return <form data-testid="settings-panel" onSubmit={handleSave} noValidate className="space-y-4">
     {saveError && <div role="alert" data-testid="settings-form-error" className="rounded-2xl border border-[#f0b9b2] bg-[#fff5f4] px-4 py-3 text-sm font-semibold leading-relaxed text-[#8f1f15]">{saveError}</div>}
@@ -364,9 +367,14 @@ function SettingsPanel({ ctx }: { ctx: AdminContext }) {
             const common = {
               id, 'data-testid': id, value: form[def.key] ?? '', lang: isKn ? 'kn' : undefined,
             };
+            if (def.type === 'toggle') {
+              return <div key={def.key} className="sm:col-span-2">
+                <Toggle checked={(form[def.key] ?? 'true') === 'true'} onChange={(value) => setValue(def.key, value ? 'true' : 'false')} label={def.label} hint={def.help} testId={id} />
+              </div>;
+            }
             return <Field key={def.key} label={def.label} htmlFor={id} error={errors[def.key]} hint={def.help} required={def.key === 'site_name_en' || def.key === 'tagline_en' || def.key === 'whatsapp_number'} className={def.multiline ? 'sm:col-span-2' : ''}>
               {def.multiline
-                ? <TextArea {...common} rows={group === 'disclaimer' ? 2 : 2} invalid={Boolean(errors[def.key])} onChange={(event) => setValue(def.key, event.target.value)} />
+                ? <TextArea {...common} rows={2} invalid={Boolean(errors[def.key])} onChange={(event) => setValue(def.key, event.target.value)} />
                 : <TextInput {...common} type={def.type === 'number' ? 'number' : 'text'} inputMode={def.type === 'number' ? 'decimal' : undefined} min={def.type === 'number' ? 0 : undefined} step={def.type === 'number' ? 1 : undefined}
                     invalid={Boolean(errors[def.key])} onChange={(event) => setValue(def.key, event.target.value)} />}
             </Field>;

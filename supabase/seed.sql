@@ -168,10 +168,28 @@ on conflict (page, section_key) do nothing;
 -- ---------------------------------------------------------------------------
 insert into public.site_settings (key, value)
 values
+  ('logo_url', '"/images/sankalpseva-logo.png"'::jsonb),
+  ('favicon_url', '""'::jsonb),
+  ('announcement_en', '""'::jsonb),
+  ('announcement_kn', '""'::jsonb),
+  ('announcement_bar', 'true'::jsonb),
+  ('announcement_link', '""'::jsonb),
+  ('announcement_link_en', '""'::jsonb),
+  ('announcement_link_kn', '""'::jsonb),
+  ('instagram_url', '""'::jsonb),
+  ('facebook_url', '""'::jsonb),
+  ('youtube_url', '""'::jsonb),
   ('site_name_en', '"SankalpSeva"'::jsonb),
   ('site_name_kn', '"ಸಂಕಲ್ಪಸೇವಾ"'::jsonb),
   ('tagline_en', '"Book Pujas Online"'::jsonb),
   ('tagline_kn', '"ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ"'::jsonb),
+  ('header_cta_label_en', '""'::jsonb),
+  ('header_cta_label_kn', '""'::jsonb),
+  ('header_cta_link', '""'::jsonb),
+  ('login_label_en', '"Login"'::jsonb),
+  ('login_label_kn', '"ಲಾಗಿನ್"'::jsonb),
+  ('signup_label_en', '"Sign Up"'::jsonb),
+  ('signup_label_kn', '"ನೋಂದಣಿ"'::jsonb),
   ('whatsapp_number', '"918970904325"'::jsonb),
   ('phone_display', '"+91 89709 04325"'::jsonb),
   ('phone_number', '"+918970904325"'::jsonb),
@@ -182,6 +200,18 @@ values
   ('footer_note_kn', '"© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ."'::jsonb),
   ('service_charge', '100'::jsonb),
   ('option_charge', '50'::jsonb),
+  ('enable_cart', 'true'::jsonb),
+  ('enable_razorpay', 'true'::jsonb),
+  ('enable_whatsapp_booking', 'true'::jsonb),
+  ('enable_language_switcher', 'true'::jsonb),
+  ('whatsapp_message_en', '"Namaskara! I would like to know more about booking a puja on SankalpSeva."'::jsonb),
+  ('whatsapp_message_kn', '"ನಮಸ್ಕಾರ! ಸಂಕಲ್ಪಸೇವಾ ಮೂಲಕ ಪೂಜೆ ಬುಕ್ ಮಾಡುವ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಲು ಬಯಸುತ್ತೇನೆ."'::jsonb),
+  ('online_pay_message_en', '"Namaskara, I would like to pay and book an online puja."'::jsonb),
+  ('online_pay_message_kn', '"ನಮಸ್ಕಾರ, ನಾನು ಆನ್‌ಲೈನ್ ಪೂಜೆಯನ್ನು ಪಾವತಿಸಿ ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ."'::jsonb),
+  ('online_whatsapp_message_en', '"Namaskara, I would like to book an online puja via WhatsApp."'::jsonb),
+  ('online_whatsapp_message_kn', '"ನಮಸ್ಕಾರ, WhatsApp ಮೂಲಕ ಆನ್‌ಲೈನ್ ಪೂಜೆಯನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ."'::jsonb),
+  ('pandit_message_en', '"Namaskara, I would like to book a pandit for a puja."'::jsonb),
+  ('pandit_message_kn', '"ನಮಸ್ಕಾರ, ಪೂಜೆಗಾಗಿ ಪಂಡಿತರನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ."'::jsonb),
   ('disclaimer_title_en', '"Disclaimer"'::jsonb),
   ('disclaimer_title_kn', '"ಮುಖ್ಯ ಸೂಚನೆ"'::jsonb),
   ('disclaimer_p1_en', '"We are an independent seva facilitation service and are not officially affiliated with, endorsed by, or part of any temple listed on this platform."'::jsonb),
@@ -213,3 +243,5 @@ commit;
 -- Additional editable homepage and Pandit content. Existing values are preserved.
 insert into public.site_settings (key, value) values ('home_content', $content${"steps": [{"titleEn": "Choose Puja", "titleKn": "ಪೂಜೆ ಆಯ್ಕೆ", "detailEn": "Choose from sacred sevas", "detailKn": "ಪವಿತ್ರ ಸೇವೆಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಿ"}, {"titleEn": "Date & Pandit", "titleKn": "ದಿನಾಂಕ ಮತ್ತು ಪಂಡಿತ", "detailEn": "Pick date and verified pandit", "detailKn": "ದಿನಾಂಕ ಮತ್ತು ಪರಿಶೀಲಿತ ಪಂಡಿತರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ"}, {"titleEn": "Live & Prasadam", "titleKn": "ಲೈವ್ ಮತ್ತು ಪ್ರಸಾದ", "detailEn": "Live darshan & home prasadam", "detailKn": "ಲೈವ್ ದರ್ಶನ ಮತ್ತು ಮನೆಗೆ ಪ್ರಸಾದ"}], "festivals": [{"day": "14", "monthEn": "Jan", "monthKn": "ಜನವರಿ", "nameEn": "Makar Sankranti", "nameKn": "ಮಕರ ಸಂಕ್ರಾಂತಿ", "noteEn": "Sankranti Special Puja", "noteKn": "ಸಂಕ್ರಾಂತಿ ವಿಶೇಷ ಪೂಜೆ"}, {"day": "06", "monthEn": "Mar", "monthKn": "ಮಾರ್ಚ್", "nameEn": "Maha Shivratri", "nameKn": "ಮಹಾ ಶಿವರಾತ್ರಿ", "noteEn": "Rudrabhishekam & Night Puja", "noteKn": "ರುದ್ರಾಭಿಷೇಕ ಮತ್ತು ರಾತ್ರಿ ಪೂಜೆ"}, {"day": "04", "monthEn": "Sep", "monthKn": "ಸೆಪ್ಟೆಂ", "nameEn": "Ganesh Chaturthi", "nameKn": "ಗಣೇಶ ಚತುರ್ಥಿ", "noteEn": "Ganesh Puja & Homa", "noteKn": "ಗಣೇಶ ಪೂಜೆ ಮತ್ತು ಹೋಮ"}]}$content$::jsonb) on conflict (key) do nothing;
 insert into public.site_settings (key, value) values ('pandit_catalogue', $content$[{"id": "shankar", "name": {"en": "Pandit Shankar Bhat", "kn": "ಪಂಡಿತ ಶಂಕರ ಭಟ್"}, "village": {"en": "Kaup", "kn": "ಕಾಪು"}, "taluk": {"en": "Kaup", "kn": "ಕಾಪು"}, "experience": 18, "active": true, "sortOrder": 0}, {"id": "ramesh", "name": {"en": "Pandit Ramesh Acharya", "kn": "ಪಂಡಿತ ರಮೇಶ್ ಆಚಾರ್ಯ"}, "village": {"en": "Karkala", "kn": "ಕಾರ್ಕಳ"}, "taluk": {"en": "Karkala", "kn": "ಕಾರ್ಕಳ"}, "experience": 12, "active": true, "sortOrder": 1}, {"id": "venkatesh", "name": {"en": "Pandit Venkatesh Jois", "kn": "ಪಂಡಿತ ವೆಂಕಟೇಶ್ ಜೋಯಿಸ್"}, "village": {"en": "Brahmavara", "kn": "ಬ್ರಹ್ಮಾವರ"}, "taluk": {"en": "Brahmavara", "kn": "ಬ್ರಹ್ಮಾವರ"}, "experience": 22, "active": true, "sortOrder": 2}, {"id": "srinivas", "name": {"en": "Pandit Srinivas Upadhya", "kn": "ಪಂಡಿತ ಶ್ರೀನಿವಾಸ್ ಉಪಾಧ್ಯಾಯ"}, "village": {"en": "Moodbidri", "kn": "ಮೂಡುಬಿದಿರೆ"}, "taluk": {"en": "Moodbidri", "kn": "ಮೂಡುಬಿದಿರೆ"}, "experience": 15, "active": true, "sortOrder": 3}, {"id": "ganesh", "name": {"en": "Pandit Ganesh Bhat", "kn": "ಪಂಡಿತ ಗಣೇಶ್ ಭಟ್"}, "village": {"en": "Belthangady", "kn": "ಬೆಳ್ತಂಗಡಿ"}, "taluk": {"en": "Belthangady", "kn": "ಬೆಳ್ತಂಗಡಿ"}, "experience": 10, "active": true, "sortOrder": 4}, {"id": "madhav", "name": {"en": "Pandit Madhav Acharya", "kn": "ಪಂಡಿತ ಮಾಧವ ಆಚಾರ್ಯ"}, "village": {"en": "Puttur", "kn": "ಪುತ್ತೂರು"}, "taluk": {"en": "Puttur", "kn": "ಪುತ್ತೂರು"}, "experience": 16, "active": true, "sortOrder": 5}]$content$::jsonb) on conflict (key) do nothing;
+
+insert into public.site_settings (key, value) values ('pandit_services', $content$[{"id":"naga-tambila","price":2100,"active":true,"sortOrder":1,"name":{"en":"Naga Tambila","kn":"ನಾಗ ತಂಬಿಲ"},"description":{"en":"Traditional serpent worship for family well-being, done on the auspicious days of the year.","kn":"ಕುಟುಂಬದ ಕ್ಷೇಮಕ್ಕಾಗಿ ಶುಭ ದಿನಗಳಂದು ಮಾಡುವ ಸಾಂಪ್ರದಾಯಿಕ ನಾಗ ತಂಬಿಲ ಸೇವೆ."}},{"id":"gruhapravesha","price":5100,"active":true,"sortOrder":2,"name":{"en":"Gruhapravesha (Housewarming)","kn":"ಗೃಹಪ್ರವೇಶ"},"description":{"en":"Vastu pooja, Ganapathi pooja and homa for entering a new home with blessings.","kn":"ಹೊಸ ಮನೆ ಪ್ರವೇಶಿಸುವಾಗ ವಾಸ್ತು ಪೂಜೆ, ಗಣಪತಿ ಪೂಜೆ ಮತ್ತು ಹೋಮದೊಂದಿಗೆ ಮಾಡುವ ಆಚರಣೆ."}},{"id":"satyanarayana-puja","price":2500,"active":true,"sortOrder":3,"name":{"en":"Satyanarayana Puja","kn":"ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ"},"description":{"en":"Auspicious pooja for peace, prosperity and gratitude at home or a temple.","kn":"ಶಾಂತಿ, ಸಮೃದ್ಧಿ ಮತ್ತು ಕೃತಜ್ಞತೆಗಾಗಿ ಮನೆಯಲ್ಲಿ ಅಥವಾ ದೇವಾಲಯದಲ್ಲಿ ಮಾಡುವ ಪೂಜೆ."}},{"id":"ganapathi-homa","price":3100,"active":true,"sortOrder":4,"name":{"en":"Ganapathi Homa","kn":"ಗಣಪತಿ ಹೋಮ"},"description":{"en":"Removes obstacles before new beginnings — weddings, travel, business or education.","kn":"ಮದುವೆ, ಪ್ರಯಾಣ, ವ್ಯಾಪಾರ ಅಥವಾ ವಿದ್ಯಾಭ್ಯಾಸದ ಹೊಸ ಆರಂಭಕ್ಕೆ ಮುನ್ನ ವಿಘ್ನನಿವಾರಣೆಗಾಗಿ ಮಾಡುವ ಹೋಮ."}},{"id":"rudrabhisheka","price":3500,"active":true,"sortOrder":5,"name":{"en":"Rudrabhisheka","kn":"ರುದ್ರಾಭಿಷೇಕ"},"description":{"en":"Abhisheka to Lord Shiva with Rudram chanting for health and harmony.","kn":"ಆರೋಗ್ಯ ಮತ್ತು ಸಾಮರಸ್ಯಕ್ಕಾಗಿ ರುದ್ರಂ ಪಾರಾಯಣದೊಂದಿಗೆ ಶಿವನಿಗೆ ಮಾಡುವ ಅಭಿಷೇಕ."}},{"id":"shraddha-paksha","price":4100,"active":true,"sortOrder":6,"name":{"en":"Shraddha / Pitru Karma","kn":"ಶ್ರಾದ್ಧ / ಪಿತೃ ಕರ್ಮ"},"description":{"en":"Respectful observance of ancestral rites with an experienced pandit.","kn":"ಅನುಭವಿ ಪಂಡಿತರೊಂದಿಗೆ ಪೂರ್ವಜರ ಉದ್ದೇಶದಿಂದ ಮಾಡುವ ಶ್ರಾದ್ಧ ಕರ್ಮ."}}]$content$::jsonb) on conflict (key) do nothing;
