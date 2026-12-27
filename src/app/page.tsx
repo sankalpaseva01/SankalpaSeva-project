@@ -336,9 +336,9 @@ export default function HomePage() {
         <CornerFlourish className="pointer-events-none absolute right-2 top-2 w-8 text-[#d9a441]/55 min-[360px]:w-10" />
         <CornerFlourish className="pointer-events-none absolute bottom-2 left-2 w-8 rotate-180 text-[#d9a441]/35 min-[360px]:w-10" />
         <div className="relative ml-auto flex w-[58%] flex-col items-center justify-center px-1.5 py-3.5 text-center min-[360px]:w-[54%] min-[360px]:px-2 min-[360px]:py-4">
-          <h1 className="font-serif text-[clamp(1.05rem,5.9vw,1.85rem)] font-bold leading-[1.1] tracking-tight text-[#8c4f17]">{t.heroTitle}</h1>
-          <p className="mt-1.5 max-w-[190px] text-[clamp(.68rem,2.9vw,.95rem)] leading-snug text-[#4b4038] min-[360px]:mt-2">{t.heroSubtitle}</p>
-          <Link href="/temple-sevas" className="mt-2.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(9px,3.9vw,20px)] py-[clamp(6px,2vw,8px)] text-[clamp(10.5px,3.1vw,14px)] font-bold leading-tight text-white shadow-md shadow-orange-300/60 ring-1 ring-white/50 transition hover:brightness-105 min-[360px]:mt-3 sm:mt-4"><span>{t.explore}</span><ArrowRight className="h-[clamp(12px,3.4vw,14px)] w-[clamp(12px,3.4vw,14px)] shrink-0" strokeWidth={2.5} /></Link>
+          <h1 className="font-serif text-[clamp(1rem,4.7vw,1.5rem)] font-bold leading-[1.1] tracking-tight text-[#94600e]">{t.heroTitle}</h1>
+          <p className="mt-1.5 max-w-[190px] text-[clamp(.65rem,2.55vw,.9rem)] leading-snug text-[#70532b] min-[360px]:mt-2">{t.heroSubtitle}</p>
+          <Link href="/temple-sevas" className="mt-2.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#e8af38] to-[#b87912] px-[clamp(9px,3.9vw,20px)] py-[clamp(6px,2vw,8px)] text-[clamp(10px,2.8vw,13px)] font-bold leading-tight text-white shadow-md shadow-[#b87912]/25 ring-1 ring-white/50 transition hover:brightness-105 min-[360px]:mt-3 sm:mt-4"><span>{t.explore}</span><ArrowRight className="h-[clamp(12px,3.4vw,14px)] w-[clamp(12px,3.4vw,14px)] shrink-0" strokeWidth={2.5} /></Link>
         </div>
       </div>
 

@@ -196,6 +196,9 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                   <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{price} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
                   {(pooja.description || Object.values(pooja.details || {}).some(Boolean)) && <details className="mt-1 text-xs text-[#65584b]">
                     <summary className="cursor-pointer font-semibold text-[#96620b]">{isKannada ? 'ಸೇವೆಯ ವಿವರಗಳು' : 'Seva details'}</summary>
+                    {pooja.details?.image_url && /^(\/(?!\/)|https?:\/\/)/i.test(pooja.details.image_url) && <div className="relative my-2 aspect-[16/9] w-full max-w-sm overflow-hidden rounded-lg bg-[#f3eadb]">
+                      <Image src={pooja.details.image_url} unoptimized={/^https?:\/\//i.test(pooja.details.image_url)} alt={name} fill sizes="(max-width: 768px) 70vw, 320px" className="object-cover" />
+                    </div>}
                     <p>{isKannada ? pooja.descriptionKn || pooja.description : pooja.description}</p>
                     <p>{isKannada ? pooja.details?.benefits_kn || pooja.details?.benefits_en : pooja.details?.benefits_en}</p>
                     {[pooja.details?.duration, pooja.details?.samagri, pooja.details?.slots].filter(Boolean).map((value, index) => <p key={index}>{value}</p>)}

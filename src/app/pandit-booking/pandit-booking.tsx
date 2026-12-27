@@ -286,31 +286,6 @@ export default function PanditBooking() {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#65584b] sm:text-base">{t.intro}</p>
       </section>
 
-      <section aria-labelledby="pandit-services-heading" className="mt-7 rounded-3xl border border-[#ecd9b8] bg-white p-5 shadow-[0_10px_30px_rgba(90,58,18,.06)] sm:mt-10 sm:p-7">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 id="pandit-services-heading" className="font-serif text-2xl font-bold text-[#3f2f20]">{t.serviceTitle}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#65584b]">{t.serviceIntro}</p>
-          </div>
-        </div>
-        {services.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-[#e6d3b3] bg-[#fffdf9] px-4 py-6 text-sm text-[#65584b]">{t.noServices}</p>
-          : <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => <article key={service.id} className="flex flex-col rounded-2xl border border-[#f0e1c8] bg-[#fffdf9] p-4 shadow-[0_5px_16px_rgba(120,75,15,.06)]">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-2.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fff0d5] text-[#ad641b]"><Sparkles size={19} aria-hidden="true" /></span>
-                  <h3 className="font-serif text-lg font-bold leading-tight text-[#3f2f20]">{localized(service.name.en, service.name.kn, language)}</h3>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#fff1d6] px-3 py-1 text-sm font-extrabold text-[#a4550e]">₹{service.price}</span>
-              </div>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-[#65584b]">{localized(service.description.en, service.description.kn, language)}</p>
-              <button type="button" onClick={() => setSelected({ service })} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ead7b7] bg-white px-4 py-2.5 text-sm font-bold text-[#8a5518] transition hover:border-[#de9a3a] hover:text-saffron">
-                <CalendarDays size={16} aria-hidden="true" />{t.request}
-              </button>
-            </article>)}
-          </div>}
-      </section>
-
       <section aria-labelledby="pandit-list-heading" className="mt-7 sm:mt-10">
         <h2 id="pandit-list-heading" className="font-serif text-2xl font-bold text-[#3f2f20]">{t.list}</h2>
         <div className="mt-4 max-w-2xl"><ListingSearch kind="pandits" query={query} onSearch={setQuery} /></div>
