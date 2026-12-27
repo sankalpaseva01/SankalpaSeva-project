@@ -74,6 +74,9 @@ const copy = {
     instantPuja: 'Instant Puja',
     instantPujaNote: '(Extra charges)',
     prasada: 'Prasada Delivery Required',
+    prasadaAddressTitle: 'Delivery Address',
+    prasadaAddressPlaceholder: 'Enter full postal address with pincode',
+    prasadaAddressRequired: 'Please enter a delivery address for prasada.',
     buy: 'Book on WhatsApp',
     remove: 'Remove',
     decrease: 'Decrease',
@@ -126,6 +129,7 @@ const copy = {
     hintPrefix: 'Required to order: ',
     hintDevotee: 'Add devotee name & phone number',
     hintDate: 'Select a pooja date',
+    hintAddress: 'Enter delivery address',
     hintJoin: ' and ',
   },
   kn: {
@@ -136,6 +140,9 @@ const copy = {
     instantPuja: 'ತಕ್ಷಣದ ಪೂಜೆ',
     instantPujaNote: '(ಹೆಚ್ಚುವರಿ ಶುಲ್ಕ)',
     prasada: 'ಪ್ರಸಾದ ವಿತರಣೆ ಅಗತ್ಯವಿದೆ',
+    prasadaAddressTitle: 'ವಿತರಣಾ ವಿಳಾಸ',
+    prasadaAddressPlaceholder: 'ಪಿನ್‌ಕೋಡ್ ಸಹಿತ ಪೂರ್ಣ ವಿಳಾಸ ನಮೂದಿಸಿ',
+    prasadaAddressRequired: 'ಪ್ರಸಾದ ವಿತರಣೆಗಾಗಿ ದಯವಿಟ್ಟು ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.',
     buy: 'WhatsApp ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ',
     remove: 'ತೆಗೆದುಹಾಕಿ',
     decrease: 'ಕಡಿಮೆ ಮಾಡಿ',
@@ -188,6 +195,7 @@ const copy = {
     hintPrefix: 'ಆರ್ಡರ್ ಮಾಡಲು ಅಗತ್ಯವಿದೆ: ',
     hintDevotee: 'ಭಕ್ತರ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಸೇರಿಸಿ',
     hintDate: 'ಪೂಜೆ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    hintAddress: 'ವಿತರಣಾ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ',
     hintJoin: ' ಮತ್ತು ',
   },
 } as const;
@@ -249,6 +257,7 @@ type CartContextValue = {
   count: number;
   instantPuja: boolean;
   prasadaDelivery: boolean;
+  deliveryAddress: string;
   date: string | null;
   devotees: Devotee[];
   needsDate: boolean;
@@ -263,6 +272,7 @@ type CartContextValue = {
   remove: (templeSlug: string, poojaId: string) => void;
   setInstantPuja: (value: boolean) => void;
   setPrasadaDelivery: (value: boolean) => void;
+  setDeliveryAddress: (value: string) => void;
   setDate: (value: string | null) => void;
   clearCart: () => void;
   addDevotee: (input: DevoteeInput) => void;
@@ -281,6 +291,7 @@ export function buildCartWhatsAppMessage(
   language: Language,
   catalog: Temple[] = fallbackTemples,
   charges: { optionCharge: number; serviceCharge: number } = { optionCharge: defaultSettings.optionCharge, serviceCharge: defaultSettings.serviceCharge },
+  deliveryAddress = '',
 ) {
   const optionCharge = charges.optionCharge;
   const serviceCharge = charges.serviceCharge;
@@ -314,6 +325,9 @@ export function buildCartWhatsAppMessage(
       prasadaDelivery ? (kn ? `ಹೌದು (+ ₹${optionCharge})` : `Yes (+ ₹${optionCharge})`) : kn ? 'ಇಲ್ಲ' : 'No'
     }`,
   );
+  if (prasadaDelivery && deliveryAddress.trim()) {
+    lines.push(`${kn ? 'ವಿತರಣಾ ವಿಳಾಸ' : 'Delivery Address'}: ${deliveryAddress.trim()}`);
+  }
   if (instantPuja && date) {
     lines.push(`${kn ? 'ಪೂಜೆ ದಿನಾಂಕ' : 'Pooja Date'}: ${formatDateKey(date, language)}`);
   }
@@ -345,6 +359,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemsRef = useRef<CartItem[]>([]);
   const [instantPuja, setInstantPuja] = useState(false);
   const [prasadaDelivery, setPrasadaDelivery] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [date, setDateState] = useState<string | null>(null);
   const [devotees, setDevotees] = useState<Devotee[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -358,6 +373,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           items: CartItem[];
           instantPuja: boolean;
           prasadaDelivery: boolean;
+          deliveryAddress: string;
           date: string | null;
           devotees: Devotee[];
         }>;
@@ -366,6 +382,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setItems(clean);
         setInstantPuja(saved.instantPuja === true);
         setPrasadaDelivery(saved.prasadaDelivery === true);
+        setDeliveryAddress(typeof saved.deliveryAddress === 'string' ? saved.deliveryAddress.slice(0, 400) : '');
         setDateState(typeof saved.date === 'string' && parseDateKey(saved.date) ? saved.date : null);
         if (Array.isArray(saved.devotees)) {
           const cleanDevotees = saved.devotees
@@ -417,11 +434,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, instantPuja, prasadaDelivery, date, devotees }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, instantPuja, prasadaDelivery, deliveryAddress, date, devotees }));
     } catch {
       /* ignore storage failures */
     }
-  }, [hydrated, items, instantPuja, prasadaDelivery, date, devotees]);
+  }, [hydrated, items, instantPuja, prasadaDelivery, deliveryAddress, date, devotees]);
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
@@ -469,6 +486,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     updateItems(() => []);
     setInstantPuja(false);
     setPrasadaDelivery(false);
+    setDeliveryAddress('');
     setDateState(null);
     setDevotees([]);
   };
@@ -503,7 +521,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const todayKey = toDateKey(new Date());
   const hasValidDevotee = devotees.some((entry) => isValidDevotee(entry));
   const dateOk = !!date && date >= todayKey;
-  const canBuy = items.length > 0 && hasValidDevotee && (!needsDate || dateOk);
+  const addressOk = !prasadaDelivery || deliveryAddress.trim().length > 0;
+  const canBuy = items.length > 0 && hasValidDevotee && (!needsDate || dateOk) && addressOk;
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -511,6 +530,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count,
       instantPuja,
       prasadaDelivery,
+      deliveryAddress,
       date,
       devotees,
       needsDate,
@@ -525,13 +545,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       setInstantPuja,
       setPrasadaDelivery,
+      setDeliveryAddress,
       setDate,
       clearCart,
       addDevotee,
       updateDevotee,
       removeDevotee,
     }),
-    [items, count, instantPuja, prasadaDelivery, date, devotees, needsDate, canBuy, hydrated, isOpen],
+    [items, count, instantPuja, prasadaDelivery, deliveryAddress, date, devotees, needsDate, canBuy, hydrated, isOpen],
   );
 
   return (
@@ -921,7 +942,7 @@ function CartDrawer() {
   const serviceCharge = settings.serviceCharge;
   const whatsappNumber = (settings.whatsappNumber || defaultSettings.whatsappNumber).replace(/\D/g, '');
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language, temples, { optionCharge, serviceCharge }),
+    buildCartWhatsAppMessage(cart.items, cart.instantPuja, cart.prasadaDelivery, cart.date, cart.devotees, language, temples, { optionCharge, serviceCharge }, cart.deliveryAddress),
   )}`;
   const extraCharge = (cart.instantPuja ? optionCharge : 0) + (cart.prasadaDelivery ? optionCharge : 0);
   const totalExtra = extraCharge + serviceCharge;
@@ -930,10 +951,12 @@ function CartDrawer() {
   const editingDevotee = editingId ? cart.devotees.find((entry) => entry.id === editingId) ?? null : null;
   const todayKey = toDateKey(new Date());
   const missingDate = cart.needsDate && !(cart.date && cart.date >= todayKey);
+  const missingAddress = cart.prasadaDelivery && !cart.deliveryAddress.trim();
   const missingDevotee = !cart.devotees.some((entry) => isValidDevotee(entry));
   const missingHints: string[] = [];
   if (missingDevotee) missingHints.push(ui.hintDevotee);
   if (missingDate) missingHints.push(ui.hintDate);
+  if (missingAddress) missingHints.push(ui.hintAddress);
   const footerHint = cart.items.length > 0 && missingHints.length > 0 ? `${ui.hintPrefix}${missingHints.join(ui.hintJoin)}` : '';
 
   const openAddDevotee = () => {
@@ -1052,6 +1075,26 @@ function CartDrawer() {
                   <span className="min-w-0 flex-1 text-sm font-bold leading-snug text-[#3f2f20]">{ui.prasada}</span>{' '}
                   <span data-testid="opt-prasada-price" className="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-1 text-xs font-extrabold leading-none text-[#a4550e] ring-1 ring-[#f2cf96]">+ ₹{optionCharge}</span>
                 </label>
+                {cart.prasadaDelivery && (
+                  <div data-testid="prasada-address-box" className="rounded-2xl border border-[#f0d5a6] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.05)]">
+                    <label htmlFor="prasada-address" className="mb-1.5 block text-xs font-bold text-[#3f2f20]">
+                      {ui.prasadaAddressTitle} <span className="text-[#c2410c]" aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                      id="prasada-address"
+                      data-testid="prasada-address-input"
+                      rows={3}
+                      maxLength={400}
+                      value={cart.deliveryAddress}
+                      onChange={(event) => cart.setDeliveryAddress(event.target.value)}
+                      placeholder={ui.prasadaAddressPlaceholder}
+                      className="w-full resize-y rounded-xl border border-[#eadcc4] bg-[#fffdf8] p-2.5 text-sm text-ink outline-none placeholder:text-[#a3947f] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50"
+                    />
+                    {!cart.deliveryAddress.trim() && (
+                      <p className="mt-1.5 text-[11px] font-semibold text-[#c2410c]">{ui.prasadaAddressRequired}</p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {cart.needsDate && <PoojaCalendar date={cart.date} onSelect={(value) => cart.setDate(value)} />}

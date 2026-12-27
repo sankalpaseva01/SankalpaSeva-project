@@ -23,7 +23,7 @@ function TempleCard({ temple, language }: { temple: Temple; language: 'en' | 'kn
   const ui = language === 'kn' ? { view: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ', featured: 'ವಿಶೇಷ ಸೇವೆ', category: 'ದೇವಾಲಯ ಪೂಜೆ', availability: 'ಲಭ್ಯತೆ' } : { view: 'View Pujas', featured: 'Featured seva:', category: 'Temple seva', availability: 'Availability' };
   return <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)] transition duration-300 hover:-translate-y-1 hover:border-[#e8bd7b] hover:shadow-[0_16px_38px_rgba(120,75,15,.15)]">
     <div className="relative aspect-[1.55/1] w-full overflow-hidden bg-[#f3eadb]">
-      <Image src={temple.image} unoptimized={/^https?:\/\//i.test(temple.image)} alt={`${content.name} ದೇವಾಲಯ`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
+      <Image src={temple.image} unoptimized={/^https?:\/\//i.test(temple.image)} alt={language === 'kn' ? `${content.name} ದೇವಾಲಯ` : `${content.name} Temple`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
       <span className="absolute left-3 top-3 rounded-full border border-white/70 bg-white/90 px-3 py-1 text-xs font-semibold text-[#7a4c13] shadow-sm backdrop-blur">{content.category}</span>
       <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#8a5a1f] shadow-sm"><Star size={12} fill="#e0a120" className="text-[#e0a120]" aria-hidden="true" />{temple.rating.toFixed(1)}</span>
     </div>
@@ -59,7 +59,10 @@ export default function SevaFilters({ query = '' }: { query?: string }) {
         return haystack.includes(needle);
       });
     }
-    if (selected.kind === 'location') result = result.filter((temple) => temple.location === selected.place);
+    if (selected.kind === 'location') {
+      const target = selected.place.toLowerCase();
+      result = result.filter((temple) => temple.location.toLowerCase().includes(target));
+    }
     if (selected.kind === 'distance') result.sort((a, b) => a.distanceKm - b.distanceKm);
     if (selected.kind === 'rating') result.sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
     return result;

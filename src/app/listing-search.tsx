@@ -28,8 +28,9 @@ export default function ListingSearch({ query, onSearch, kind }: {
       <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#a96919]" />
       <input type="search" aria-label={t.placeholder} placeholder={t.placeholder} value={draft}
         onChange={(event) => {
-          setDraft(event.target.value);
-          if (!event.target.value) onSearch('');
+          const next = event.target.value;
+          setDraft(next);
+          onSearch(next.trim());
         }}
         className="min-h-11 w-full rounded-xl border border-[#eadcc4] bg-white pl-10 pr-3 text-sm text-[#3f2f20] outline-none placeholder:text-[#8a7a68] focus:border-[#d99b42] focus:ring-2 focus:ring-[#ffd69b]/60" />
     </div>

@@ -128,11 +128,13 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
   };
 
   const validate = () => {
-    if (!name.trim() || !date) return t.required;
+    if (!name.trim() || !date || !phone.trim()) return t.required;
     if (today && date < today) return t.dateRequired;
-    if (phone.trim() && !/^[0-9+\-\s()]{10,18}$/.test(phone.trim())) return t.invalidPhone;
+    const phoneDigits = digits(phone);
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) return t.invalidPhone;
     return '';
   };
+  const canDirectWhatsapp = canWhatsapp && Boolean(name.trim() && date && digits(phone).length >= 10 && digits(phone).length <= 15);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -196,7 +198,7 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
           </div>
           <p className="mt-3 text-xs text-[#5f7869]">{t.note}</p>
         </div>
-      </div> : <form onSubmit={onSubmit} className="mt-5 space-y-4 border-t border-[#eedfc6] pt-5">
+      </div> : <form onSubmit={onSubmit} noValidate className="mt-5 space-y-4 border-t border-[#eedfc6] pt-5">
         <div>
           <label htmlFor="booking-service" className={labelClass}>{t.seva}</label>
           <select id="booking-service" value={serviceId} onChange={(event) => setServiceId(event.target.value)} className={inputClass}>
@@ -207,15 +209,15 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="booking-name" className={labelClass}>{t.name} <span className="text-[#b45309]">*</span></label>
-            <input id="booking-name" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="name" className={inputClass} />
+            <input id="booking-name" value={name} onChange={(event) => { setName(event.target.value); if (error) setError(''); }} required autoComplete="name" className={inputClass} />
           </div>
           <div>
-            <label htmlFor="booking-phone" className={labelClass}>{t.phone}</label>
-            <input id="booking-phone" value={phone} onChange={(event) => setPhone(event.target.value)} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phoneHint} className={inputClass} />
+            <label htmlFor="booking-phone" className={labelClass}>{t.phone} <span className="text-[#b45309]">*</span></label>
+            <input id="booking-phone" value={phone} onChange={(event) => { setPhone(event.target.value); if (error) setError(''); }} required type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phoneHint} className={inputClass} />
           </div>
           <div>
             <label htmlFor="preferred-date" className={labelClass}>{t.date} <span className="text-[#b45309]">*</span></label>
-            <input id="preferred-date" type="date" required min={today || undefined} value={date} onChange={(event) => setDate(event.target.value)} className={inputClass} />
+            <input id="preferred-date" type="date" required min={today || undefined} value={date} onChange={(event) => { setDate(event.target.value); if (error) setError(''); }} className={inputClass} />
           </div>
           <div>
             <label htmlFor="booking-purpose" className={labelClass}>{t.purpose}</label>
@@ -250,7 +252,9 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
         {error && <p role="alert" className="rounded-xl border border-[#f0c9c4] bg-[#fff4f2] px-3 py-2 text-sm font-semibold leading-relaxed text-[#a1261a]">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={busy} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-200 transition hover:brightness-105 disabled:opacity-60">{busy ? t.saving : t.confirm}</button>
-          {canWhatsapp && <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage())}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#bfe3cb] bg-[#eefaf1] px-4 py-3 text-sm font-bold text-[#1f6b3c]"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</a>}
+          {canWhatsapp && (canDirectWhatsapp
+            ? <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage())}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#bfe3cb] bg-[#eefaf1] px-4 py-3 text-sm font-bold text-[#1f6b3c]"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</a>
+            : <button type="button" onClick={() => setError(validate() || t.required)} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#d6e7da] bg-[#f5fbf6] px-4 py-3 text-sm font-bold text-[#5c896d]"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</button>)}
         </div>
         <p className="text-xs leading-relaxed text-[#7a6a57]">{t.note}</p>
       </form>}

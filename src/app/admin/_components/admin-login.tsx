@@ -138,7 +138,7 @@ export default function AdminLogin() {
           </form>
 
           <p className="mt-4 rounded-xl border border-dashed border-[#e6d3b3] bg-white/60 px-3.5 py-3 text-center text-[11px] leading-relaxed text-[#8a7a68]">
-            Only accounts listed in the <code className="rounded bg-[#f6ecd9] px-1 py-0.5 font-semibold text-[#7a4a12]">admin_users</code> table can open the dashboard. Forgot your password? Reset it from Supabase Dashboard → Authentication → Users.
+            Restricted to authorized SankalpSeva administrators. Contact your site administrator if you need access or a password reset.
           </p>
         </div>
       </div>

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:kundali": "node --test tests/kundali.test.cjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.2",
@@ -17,7 +18,9 @@
     "next": "^15.1.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^2.6.0",
+    "vedic-kundali": "^0.1.0",
+    "vedic-panchanga": "^0.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

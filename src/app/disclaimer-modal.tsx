@@ -8,6 +8,20 @@ import { useSiteData } from '../lib/site-data';
 import { localized } from '../lib/site-defaults';
 
 const REOPEN_INTERVAL_MS = 5 * 60 * 1000;
+const DISMISSED_KEY = 'sankalpseva-disclaimer-dismissed-at';
+
+function readRemainingDismissMs(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.sessionStorage.getItem(DISMISSED_KEY);
+    if (!raw) return 0;
+    const elapsed = Date.now() - Number(raw);
+    if (!Number.isFinite(elapsed) || elapsed < 0) return 0;
+    return Math.max(0, REOPEN_INTERVAL_MS - elapsed);
+  } catch {
+    return 0;
+  }
+}
 
 const copy = {
   en: {
@@ -36,19 +50,32 @@ export function DisclaimerModal() {
     p1: localized(settings.disclaimerP1En, settings.disclaimerP1Kn, language) || base.p1,
     p2: localized(settings.disclaimerP2En, settings.disclaimerP2Kn, language) || base.p2,
   };
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const pathname = usePathname();
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
 
-  const dismiss = () => setOpen(false);
-
-  // Re-open the popup 5 minutes after it is closed, and again after every close.
-  // Nothing is persisted, so a page refresh remounts this component and shows it again.
   useEffect(() => {
-    if (open || isAdminRoute) return;
-    const timer = window.setTimeout(() => setOpen(true), REOPEN_INTERVAL_MS);
+    setOpen(readRemainingDismissMs() === 0);
+    setReady(true);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    try {
+      window.sessionStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  // Re-open the popup 5 minutes after it is closed, and persist across route changes in the same tab.
+  useEffect(() => {
+    if (!ready || open || isAdminRoute) return;
+    const delay = readRemainingDismissMs() || REOPEN_INTERVAL_MS;
+    const timer = window.setTimeout(() => setOpen(true), delay);
     return () => window.clearTimeout(timer);
-  }, [open, isAdminRoute]);
+  }, [ready, open, isAdminRoute]);
 
   useEffect(() => {
     if (!open || isAdminRoute) return;
@@ -64,7 +91,7 @@ export function DisclaimerModal() {
     };
   }, [open, isAdminRoute]);
 
-  if (!open || isAdminRoute) return null;
+  if (!ready || !open || isAdminRoute) return null;
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 min-[360px]:p-4 sm:p-6">

@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { SiteFooter } from '../site-chrome';
 import SevaFilters from './seva-filters';
 import TempleSevasHeader from './temple-sevas-header';
 import BookingSteps from './booking-steps';
@@ -9,6 +10,11 @@ import SiteBanners from '../site-banners';
 
 export default function TempleSevasClient() {
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) setQuery(initial);
+  }, []);
 
   return <>
     <TempleSevasHeader query={query} onQueryChange={setQuery} />
@@ -20,5 +26,6 @@ export default function TempleSevasClient() {
     <SiteBanners placement="temple_sevas" className="mx-auto mt-5 max-w-[1440px] px-3 sm:px-8 lg:px-12" />
     <SevaFilters query={query} />
     <BookingSteps />
+    <SiteFooter />
   </>;
 }

@@ -46,6 +46,13 @@ export type NavButton = {
   sortOrder: number;
 };
 
+/** Include the Kundali page when an older navigation configuration has no entry for it. */
+export function withKundaliButton(buttons: NavButton[], location: NavLocation): NavButton[] {
+  if (buttons.some(button => button.location === location && button.href === '/kundali')) return buttons;
+  return [...buttons, { id: 'btn-' + location + '-kundali', labelEn: 'Kundali', labelKn: 'ಕುಂಡಲಿ',
+    href: '/kundali', location, style: 'ghost', icon: 'sparkles', isExternal: false, isActive: true, sortOrder: 4.5 }];
+}
+
 export type SiteSection = {
   id: string;
   page: string;
@@ -278,8 +285,8 @@ export const defaultButtons: NavButton[] = [
   { id: 'btn-home-header-about', labelEn: 'About', labelKn: 'ನಮ್ಮ ಬಗ್ಗೆ', href: '#about', location: 'home_header', style: 'ghost', icon: 'info', isExternal: false, isActive: true, sortOrder: 5 },
   { id: 'btn-home-mobile-home', labelEn: 'Home', labelKn: 'ಮುಖಪುಟ', href: '/', location: 'home_mobile_menu', style: 'ghost', icon: 'home', isExternal: false, isActive: true, sortOrder: 1 },
   { id: 'btn-home-mobile-temples', labelEn: 'Temple Sevas', labelKn: 'ದೇವಾಲಯ ಸೇವೆಗಳು', href: '/temple-sevas', location: 'home_mobile_menu', style: 'ghost', icon: 'landmark', isExternal: false, isActive: true, sortOrder: 2 },
-  { id: 'btn-home-mobile-pandits', labelEn: 'Pandits', labelKn: 'ಪಂಡಿತರು', href: '/pandit-booking', location: 'home_mobile_menu', style: 'ghost', icon: 'users', isExternal: false, isActive: true, sortOrder: 3 },
-  { id: 'btn-home-mobile-online', labelEn: 'Online Pujas', labelKn: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು', href: '/online-pujas', location: 'home_mobile_menu', style: 'ghost', icon: 'flame', isExternal: false, isActive: true, sortOrder: 4 },
+  { id: 'btn-home-mobile-online', labelEn: 'Online Pujas', labelKn: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು', href: '/online-pujas', location: 'home_mobile_menu', style: 'ghost', icon: 'flame', isExternal: false, isActive: true, sortOrder: 3 },
+  { id: 'btn-home-mobile-pandits', labelEn: 'Pandits', labelKn: 'ಪಂಡಿತರು', href: '/pandit-booking', location: 'home_mobile_menu', style: 'ghost', icon: 'users', isExternal: false, isActive: true, sortOrder: 4 },
   { id: 'btn-home-mobile-about', labelEn: 'About', labelKn: 'ನಮ್ಮ ಬಗ್ಗೆ', href: '#about', location: 'home_mobile_menu', style: 'ghost', icon: 'info', isExternal: false, isActive: true, sortOrder: 5 },
   { id: 'btn-header-home', labelEn: 'Home', labelKn: 'ಮುಖಪುಟ', href: '/', location: 'header', style: 'ghost', icon: 'home', isExternal: false, isActive: true, sortOrder: 1 },
   { id: 'btn-header-temples', labelEn: 'Temple Sevas', labelKn: 'ದೇವಾಲಯ ಸೇವೆಗಳು', href: '/temple-sevas', location: 'header', style: 'ghost', icon: 'landmark', isExternal: false, isActive: true, sortOrder: 2 },

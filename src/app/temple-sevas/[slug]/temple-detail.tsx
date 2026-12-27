@@ -5,7 +5,8 @@ import { SiteBrandLogo } from '../../site-brand';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft, MapPin, MessageCircle, Minus, Plus, ShoppingCart, Sparkles, Star } from 'lucide-react';
+import { CalendarDays, ChevronLeft, MapPin, MessageCircle, Minus, Plus, Search, ShoppingCart, Sparkles, Star, X } from 'lucide-react';
+import { SiteFooter } from '../../site-chrome';
 import { useCart } from '../../cart-provider';
 import { LanguageSwitch, useLanguage } from '../../language-provider';
 import { useSiteData } from '../../../lib/site-data';
@@ -18,6 +19,7 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
   const { settings } = useSiteData();
   const { items: cartItems, count: cartCount, openCart, addItems, increase, decrease } = useCart();
   const [selected, setSelected] = useState<Record<string, number>>({});
+  const [poojaQuery, setPoojaQuery] = useState('');
   const isKannada = language === 'kn';
   const content = isKannada ? temple.kannada : temple;
   const ui = isKannada
@@ -39,6 +41,8 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         inCart: 'ಕಾರ್ಟ್‌ನಲ್ಲಿದೆ',
         perPuja: 'ಪ್ರತಿ ಪೂಜೆಗೆ',
         noPoojas: 'ಈ ದೇವಾಲಯಕ್ಕೆ ಇನ್ನೂ ಪೂಜೆಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ.',
+        searchPoojas: 'ಈ ದೇವಾಲಯದ ಪೂಜೆಗಳನ್ನು ಹುಡುಕಿ...',
+        noPoojaMatches: 'ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಹೊಂದುವ ಪೂಜೆಗಳು ಸಿಗಲಿಲ್ಲ.',
         whatsapp: 'WhatsApp ಮೂಲಕ ಬುಕ್ ಮಾಡಿ',
         templeLabel: 'ದೇವಾಲಯ',
         selectedPoojasLabel: 'ಆಯ್ದ ಪೂಜೆಗಳು',
@@ -62,6 +66,8 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         inCart: 'In cart',
         perPuja: 'per puja',
         noPoojas: 'No poojas have been added to this temple yet.',
+        searchPoojas: 'Search poojas in this temple...',
+        noPoojaMatches: 'No poojas matched your search.',
         whatsapp: 'Book on WhatsApp',
         templeLabel: 'Temple',
         selectedPoojasLabel: 'Selected poojas',
@@ -94,6 +100,12 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
   const selectedCount = Object.values(selected).reduce((total, qty) => total + qty, 0);
   const templeCartCount = cartItems.filter((item) => item.templeSlug === temple.slug).reduce((total, item) => total + item.qty, 0);
   const cartQuantity = (poojaId: string) => cartItems.find((item) => item.templeSlug === temple.slug && item.poojaId === poojaId)?.qty ?? 0;
+  const visiblePoojas = temple.poojas.filter((pooja) => {
+    const q = poojaQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [pooja.name, pooja.nameKn, pooja.description || '', pooja.descriptionKn || '', pooja.details?.category || '']
+      .join(' ').toLowerCase().includes(q);
+  });
 
   const addPooja = (poojaId: string) => {
     setSelected((current) => ({ ...current, [poojaId]: 1 }));
@@ -180,13 +192,38 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
           </div>
         </div>
 
+        {temple.poojas.length > 6 && (
+          <div className="relative mt-4">
+            <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9a7b50]" />
+            <input
+              type="search"
+              value={poojaQuery}
+              onChange={(event) => setPoojaQuery(event.target.value)}
+              aria-label={ui.searchPoojas}
+              placeholder={ui.searchPoojas}
+              className="h-11 w-full rounded-xl border border-[#eadcc4] bg-white pl-10 pr-10 text-sm text-ink outline-none placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50"
+            />
+            {poojaQuery && (
+              <button type="button" onClick={() => setPoojaQuery('')} aria-label={isKannada ? 'ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ' : 'Clear search'} className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] hover:bg-[#fff4e2] hover:text-saffron">
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+
         <ul className="mt-5 space-y-3">
           {temple.poojas.length === 0 && <li className="rounded-2xl border border-dashed border-[#e3c48f] bg-white/70 px-4 py-8 text-center text-sm font-medium text-[#7a6a57]">{ui.noPoojas}</li>}
-          {temple.poojas.map((pooja) => {
+          {temple.poojas.length > 0 && visiblePoojas.length === 0 && <li className="rounded-2xl border border-dashed border-[#e3c48f] bg-white/70 px-4 py-8 text-center text-sm font-medium text-[#7a6a57]">{ui.noPoojaMatches}</li>}
+          {visiblePoojas.map((pooja) => {
             const name = getPoojaName(pooja, language);
             const price = getPoojaPrice(pooja);
             const inCart = cartQuantity(pooja.id);
             const qty = inCart || selected[pooja.id] || 0;
+            const detailImage = pooja.details?.image_url && /^(\/(?!\/)|https?:\/\/)/i.test(pooja.details.image_url) ? pooja.details.image_url : '';
+            const detailDesc = (isKannada ? pooja.descriptionKn || pooja.description : pooja.description)?.trim() || '';
+            const detailBenefits = (isKannada ? pooja.details?.benefits_kn || pooja.details?.benefits_en : pooja.details?.benefits_en)?.trim() || '';
+            const detailExtras = [pooja.details?.duration, pooja.details?.samagri, pooja.details?.slots].map((v) => v?.trim()).filter(Boolean) as string[];
+            const hasDetailContent = Boolean(detailImage || detailDesc || detailBenefits || detailExtras.length > 0);
             return <li key={pooja.id} className="flex items-center justify-between gap-2 rounded-2xl border border-[#f0e1c8] bg-white px-3 py-3 shadow-[0_4px_14px_rgba(120,75,15,.05)] sm:gap-3 sm:px-5 sm:py-4">
               <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#fff4df] text-[#c47a1c] sm:h-9 sm:w-9"><Sparkles size={16} aria-hidden="true" /></span>
@@ -194,14 +231,14 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
                   <h3 className="break-words text-sm font-bold leading-snug text-[#3f2f20] sm:text-base">{name}</h3>
                   <p className="mt-0.5 break-words text-[10px] font-semibold uppercase tracking-[.08em] text-[#b07a2a] sm:text-[11px] sm:tracking-[.12em]">{(!isKannada && pooja.details?.category) || content.category}</p>
                   <p className="mt-1 text-sm font-bold text-[#a4550e]">₹{price} <span className="text-xs font-medium text-[#7a6a57]">{ui.perPuja}</span></p>
-                  {(pooja.description || Object.values(pooja.details || {}).some(Boolean)) && <details className="mt-1 text-xs text-[#65584b]">
+                  {hasDetailContent && <details className="mt-1 text-xs text-[#65584b]">
                     <summary className="cursor-pointer font-semibold text-[#96620b]">{isKannada ? 'ಸೇವೆಯ ವಿವರಗಳು' : 'Seva details'}</summary>
-                    {pooja.details?.image_url && /^(\/(?!\/)|https?:\/\/)/i.test(pooja.details.image_url) && <div className="relative my-2 aspect-[16/9] w-full max-w-sm overflow-hidden rounded-lg bg-[#f3eadb]">
-                      <Image src={pooja.details.image_url} unoptimized={/^https?:\/\//i.test(pooja.details.image_url)} alt={name} fill sizes="(max-width: 768px) 70vw, 320px" className="object-cover" />
+                    {detailImage && <div className="relative my-2 aspect-[16/9] w-full max-w-sm overflow-hidden rounded-lg bg-[#f3eadb]">
+                      <Image src={detailImage} unoptimized={/^https?:\/\//i.test(detailImage)} alt={name} fill sizes="(max-width: 768px) 70vw, 320px" className="object-cover" />
                     </div>}
-                    <p>{isKannada ? pooja.descriptionKn || pooja.description : pooja.description}</p>
-                    <p>{isKannada ? pooja.details?.benefits_kn || pooja.details?.benefits_en : pooja.details?.benefits_en}</p>
-                    {[pooja.details?.duration, pooja.details?.samagri, pooja.details?.slots].filter(Boolean).map((value, index) => <p key={index}>{value}</p>)}
+                    {detailDesc && <p>{detailDesc}</p>}
+                    {detailBenefits && <p>{detailBenefits}</p>}
+                    {detailExtras.map((value, index) => <p key={index}>{value}</p>)}
                   </details>}
                   {cartEnabled && inCart > 0 && <p className="mt-1 text-xs font-semibold text-[#8a5a1f]">{ui.inCart} · {inCart}</p>}
                 </div>
@@ -238,5 +275,6 @@ export default function TempleDetail({ temple }: { temple: Temple }) {
         </div>}
       </section>
     </div>
+    <SiteFooter />
   </main>;
 }

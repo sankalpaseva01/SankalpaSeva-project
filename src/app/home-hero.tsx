@@ -6,8 +6,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useSiteData } from '../lib/site-data';
 import { bannerIsScheduled, localized } from '../lib/site-defaults';
 import { useLanguage } from './language-provider';
+import MobileHomeBanner from './mobile-home-banner';
 
-export default function HomeHero({ children, id }: { children: ReactNode; id?: string }) {
+export default function HomeHero({ children, id, mobile = false }: { children: ReactNode; id?: string; mobile?: boolean }) {
   const { banners, source } = useSiteData();
   const { language } = useLanguage();
   const [now, setNow] = useState(Date.now);
@@ -22,6 +23,9 @@ export default function HomeHero({ children, id }: { children: ReactNode; id?: s
   const secondary = localized(banner.details?.secondary_label_en || '', banner.details?.secondary_label_kn || '', language);
   const color = /^#[0-9a-f]{6}$/i.test(banner.details?.button_color || '') ? banner.details?.button_color : undefined;
   const opacity = Math.min(100, Math.max(0, Number(banner.details?.overlay_percent) || 0)) / 100;
+  if (mobile) return <MobileHomeBanner image={banner.imageUrl} mobileImage={mobileImage}
+    title={title} subtitle={subtitle} cta={cta} href={banner.linkUrl}
+    secondary={secondary} secondaryHref={banner.details?.secondary_url} buttonColor={color} overlay={opacity} />;
   const buttonClass = 'mt-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-[#e8af38] to-[#b87912] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#b87912]/20 transition hover:brightness-95 md:mt-4 md:bg-saffron md:bg-none md:px-6 md:py-3 md:text-sm';
   return <section id={id} className="relative mx-3 mt-3.5 overflow-hidden rounded-2xl border border-[#ead8b8] bg-[#fdf3e4] shadow-warm md:mx-0 md:mt-5 md:min-h-[clamp(220px,25vw,450px)]">
     {banner.imageUrl && <div className="absolute inset-0">

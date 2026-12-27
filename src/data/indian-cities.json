@@ -1,0 +1,2585 @@
+[
+  {
+    "name": "Afzalpur",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.2005764,
+    "longitude": 76.3605783,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Agra",
+    "district": "Agra",
+    "state": "Uttar Pradesh",
+    "latitude": 27.1767,
+    "longitude": 78.0081,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ahmedabad",
+    "district": "Ahmedabad",
+    "state": "Gujarat",
+    "latitude": 23.0225,
+    "longitude": 72.5714,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ajjampura",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.7633838,
+    "longitude": 76.0508375,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Aland",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.4316166,
+    "longitude": 76.6717861,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Almel",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Alnavar",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.4271868,
+    "longitude": 74.7383896,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Alur",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 12.9788319,
+    "longitude": 75.9935776,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Amritsar",
+    "district": "Amritsar",
+    "state": "Punjab",
+    "latitude": 31.634,
+    "longitude": 74.8723,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Anekal",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.7570571,
+    "longitude": 77.7658005,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ankola",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.6453588,
+    "longitude": 74.3319253,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Annigeri",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.4942335,
+    "longitude": 75.4219549,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Arakera",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.2747571,
+    "longitude": 76.9494506,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Arkalgud",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 12.7627771,
+    "longitude": 76.0623411,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Arsikere",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 13.3137821,
+    "longitude": 76.253199,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Athni",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.7278248,
+    "longitude": 75.0600745,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Aurad",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 18.250166,
+    "longitude": 77.4067389,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Babaleshwar",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.6608366,
+    "longitude": 75.578264,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Badami",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 15.9203874,
+    "longitude": 75.6807865,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bagalkot",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.1602819,
+    "longitude": 75.6736388,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bagalkote",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.1602819,
+    "longitude": 75.6736388,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bagepalli",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.7922752,
+    "longitude": 77.9236728,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bailahongala",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.816422,
+    "longitude": 74.8568692,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bainduru",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.8662536,
+    "longitude": 74.6270036,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ballari",
+    "district": "Ballari",
+    "state": "Karnataka",
+    "latitude": 15.3483166,
+    "longitude": 76.8054883,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bangarapet",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 12.9443718,
+    "longitude": 78.2492379,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bantval",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.8937532,
+    "longitude": 75.0414049,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Basavakalyan",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 17.8697666,
+    "longitude": 76.9509533,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Basavana Bagevadi",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.5738547,
+    "longitude": 75.9747123,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Belagavi",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.8497,
+    "longitude": 74.4977,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Beltangadi",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.9919497,
+    "longitude": 75.2848287,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Belur",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 13.1645671,
+    "longitude": 75.8634851,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru East",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.9600395,
+    "longitude": 77.6433637,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru North",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.9926797,
+    "longitude": 77.5973933,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru Rural",
+    "district": "Bengaluru Rural",
+    "state": "Karnataka",
+    "latitude": 13.1826,
+    "longitude": 77.3396,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru South",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.720006,
+    "longitude": 77.3184199,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru South",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.9184951,
+    "longitude": 77.5920185,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bengaluru Urban",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 12.9461554,
+    "longitude": 77.5503844,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhadravati",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.8476859,
+    "longitude": 75.6976274,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhalki",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 18.0109437,
+    "longitude": 77.1940619,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhatkal",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 13.9893566,
+    "longitude": 74.5656301,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhopal",
+    "district": "Bhopal",
+    "state": "Madhya Pradesh",
+    "latitude": 23.2599,
+    "longitude": 77.4126,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhubaneswar",
+    "district": "Khordha",
+    "state": "Odisha",
+    "latitude": 20.2961,
+    "longitude": 85.8245,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bhubaneswar",
+    "district": "Bhubaneswar",
+    "state": "Odisha",
+    "latitude": 20.2961,
+    "longitude": 85.8245,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bidar",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 17.9149008,
+    "longitude": 77.5176785,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Bilgi",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.1602819,
+    "longitude": 75.6736388,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Brahmavara",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.4709313,
+    "longitude": 74.8088737,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Byadgi",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.6685887,
+    "longitude": 75.4838009,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chadchan",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Challakere",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 14.3094573,
+    "longitude": 76.6431021,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chamarajanagar",
+    "district": "Chamarajanagar",
+    "state": "Karnataka",
+    "latitude": 11.9265644,
+    "longitude": 76.9414374,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chandigarh",
+    "district": "Chandigarh",
+    "state": "Chandigarh",
+    "latitude": 30.7333,
+    "longitude": 76.7794,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Channagiri",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.4313535,
+    "longitude": 75.9207611,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Channapatna",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.6545262,
+    "longitude": 77.2055538,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Channarayapatna",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 12.9155606,
+    "longitude": 76.3969573,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chelur",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.7063639,
+    "longitude": 78.0978493,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chennai",
+    "district": "Chennai",
+    "state": "Tamil Nadu",
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chikkaballapura",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.4378115,
+    "longitude": 77.7288655,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chikkamagaluru",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.3125984,
+    "longitude": 75.7755206,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chiknayakanhalli",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.3575165,
+    "longitude": 76.6369669,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chikodi",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.8339596,
+    "longitude": 74.5159352,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chincholi",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.4017148,
+    "longitude": 76.796404,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chintamani",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.3986587,
+    "longitude": 78.0533058,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chitaguppa",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 17.6962349,
+    "longitude": 77.2132876,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chitradurga",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 14.2240311,
+    "longitude": 76.4040106,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Chittapur",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.1198259,
+    "longitude": 77.0696845,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Coimbatore",
+    "district": "Coimbatore",
+    "state": "Tamil Nadu",
+    "latitude": 11.0168,
+    "longitude": 76.9558,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Dakshina Kannada",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.8600852,
+    "longitude": 74.8378893,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Dandeli",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 15.1994793,
+    "longitude": 74.3538515,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Davanagere",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.4644,
+    "longitude": 75.9218,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Dehradun",
+    "district": "Dehradun",
+    "state": "Uttarakhand",
+    "latitude": 30.3165,
+    "longitude": 78.0322,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Delhi",
+    "district": "Delhi",
+    "state": "Delhi",
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Devadurga",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.4175742,
+    "longitude": 76.9320221,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Devanahalli",
+    "district": "Bengaluru Rural",
+    "state": "Karnataka",
+    "latitude": 13.1826245,
+    "longitude": 77.3395681,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Devara Hipparagi",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.7984894,
+    "longitude": 76.0882081,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Dharwad",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.4534936,
+    "longitude": 75.0030378,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Doddaballapura",
+    "district": "Bengaluru Rural",
+    "state": "Karnataka",
+    "latitude": 13.1826245,
+    "longitude": 77.3395681,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gadag",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.3787026,
+    "longitude": 75.6019342,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gajendragad",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.7322026,
+    "longitude": 75.9644618,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gangawati",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.4258693,
+    "longitude": 76.5290112,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gauribidanur",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.600625,
+    "longitude": 77.5173126,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gokak",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.1693033,
+    "longitude": 74.8224338,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gubbi",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.3383666,
+    "longitude": 76.8620476,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gudibanda",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.6718258,
+    "longitude": 77.701866,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Guledgudda",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.0344286,
+    "longitude": 75.7691607,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gundlupet",
+    "district": "Chamarajanagar",
+    "state": "Karnataka",
+    "latitude": 11.8097455,
+    "longitude": 76.6976262,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gurmitakal",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.7522964,
+    "longitude": 77.1391821,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Gurugram",
+    "district": "Gurugram",
+    "state": "Haryana",
+    "latitude": 28.4595,
+    "longitude": 77.0266,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Guwahati",
+    "district": "Kamrup Metro",
+    "state": "Assam",
+    "latitude": 26.1445,
+    "longitude": 91.7362,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hadagalli",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 14.9428567,
+    "longitude": 76.0448007,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hagaribommanahalli",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 15.0468189,
+    "longitude": 76.2117626,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Haliyal",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 15.3299733,
+    "longitude": 74.7646665,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hangal",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.7821772,
+    "longitude": 75.1356858,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hanur",
+    "district": "Chamarajanagar",
+    "state": "Karnataka",
+    "latitude": 12.1295151,
+    "longitude": 77.2336641,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Harapanahalli",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 14.7880219,
+    "longitude": 75.988032,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Harihar",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.4362089,
+    "longitude": 75.9120144,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Harohalli",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.631237,
+    "longitude": 77.4952857,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hassan",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 13.0035773,
+    "longitude": 76.1021871,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Haveri",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.7853555,
+    "longitude": 75.4031683,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hebri",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.473327,
+    "longitude": 75.0373285,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Heggadadevankote",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.0824558,
+    "longitude": 76.3351884,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hirekerur",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.4562395,
+    "longitude": 75.3952205,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hiriyur",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 13.9443237,
+    "longitude": 76.6167407,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Holalkere",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 14.0428061,
+    "longitude": 76.1878815,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hole Narsipur",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 12.7853649,
+    "longitude": 76.2466335,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Homnabad",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 17.9149008,
+    "longitude": 77.5176785,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Honavar",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.2984887,
+    "longitude": 74.435243,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Honnali",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.2389785,
+    "longitude": 75.6457434,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hosakote",
+    "district": "Bengaluru Rural",
+    "state": "Karnataka",
+    "latitude": 13.074057,
+    "longitude": 77.7855326,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hosanagara",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9326093,
+    "longitude": 75.574978,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hosapete",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 15.2751273,
+    "longitude": 76.3866511,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hosdurga",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 14.2240311,
+    "longitude": 76.4040106,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hubballi",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.3647,
+    "longitude": 75.124,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hubballi Urban",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.3982582,
+    "longitude": 75.0788045,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hukkeri",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.230857,
+    "longitude": 74.6029767,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hulsoor",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 18.0113894,
+    "longitude": 77.0039886,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hunasagi",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.4136621,
+    "longitude": 76.4450114,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hungund",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.0483549,
+    "longitude": 76.0666623,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hunsur",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.3273637,
+    "longitude": 76.6084544,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Hyderabad",
+    "district": "Hyderabad",
+    "state": "Telangana",
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ilkal",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 15.9598085,
+    "longitude": 76.11564,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Indi",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Indore",
+    "district": "Indore",
+    "state": "Madhya Pradesh",
+    "latitude": 22.7196,
+    "longitude": 75.8577,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Jagalur",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.4806953,
+    "longitude": 75.9314591,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Jaipur",
+    "district": "Jaipur",
+    "state": "Rajasthan",
+    "latitude": 26.9124,
+    "longitude": 75.7873,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Jamkhandi",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.5548104,
+    "longitude": 75.2340542,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Jammu",
+    "district": "Jammu",
+    "state": "Jammu and Kashmir",
+    "latitude": 32.7266,
+    "longitude": 74.857,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Jevargi",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.0121947,
+    "longitude": 76.7752353,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kadaba",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.7508422,
+    "longitude": 75.4747399,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kadur",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.3390506,
+    "longitude": 75.8101347,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kagwad",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.6960786,
+    "longitude": 74.7187223,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kalaburagi",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.3297,
+    "longitude": 76.8343,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kalagi",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.3906495,
+    "longitude": 77.1296849,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kalasa",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.2322235,
+    "longitude": 75.3582366,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kalghatgi",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.1756423,
+    "longitude": 75.0067709,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kamalapur",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.5836918,
+    "longitude": 76.9818505,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kamalnagar",
+    "district": "Bidar",
+    "state": "Karnataka",
+    "latitude": 18.2802375,
+    "longitude": 77.2624479,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kampli",
+    "district": "Ballari",
+    "state": "Karnataka",
+    "latitude": 15.364891,
+    "longitude": 76.6490757,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kanakagiri",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.5696792,
+    "longitude": 76.4189879,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kanakapura",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.720006,
+    "longitude": 77.3184199,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kapu",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.1597611,
+    "longitude": 74.802206,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Karatagi",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.6006289,
+    "longitude": 76.6580145,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Karkal",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.2111087,
+    "longitude": 75.0008586,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Karwar",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.8175092,
+    "longitude": 74.1294963,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Khanapur",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.6387838,
+    "longitude": 74.5061022,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kittur",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.5993334,
+    "longitude": 74.7878902,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kochi",
+    "district": "Ernakulam",
+    "state": "Kerala",
+    "latitude": 9.9312,
+    "longitude": 76.2673,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kodagu",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.2335192,
+    "longitude": 76.2818865,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kolar",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 13.1356528,
+    "longitude": 78.1810414,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kolar Gold Field",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 12.969796,
+    "longitude": 78.3458759,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kolhar",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kolkata",
+    "district": "Kolkata",
+    "state": "West Bengal",
+    "latitude": 22.5726,
+    "longitude": 88.3639,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kollegal",
+    "district": "Chamarajanagar",
+    "state": "Karnataka",
+    "latitude": 12.1295151,
+    "longitude": 77.2336641,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Koppa",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.5363147,
+    "longitude": 75.3546209,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Koppal",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.3500239,
+    "longitude": 76.1645544,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Koratagere",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.5215422,
+    "longitude": 77.2358911,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kotturu",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 14.9428567,
+    "longitude": 76.0448007,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Krishnarajanagara",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.438561,
+    "longitude": 76.3836699,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Krishnarajpet",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.654322,
+    "longitude": 76.485068,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kudligi",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 14.9106291,
+    "longitude": 76.3843641,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kukanoor",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.3500239,
+    "longitude": 76.1645544,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kumta",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.4372403,
+    "longitude": 74.421244,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kundapura",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.614762,
+    "longitude": 74.7011438,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kundgol",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.2588827,
+    "longitude": 75.2500447,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kunigal",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.0260158,
+    "longitude": 77.0222704,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kurugodu",
+    "district": "Ballari",
+    "state": "Karnataka",
+    "latitude": 15.3468509,
+    "longitude": 76.8357761,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kushalnagar",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.4567394,
+    "longitude": 75.9601914,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Kushtagi",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.7571579,
+    "longitude": 76.190682,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Laxmeshwar",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.4212538,
+    "longitude": 75.6107851,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Lingasugur",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.1563,
+    "longitude": 76.5242,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Lucknow",
+    "district": "Lucknow",
+    "state": "Uttar Pradesh",
+    "latitude": 26.8467,
+    "longitude": 80.9462,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Maddur",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.5848984,
+    "longitude": 77.0448679,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Madhugiri",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.6582826,
+    "longitude": 77.2154009,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Madikeri",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.4244,
+    "longitude": 75.7382,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Madurai",
+    "district": "Madurai",
+    "state": "Tamil Nadu",
+    "latitude": 9.9252,
+    "longitude": 78.1198,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Magadi",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.720006,
+    "longitude": 77.3184199,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Malavalli",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.3864073,
+    "longitude": 77.0589464,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Malur",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 13.1224367,
+    "longitude": 78.1127481,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Manchenahalli",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.4989686,
+    "longitude": 77.6043414,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mandya",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.5244485,
+    "longitude": 76.8945442,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mangaluru",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.9141,
+    "longitude": 74.856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Manvi",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.0020013,
+    "longitude": 77.0632788,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Maski",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 15.9589617,
+    "longitude": 76.6553074,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Molakalmuru",
+    "district": "Chitradurga",
+    "state": "Karnataka",
+    "latitude": 14.7173158,
+    "longitude": 76.7454574,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Moodubidire",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.8600852,
+    "longitude": 74.8378893,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mudalgi",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.3374098,
+    "longitude": 74.9641359,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Muddebihal",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.2553798,
+    "longitude": 76.1624124,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mudhol",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.3338591,
+    "longitude": 75.2870794,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mudigere",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.3390506,
+    "longitude": 75.8101347,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mulbagal",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 13.1412389,
+    "longitude": 78.1395348,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mulki",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 13.068958,
+    "longitude": 74.8052727,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mumbai",
+    "district": "Mumbai",
+    "state": "Maharashtra",
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mundargi",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.2051817,
+    "longitude": 75.8840183,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mundgod",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.9715262,
+    "longitude": 75.0413079,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Mysuru",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.2958,
+    "longitude": 76.6394,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nagamangala",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.8196077,
+    "longitude": 76.7542189,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nagpur",
+    "district": "Nagpur",
+    "state": "Maharashtra",
+    "latitude": 21.1458,
+    "longitude": 79.0882,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nanjangud",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.1220681,
+    "longitude": 76.6843409,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Narasimharajapura",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.6107959,
+    "longitude": 75.5117301,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nargund",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.7220381,
+    "longitude": 75.3846247,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Navalgund",
+    "district": "Dharwad",
+    "state": "Karnataka",
+    "latitude": 15.5561647,
+    "longitude": 75.3581193,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nelamangala",
+    "district": "Bengaluru Rural",
+    "state": "Karnataka",
+    "latitude": 13.099244,
+    "longitude": 77.3918822,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "New Delhi",
+    "district": "New Delhi",
+    "state": "Delhi",
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nidagundi",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.3588856,
+    "longitude": 75.9363303,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nippani",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.4849906,
+    "longitude": 74.3941775,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Noida",
+    "district": "Gautam Buddha Nagar",
+    "state": "Uttar Pradesh",
+    "latitude": 28.5355,
+    "longitude": 77.391,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Nyamathi",
+    "district": "Davanagere",
+    "state": "Karnataka",
+    "latitude": 14.1429404,
+    "longitude": 75.5546487,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Panaji",
+    "district": "North Goa",
+    "state": "Goa",
+    "latitude": 15.4909,
+    "longitude": 73.8278,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Pandavapura",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.4964531,
+    "longitude": 76.674965,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Patna",
+    "district": "Patna",
+    "state": "Bihar",
+    "latitude": 25.5941,
+    "longitude": 85.1376,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Pavagada",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 14.2365432,
+    "longitude": 77.4207264,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Piriyapatna",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.1968318,
+    "longitude": 76.6120468,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ponnampet",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.1103182,
+    "longitude": 76.0163591,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Pune",
+    "district": "Pune",
+    "state": "Maharashtra",
+    "latitude": 18.5204,
+    "longitude": 73.8567,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Puttur",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.7584733,
+    "longitude": 75.2005973,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Rabakavi Banahatti",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.4787444,
+    "longitude": 75.1201255,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Raichur",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.7809025,
+    "longitude": 77.102826,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Raipur",
+    "district": "Raipur",
+    "state": "Chhattisgarh",
+    "latitude": 21.2514,
+    "longitude": 81.6296,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ramanagara",
+    "district": "Bengaluru South",
+    "state": "Karnataka",
+    "latitude": 12.720006,
+    "longitude": 77.3184199,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ramdurg",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.9449549,
+    "longitude": 75.2967797,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ranchi",
+    "district": "Ranchi",
+    "state": "Jharkhand",
+    "latitude": 23.3441,
+    "longitude": 85.3096,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ranibennur",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.625888,
+    "longitude": 75.6357245,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Rattihalli",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.4063684,
+    "longitude": 75.5186244,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Raybag",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.4837048,
+    "longitude": 74.8071115,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ron",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.6996944,
+    "longitude": 75.7349912,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sagar",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9328884,
+    "longitude": 75.5673808,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sakleshpur",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "latitude": 12.9434349,
+    "longitude": 75.7862318,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Saligrama",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.5367981,
+    "longitude": 76.2458543,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sandur",
+    "district": "Ballari",
+    "state": "Karnataka",
+    "latitude": 15.3483166,
+    "longitude": 76.8054883,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Saraguru",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 11.9284402,
+    "longitude": 76.3962519,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Savadatti",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 15.7671818,
+    "longitude": 75.1174834,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Savanur",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.9750243,
+    "longitude": 75.3397064,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sedam",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.3281926,
+    "longitude": 76.8429955,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shahabad",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 17.1219321,
+    "longitude": 76.9433966,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shahpur",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.8513397,
+    "longitude": 77.2004192,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shiggaon",
+    "district": "Haveri",
+    "state": "Karnataka",
+    "latitude": 14.9899007,
+    "longitude": 75.2234815,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shikarpur",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9326093,
+    "longitude": 75.574978,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shimla",
+    "district": "Shimla",
+    "state": "Himachal Pradesh",
+    "latitude": 31.1048,
+    "longitude": 77.1734,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shirahatti",
+    "district": "Gadag",
+    "state": "Karnataka",
+    "latitude": 15.234576,
+    "longitude": 75.5791999,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shivamogga",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9299,
+    "longitude": 75.5681,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shorapur",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.5476954,
+    "longitude": 76.7379578,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Shrirangapattana",
+    "district": "Mandya",
+    "state": "Karnataka",
+    "latitude": 12.4241441,
+    "longitude": 76.6778732,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Siddapur",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.5637021,
+    "longitude": 74.8046158,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sidlaghatta",
+    "district": "Chikkaballapura",
+    "state": "Karnataka",
+    "latitude": 13.3885218,
+    "longitude": 77.8641332,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sindgi",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sindhnur",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 15.7620985,
+    "longitude": 76.5950148,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sira",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.7409467,
+    "longitude": 76.905738,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sirsi",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.6268978,
+    "longitude": 74.8523225,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Siruguppa",
+    "district": "Ballari",
+    "state": "Karnataka",
+    "latitude": 15.1665896,
+    "longitude": 76.9134341,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sirwar",
+    "district": "Raichur",
+    "state": "Karnataka",
+    "latitude": 16.223735,
+    "longitude": 77.3574971,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Somvarpet",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.5971883,
+    "longitude": 75.8466865,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sorab",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9326093,
+    "longitude": 75.574978,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sringeri",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.3788628,
+    "longitude": 75.217051,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Srinivaspur",
+    "district": "Kolar",
+    "state": "Karnataka",
+    "latitude": 13.340085,
+    "longitude": 78.2117487,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Sulya",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.5601809,
+    "longitude": 75.3905652,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Supa",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 15.27583,
+    "longitude": 74.5277345,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Surat",
+    "district": "Surat",
+    "state": "Gujarat",
+    "latitude": 21.1702,
+    "longitude": 72.8311,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Talikoti",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.474468,
+    "longitude": 76.311706,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tarikere",
+    "district": "Chikkamagaluru",
+    "state": "Karnataka",
+    "latitude": 13.6635957,
+    "longitude": 75.7838317,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Terdal",
+    "district": "Bagalkote",
+    "state": "Karnataka",
+    "latitude": 16.4936178,
+    "longitude": 75.0468551,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Thiruvananthapuram",
+    "district": "Thiruvananthapuram",
+    "state": "Kerala",
+    "latitude": 8.5241,
+    "longitude": 76.9366,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Thrissur",
+    "district": "Thrissur",
+    "state": "Kerala",
+    "latitude": 10.5276,
+    "longitude": 76.2144,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tikota",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tiptur",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.258575,
+    "longitude": 76.4737675,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tirthahalli",
+    "district": "Shivamogga",
+    "state": "Karnataka",
+    "latitude": 13.9195809,
+    "longitude": 75.5666767,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tirumakudal - Narsipur",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "latitude": 12.2119773,
+    "longitude": 76.8981353,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tirupati",
+    "district": "Tirupati",
+    "state": "Andhra Pradesh",
+    "latitude": 13.6288,
+    "longitude": 79.4192,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Tumakuru",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.3392,
+    "longitude": 77.1134,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Turuvekere",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "latitude": 13.1627196,
+    "longitude": 76.6680675,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Udupi",
+    "district": "Udupi",
+    "state": "Karnataka",
+    "latitude": 13.3409,
+    "longitude": 74.7421,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Ullala",
+    "district": "Dakshina Kannada",
+    "state": "Karnataka",
+    "latitude": 12.8193493,
+    "longitude": 74.8594585,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Uttara Kannada",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.8113301,
+    "longitude": 74.1279008,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Varanasi",
+    "district": "Varanasi",
+    "state": "Uttar Pradesh",
+    "latitude": 25.3176,
+    "longitude": 82.9739,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Vijayanagara",
+    "district": "Vijayanagara",
+    "state": "Karnataka",
+    "latitude": 14.9428567,
+    "longitude": 76.0448007,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Vijayapura",
+    "district": "Vijayapura",
+    "state": "Karnataka",
+    "latitude": 16.814415,
+    "longitude": 75.8933856,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Vijayawada",
+    "district": "NTR",
+    "state": "Andhra Pradesh",
+    "latitude": 16.5062,
+    "longitude": 80.648,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Virajpet",
+    "district": "Kodagu",
+    "state": "Karnataka",
+    "latitude": 12.1972711,
+    "longitude": 75.8033421,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Visakhapatnam",
+    "district": "Visakhapatnam",
+    "state": "Andhra Pradesh",
+    "latitude": 17.6868,
+    "longitude": 83.2185,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Wadagera",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.5851574,
+    "longitude": 77.037325,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yadgir",
+    "district": "Yadgir",
+    "state": "Karnataka",
+    "latitude": 16.7522964,
+    "longitude": 77.1391821,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yadrami",
+    "district": "Kalaburagi",
+    "state": "Karnataka",
+    "latitude": 16.8559015,
+    "longitude": 76.5970981,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yaragatti",
+    "district": "Belagavi",
+    "state": "Karnataka",
+    "latitude": 16.1766665,
+    "longitude": 74.591903,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yelahanka",
+    "district": "Bengaluru Urban",
+    "state": "Karnataka",
+    "latitude": 13.1986687,
+    "longitude": 77.6363471,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yelandur",
+    "district": "Chamarajanagar",
+    "state": "Karnataka",
+    "latitude": 12.0463301,
+    "longitude": 77.0306546,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yelbarga",
+    "district": "Koppal",
+    "state": "Karnataka",
+    "latitude": 15.613397,
+    "longitude": 76.011243,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  },
+  {
+    "name": "Yellapur",
+    "district": "Uttara Kannada",
+    "state": "Karnataka",
+    "latitude": 14.9634438,
+    "longitude": 74.7120788,
+    "timezone": "Asia/Kolkata",
+    "approximate": true
+  }
+]

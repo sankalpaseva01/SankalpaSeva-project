@@ -113,9 +113,9 @@ function PujaCard({ puja, slot, showPay, showWhatsapp, onBook }: {
     </div>}
     {!isService && <UpcomingBanner slot={slot} language={language} />}
     {isService && <span className="mb-3 inline-flex rounded-full bg-[#fff1d6] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-[#9a5a12]">{language === 'kn' ? 'ಇತರ ಸೇವೆ' : 'Other service'}</span>}
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <h3 className="font-serif text-xl font-bold leading-tight text-[#3f2f20]">{puja.name[language]}</h3>
-      <span className="rounded-full bg-[#fff1d6] px-3 py-1 text-sm font-extrabold text-[#a4550e]">₹{puja.price.toLocaleString('en-IN')}</span>
+    <div className="flex items-start justify-between gap-2">
+      <h3 className="min-w-0 flex-1 font-serif text-xl font-bold leading-tight text-[#3f2f20]">{puja.name[language]}</h3>
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-[#fff1d6] px-3 py-1 text-sm font-extrabold text-[#a4550e]">₹{puja.price.toLocaleString('en-IN')}</span>
     </div>
     <p className="mt-2 text-sm leading-relaxed text-[#65584b]">{puja.description[language]}</p>
     {hasDetails && <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}
@@ -151,6 +151,7 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
   const [gotra, setGotra] = useState('');
   const [rashi, setRashi] = useState('');
   const [nakshatra, setNakshatra] = useState('');
+  const [pada, setPada] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [nameError, setNameError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -166,6 +167,18 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
 
   useEffect(() => {
     const element = dialog.current;
+    if (new URLSearchParams(window.location.search).get('from') === 'kundali') {
+      try {
+        const raw = sessionStorage.getItem('sankalpseva-kundali-booking');
+        if (raw) {
+          const profile = JSON.parse(raw) as Record<string, unknown>;
+          if (typeof profile.name === 'string') setName(profile.name);
+          if (typeof profile.rashi === 'string') setRashi(profile.rashi);
+          if (typeof profile.nakshatra === 'string') setNakshatra(profile.nakshatra);
+          if (typeof profile.pada === 'string') setPada(profile.pada);
+        }
+      } catch { /* The form remains editable if a local prefill is unavailable. */ }
+    }
     element?.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -189,6 +202,7 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
       `${m.gotra}: ${value(gotra)}`,
       `${m.rashi}: ${value(rashi)}`,
       `${m.nakshatra}: ${value(nakshatra)}`,
+      ...(pada ? [`${language === 'kn' ? 'ಪಾದ' : 'Pada'}: ${pada}`] : []),
       `${m.price}: ${rupees(puja.price)}`,
       `${m.fee}: ${rupees(fee)}`,
       `${m.total}: ${rupees(total)}`,
@@ -218,6 +232,7 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
         gotra,
         rashi,
         nakshatra,
+        pada,
         details: {
           mode,
           puja: puja.name[language] || puja.name.en,
@@ -296,6 +311,7 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
             ['gotra', t.gotra, gotra, setGotra],
             ['rashi', t.rashi, rashi, setRashi],
             ['nakshatra', t.nakshatra, nakshatra, setNakshatra],
+            ['pada', language === 'kn' ? 'ಪಾದ' : 'Pada', pada, setPada],
           ] as const).map(([key, label, value, setter]) => <label key={key} className="block text-sm font-semibold text-[#4c3927]">
             <span className="mb-1.5 block">{label} <span className="text-xs font-normal text-[#806f5b]">({t.optional})</span></span>
             <input name={key} type="text" value={value} onChange={(event) => setter(event.target.value)} className={inputClass} />

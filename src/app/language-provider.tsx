@@ -51,6 +51,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 function getPageTitle(language: Language, path: string) {
   const pathname = path.length > 1 ? path.replace(/\/+$/, '') || '/' : path;
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'Admin Studio | SankalpSeva';
+  if (pathname === '/kundali') return language === 'kn' ? 'ಜನ್ಮ ಕುಂಡಲಿ | ಸಂಕಲ್ಪಸೇವಾ' : 'Janma Kundali | SankalpSeva';
   if (pathname === '/online-pujas') return language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು | ಸಂಕಲ್ಪಸೇವಾ' : 'Online Pujas | SankalpSeva';
   if (pathname === '/pandit-booking' || pathname === '/pandits') return language === 'kn' ? 'ಪಂಡಿತರ ಬುಕ್ಕಿಂಗ್ | ಸಂಕಲ್ಪಸೇವಾ' : 'Pandit Booking | SankalpSeva';
   if (language === 'kn') {

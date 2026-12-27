@@ -4,24 +4,22 @@ import { SiteBrandLogo, SiteSocialLinks } from './site-brand';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Bell, CalendarDays, Check, Clock, Flame, Flower2, Home, Info, Landmark, Menu, MessageCircle, Mic, Phone, Search, ShoppingCart, Sparkles, Star, Users, Video, X } from 'lucide-react';
 import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage, type Language } from './language-provider';
 import OnlinePoojasSection from './online-poojas-section';
 import HomeHero from './home-hero';
+import MobileHomeBanner from './mobile-home-banner';
 import { CustomHomeSections, SectionOrder } from './section-order';
 import { useSiteData } from '../lib/site-data';
-import { localized } from '../lib/site-defaults';
+import { localized, withKundaliButton } from '../lib/site-defaults';
 
 const copy = {
-  en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas', sevaTitle: 'Temple Sevas', sevaDescription: 'Discover sacred temples and book traditional rituals.', sevaAction: 'Explore temples', closeMenu: 'Close menu', navigation: 'Mobile navigation', searchPlaceholder: 'Search pujas, sevas, temples...', voiceSearch: 'Voice search', notifications: 'Notifications', trust1: 'Verified Priests', trust2: '100% Authentic Rituals', trust3: 'Live Streaming Available', categories: [{ id: 'all', label: 'All Pujas' }, { id: 'temple', label: 'Temple Sevas' }, { id: 'homa', label: 'Homas & Havans' }, { id: 'special', label: 'Special Rituals' }], popularTitle: 'Most Booked Pujas', popularAction: 'View all', book: 'Book', popularPujas: [{ name: 'Satyanarayana Puja', duration: '2 hrs', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'Griha Pravesh Puja', duration: '3 hrs', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'Navagraha Shanti', duration: '2.5 hrs', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'Rudrabhishekam', duration: '2 hrs', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: 'Book in 3 Easy Steps', steps: [{ title: 'Choose Puja', detail: 'Choose from sacred sevas' }, { title: 'Date & Pandit', detail: 'Pick date and verified pandit' }, { title: 'Live & Prasadam', detail: 'Live darshan & home prasadam' }], auspiciousTitle: 'Upcoming Auspicious Days', auspiciousAction: 'Book Now', festivals: [{ day: '14', month: 'Jan', name: 'Makar Sankranti', note: 'Sankranti Special Puja' }, { day: '06', month: 'Mar', name: 'Maha Shivratri', note: 'Rudrabhishekam & Night Puja' }, { day: '04', month: 'Sep', name: 'Ganesh Chaturthi', note: 'Ganesh Puja & Homa' }], helpTitle: 'Need help choosing a Puja?', helpText: 'Talk to our puja experts for free guidance.', helpWhatsApp: 'WhatsApp', helpCall: 'Call Us', helpWhatsAppMessage: 'Namaste! I need help choosing a puja on SankalpSeva.', contact: 'Contact', footerTagline: 'Book Pujas Online', footerRights: '© 2026 SankalpSeva. All rights reserved.' },
-  kn: { home: 'ಮುಖಪುಟ', temple: 'ದೇವಾಲಯ ಸೇವೆಗಳು', pandits: 'ಪಂಡಿತರು', about: 'ನಮ್ಮ ಬಗ್ಗೆ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', mobileTitle: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ ಪೂಜೆ', mobileTag: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ', search: 'ಹುಡುಕಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ಮೆನು ತೆರೆಯಿರಿ', homeLabel: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', hero: 'ಪವಿತ್ರ ಪೂಜೆಗಾಗಿ ದೀಪ ಮತ್ತು ಚೆಂಡು ಹೂವುಗಳು', heroTitle: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', heroSubtitle: 'ಮನೆಯಲ್ಲೇ ದೈವಿಕ ಆಶೀರ್ವಾದಗಳನ್ನು ಅನುಭವಿಸಿ', explore: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ', sevaTitle: 'ದೇವಾಲಯ ಸೇವೆಗಳು', sevaDescription: 'ಪವಿತ್ರ ದೇವಾಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಆಚರಣೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ.', sevaAction: 'ದೇವಾಲಯಗಳನ್ನು ನೋಡಿ', closeMenu: 'ಮೆನು ಮುಚ್ಚಿ', navigation: 'ಮೊಬೈಲ್ ನ್ಯಾವಿಗೇಶನ್', searchPlaceholder: 'ಪೂಜೆಗಳು, ಸೇವೆಗಳು, ದೇವಾಲಯಗಳನ್ನು ಹುಡುಕಿ...', voiceSearch: 'ಧ್ವನಿ ಹುಡುಕಾಟ', notifications: 'ಅಧಿಸೂಚನೆಗಳು', trust1: 'ಪರಿಶೀಲಿತ ಅರ್ಚಕರು', trust2: '100% ಅಧಿಕೃತ ಆಚರಣೆಗಳು', trust3: 'ಲೈವ್ ಸ್ಟ್ರೀಮಿಂಗ್ ಲಭ್ಯವಿದೆ', categories: [{ id: 'all', label: 'ಎಲ್ಲಾ ಪೂಜೆಗಳು' }, { id: 'temple', label: 'ದೇವಾಲಯ ಸೇವೆಗಳು' }, { id: 'homa', label: 'ಹೋಮ ಮತ್ತು ಹವನಗಳು' }, { id: 'special', label: 'ವಿಶೇಷ ಆಚರಣೆಗಳು' }], popularTitle: 'ಹೆಚ್ಚು ಬುಕ್ ಆಗುವ ಪೂಜೆಗಳು', popularAction: 'ಎಲ್ಲಾ ನೋಡಿ', book: 'ಬುಕ್', popularPujas: [{ name: 'ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ', duration: '2 ಗಂಟೆ', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'ಗೃಹಪ್ರವೇಶ ಪೂಜೆ', duration: '3 ಗಂಟೆ', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'ನವಗ್ರಹ ಶಾಂತಿ', duration: '2.5 ಗಂಟೆ', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'ರುದ್ರಾಭಿಷೇಕ', duration: '2 ಗಂಟೆ', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: '3 ಸುಲಭ ಹಂತಗಳಲ್ಲಿ ಬುಕಿಂಗ್', steps: [{ title: 'ಪೂಜೆ ಆಯ್ಕೆ', detail: 'ಪವಿತ್ರ ಸೇವೆಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ದಿನಾಂಕ ಮತ್ತು ಪಂಡಿತ', detail: 'ದಿನಾಂಕ ಮತ್ತು ಪರಿಶೀಲಿತ ಪಂಡಿತರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ಲೈವ್ ಮತ್ತು ಪ್ರಸಾದ', detail: 'ಲೈವ್ ದರ್ಶನ ಮತ್ತು ಮನೆಗೆ ಪ್ರಸಾದ' }], auspiciousTitle: 'ಮುಂಬರುವ ಶುಭ ದಿನಗಳು', auspiciousAction: 'ಈಗ ಬುಕ್ ಮಾಡಿ', festivals: [{ day: '14', month: 'ಜನವರಿ', name: 'ಮಕರ ಸಂಕ್ರಾಂತಿ', note: 'ಸಂಕ್ರಾಂತಿ ವಿಶೇಷ ಪೂಜೆ' }, { day: '06', month: 'ಮಾರ್ಚ್', name: 'ಮಹಾ ಶಿವರಾತ್ರಿ', note: 'ರುದ್ರಾಭಿಷೇಕ ಮತ್ತು ರಾತ್ರಿ ಪೂಜೆ' }, { day: '04', month: 'ಸೆಪ್ಟೆಂ', name: 'ಗಣೇಶ ಚತುರ್ಥಿ', note: 'ಗಣೇಶ ಪೂಜೆ ಮತ್ತು ಹೋಮ' }], helpTitle: 'ಪೂಜೆ ಆಯ್ಕೆಗೆ ಸಹಾಯ ಬೇಕೇ?', helpText: 'ಉಚಿತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ನಮ್ಮ ಪೂಜಾ ತಜ್ಞರೊಂದಿಗೆ ಮಾತನಾಡಿ.', helpWhatsApp: 'ವಾಟ್ಸಾಪ್', helpCall: 'ಕರೆ ಮಾಡಿ', helpWhatsAppMessage: 'ನಮಸ್ಕಾರ! ಸಂಕಲ್ಪಸೇವಾದಲ್ಲಿ ಪೂಜೆ ಆಯ್ಕೆಗೆ ನನಗೆ ಸಹಾಯ ಬೇಕು.', contact: 'ಸಂಪರ್ಕ', footerTagline: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', footerRights: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.' },
+  en: { home: 'Home', temple: 'Temple Sevas', pandits: 'Pandits', about: 'About', login: 'Login', signup: 'Sign Up', mobileTitle: 'Ganesh Chaturthi Special Puja', mobileTag: 'GANESH CHATURTHI SPECIAL', search: 'Search', cart: 'Shopping cart', menu: 'Open menu', homeLabel: 'SankalpSeva home', hero: 'Diya and marigold flowers for a sacred puja', heroTitle: 'Book Pujas Online', heroSubtitle: 'Experience divine blessings at home', explore: 'Explore Pujas', sevaTitle: 'Temple Sevas', sevaDescription: 'Discover sacred temples and book traditional rituals.', sevaAction: 'Explore temples', closeMenu: 'Close menu', navigation: 'Mobile navigation', searchPlaceholder: 'Search pujas, sevas, temples...', voiceSearch: 'Voice search', notifications: 'Notifications', noUpdates: 'Upcoming auspicious days are listed below.', trust1: 'Verified Priests', trust2: '100% Authentic Rituals', trust3: 'Live Streaming Available', categories: [{ id: 'all', label: 'All Pujas' }, { id: 'temple', label: 'Temple Sevas' }, { id: 'homa', label: 'Homas & Havans' }, { id: 'special', label: 'Special Rituals' }], popularTitle: 'Most Booked Pujas', popularAction: 'View all', book: 'Book', noCategoryMatch: 'No featured pujas in this category right now.', browseAllSevas: 'Browse all sevas', aboutTitle: 'About SankalpSeva', aboutBody: 'SankalpSeva is an independent seva facilitation platform helping devotees arrange authentic temple sevas, live online pujas, and trusted pandit bookings with care and transparency—from anywhere in the world.', aboutPoints: ['Verified local priests & temple coordinators', 'Digital sankalpa confirmation & official receipts', 'Support in both English & Kannada'], popularPujas: [{ name: 'Satyanarayana Puja', duration: '2 hrs', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'Griha Pravesh Puja', duration: '3 hrs', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'Navagraha Shanti', duration: '2.5 hrs', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'Rudrabhishekam', duration: '2 hrs', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: 'Book in 3 Easy Steps', steps: [{ title: 'Choose Puja', detail: 'Choose from sacred sevas' }, { title: 'Date & Pandit', detail: 'Pick date and verified pandit' }, { title: 'Live & Prasadam', detail: 'Live darshan & home prasadam' }], auspiciousTitle: 'Upcoming Auspicious Days', auspiciousAction: 'Book Now', festivals: [{ day: '14', month: 'Jan', name: 'Makar Sankranti', note: 'Sankranti Special Puja' }, { day: '06', month: 'Mar', name: 'Maha Shivratri', note: 'Rudrabhishekam & Night Puja' }, { day: '04', month: 'Sep', name: 'Ganesh Chaturthi', note: 'Ganesh Puja & Homa' }], helpTitle: 'Need help choosing a Puja?', helpText: 'Talk to our puja experts for free guidance.', helpWhatsApp: 'WhatsApp', helpCall: 'Call Us', helpWhatsAppMessage: 'Namaste! I need help choosing a puja on SankalpSeva.', contact: 'Contact', footerTagline: 'Book Pujas Online', footerRights: '© 2026 SankalpSeva. All rights reserved.' },
+  kn: { home: 'ಮುಖಪುಟ', temple: 'ದೇವಾಲಯ ಸೇವೆಗಳು', pandits: 'ಪಂಡಿತರು', about: 'ನಮ್ಮ ಬಗ್ಗೆ', login: 'ಲಾಗಿನ್', signup: 'ನೋಂದಣಿ', mobileTitle: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ ಪೂಜೆ', mobileTag: 'ಗಣೇಶ ಚತುರ್ಥಿ ವಿಶೇಷ', search: 'ಹುಡುಕಿ', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ಮೆನು ತೆರೆಯಿರಿ', homeLabel: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', hero: 'ಪವಿತ್ರ ಪೂಜೆಗಾಗಿ ದೀಪ ಮತ್ತು ಚೆಂಡು ಹೂವುಗಳು', heroTitle: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', heroSubtitle: 'ಮನೆಯಲ್ಲೇ ದೈವಿಕ ಆಶೀರ್ವಾದಗಳನ್ನು ಅನುಭವಿಸಿ', explore: 'ಪೂಜೆಗಳನ್ನು ನೋಡಿ', sevaTitle: 'ದೇವಾಲಯ ಸೇವೆಗಳು', sevaDescription: 'ಪವಿತ್ರ ದೇವಾಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಆಚರಣೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ.', sevaAction: 'ದೇವಾಲಯಗಳನ್ನು ನೋಡಿ', closeMenu: 'ಮೆನು ಮುಚ್ಚಿ', navigation: 'ಮೊಬೈಲ್ ನ್ಯಾವಿಗೇಶನ್', searchPlaceholder: 'ಪೂಜೆಗಳು, ಸೇವೆಗಳು, ದೇವಾಲಯಗಳನ್ನು ಹುಡುಕಿ...', voiceSearch: 'ಧ್ವನಿ ಹುಡುಕಾಟ', notifications: 'ಅಧಿಸೂಚನೆಗಳು', noUpdates: 'ಮುಂಬರುವ ಶುಭ ದಿನಗಳನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ.', trust1: 'ಪರಿಶೀಲಿತ ಅರ್ಚಕರು', trust2: '100% ಅಧಿಕೃತ ಆಚರಣೆಗಳು', trust3: 'ಲೈವ್ ಸ್ಟ್ರೀಮಿಂಗ್ ಲಭ್ಯವಿದೆ', categories: [{ id: 'all', label: 'ಎಲ್ಲಾ ಪೂಜೆಗಳು' }, { id: 'temple', label: 'ದೇವಾಲಯ ಸೇವೆಗಳು' }, { id: 'homa', label: 'ಹೋಮ ಮತ್ತು ಹವನಗಳು' }, { id: 'special', label: 'ವಿಶೇಷ ಆಚರಣೆಗಳು' }], popularTitle: 'ಹೆಚ್ಚು ಬುಕ್ ಆಗುವ ಪೂಜೆಗಳು', popularAction: 'ಎಲ್ಲಾ ನೋಡಿ', book: 'ಬುಕ್', noCategoryMatch: 'ಈ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಸ್ತುತ ವಿಶೇಷ ಪೂಜೆಗಳಿಲ್ಲ.', browseAllSevas: 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ', aboutTitle: 'ಸಂಕಲ್ಪಸೇವಾ ಬಗ್ಗೆ', aboutBody: 'ಸಂಕಲ್ಪಸೇವಾ ಒಂದು ಸ್ವತಂತ್ರ ಸೇವಾ ಸಹಾಯಕ ವೇದಿಕೆಯಾಗಿದೆ. ಜಗತ್ತಿನ ಎಲ್ಲಿಂದಲಾದರೂ ಅಧಿಕೃತ ದೇವಾಲಯ ಸೇವೆಗಳು, ಲೈವ್ ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು ಮತ್ತು ವಿಶ್ವಾಸಾರ್ಹ ಪಂಡಿತರನ್ನು ಕಾಳಜಿ ಹಾಗೂ ಪಾರದರ್ಶಕತೆಯಿಂದ ಬುಕ್ ಮಾಡಲು ನಾವು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ.', aboutPoints: ['ಪರಿಶೀಲಿತ ಸ್ಥಳೀಯ ಅರ್ಚಕರು ಮತ್ತು ಸಂಯೋಜಕರು', 'ಡಿಜಿಟಲ್ ಸಂಕಲ್ಪ ದೃಢೀಕರಣ ಮತ್ತು ಅಧಿಕೃತ ರಸೀದಿ', 'ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ ಭಾಷೆಗಳಲ್ಲಿ ಸಹಾಯ'], popularPujas: [{ name: 'ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ', duration: '2 ಗಂಟೆ', price: '₹2,100', rating: '4.9', image: '/images/temples/temple-1.webp' }, { name: 'ಗೃಹಪ್ರವೇಶ ಪೂಜೆ', duration: '3 ಗಂಟೆ', price: '₹5,100', rating: '4.8', image: '/images/temples/temple-2.webp' }, { name: 'ನವಗ್ರಹ ಶಾಂತಿ', duration: '2.5 ಗಂಟೆ', price: '₹3,500', rating: '4.9', image: '/images/temples/temple-3.webp' }, { name: 'ರುದ್ರಾಭಿಷೇಕ', duration: '2 ಗಂಟೆ', price: '₹2,900', rating: '4.8', image: '/images/temples/temple-4.webp' }], stepsTitle: '3 ಸುಲಭ ಹಂತಗಳಲ್ಲಿ ಬುಕಿಂಗ್', steps: [{ title: 'ಪೂಜೆ ಆಯ್ಕೆ', detail: 'ಪವಿತ್ರ ಸೇವೆಗಳಿಂದ ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ದಿನಾಂಕ ಮತ್ತು ಪಂಡಿತ', detail: 'ದಿನಾಂಕ ಮತ್ತು ಪರಿಶೀಲಿತ ಪಂಡಿತರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ' }, { title: 'ಲೈವ್ ಮತ್ತು ಪ್ರಸಾದ', detail: 'ಲೈವ್ ದರ್ಶನ ಮತ್ತು ಮನೆಗೆ ಪ್ರಸಾದ' }], auspiciousTitle: 'ಮುಂಬರುವ ಶುಭ ದಿನಗಳು', auspiciousAction: 'ಈಗ ಬುಕ್ ಮಾಡಿ', festivals: [{ day: '14', month: 'ಜನವರಿ', name: 'ಮಕರ ಸಂಕ್ರಾಂತಿ', note: 'ಸಂಕ್ರಾಂತಿ ವಿಶೇಷ ಪೂಜೆ' }, { day: '06', month: 'ಮಾರ್ಚ್', name: 'ಮಹಾ ಶಿವರಾತ್ರಿ', note: 'ರುದ್ರಾಭಿಷೇಕ ಮತ್ತು ರಾತ್ರಿ ಪೂಜೆ' }, { day: '04', month: 'ಸೆಪ್ಟೆಂ', name: 'ಗಣೇಶ ಚತುರ್ಥಿ', note: 'ಗಣೇಶ ಪೂಜೆ ಮತ್ತು ಹೋಮ' }], helpTitle: 'ಪೂಜೆ ಆಯ್ಕೆಗೆ ಸಹಾಯ ಬೇಕೇ?', helpText: 'ಉಚಿತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ನಮ್ಮ ಪೂಜಾ ತಜ್ಞರೊಂದಿಗೆ ಮಾತನಾಡಿ.', helpWhatsApp: 'ವಾಟ್ಸಾಪ್', helpCall: 'ಕರೆ ಮಾಡಿ', helpWhatsAppMessage: 'ನಮಸ್ಕಾರ! ಸಂಕಲ್ಪಸೇವಾದಲ್ಲಿ ಪೂಜೆ ಆಯ್ಕೆಗೆ ನನಗೆ ಸಹಾಯ ಬೇಕು.', contact: 'ಸಂಪರ್ಕ', footerTagline: 'ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಪೂಜೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ', footerRights: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.' },
 };
-
-function PrimaryButton({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <button className={`rounded-lg bg-saffron px-6 py-3 font-semibold text-white shadow-md shadow-orange-200 transition hover:bg-[#E06C00] ${className}`}>{children}</button>;
-}
 
 const categoryIcons = { all: Sparkles, temple: Landmark, homa: Flame, special: Flower2 } as const;
 const stepIcons = [Flame, CalendarDays, Video] as const;
@@ -57,30 +55,50 @@ function TempleIllustration({ className = '' }: { className?: string }) {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const { language } = useLanguage();
   const { count: cartCount, openCart } = useCart();
   const t = copy[language];
-  const onlinePoojasLabel = language === 'kn' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು' : 'Online Poojas';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [voiceSupported, setVoiceSupported] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
+  const desktopSearchInputRef = useRef<HTMLInputElement>(null);
   const { buttons, sections, settings, source, loading, onlinePujas, homeContent } = useSiteData();
   const homeSteps = homeContent.steps.map((step) => ({ title: localized(step.titleEn, step.titleKn, language), detail: localized(step.detailEn, step.detailKn, language) }));
   const homeFestivals = homeContent.festivals.map((festival) => ({ day: festival.day, month: localized(festival.monthEn, festival.monthKn, language), name: localized(festival.nameEn, festival.nameKn, language), note: localized(festival.noteEn, festival.noteKn, language) }));
-  const homeNav = buttons.filter((button) => button.isActive && button.location === 'home_header').sort((a, b) => a.sortOrder - b.sortOrder);
-  const mobileNav = buttons.filter((button) => button.isActive && button.location === 'home_mobile_menu').sort((a, b) => a.sortOrder - b.sortOrder);
-  const footerButtons = buttons.filter((button) => button.isActive && button.location === 'footer').sort((a, b) => a.sortOrder - b.sortOrder);
-  const navIcon = (name: string) => ({ home: Home, landmark: Landmark, flame: Flame, users: Users, info: Info, phone: Phone } as Record<string, typeof Home>)[name] || Info;
+  const homeNav = withKundaliButton(buttons, 'home_header').filter((button) => button.isActive && button.location === 'home_header').sort((a, b) => a.sortOrder - b.sortOrder);
+  const mobileNav = withKundaliButton(buttons, 'home_mobile_menu').filter((button) => button.isActive && button.location === 'home_mobile_menu').sort((a, b) => a.sortOrder - b.sortOrder);
+  const footerButtons = withKundaliButton(buttons, 'footer').filter((button) => button.isActive && button.location === 'footer').sort((a, b) => a.sortOrder - b.sortOrder);
+  const navIcon = (name: string) => ({ home: Home, landmark: Landmark, flame: Flame, users: Users, info: Info, phone: Phone, sparkles: Sparkles } as Record<string, typeof Home>)[name] || Info;
   const homeFooterHref = (href: string) => (href.startsWith('/#') ? href.slice(1) : href);
-  const desktopFooterHref = (href: string) => (href === '/#contact' ? '#contact-desktop' : homeFooterHref(href));
+  const cartEnabled = settings.enableCart !== false;
+  const languageEnabled = settings.enableLanguageSwitcher !== false;
+  const ctaLabel = localized(settings.headerCtaLabelEn, settings.headerCtaLabelKn, language).trim();
+  const ctaHref = settings.headerCtaLink.trim();
+  const showCta = Boolean(ctaLabel && ctaHref);
   const footerTagline = localized(settings.taglineEn, settings.taglineKn, language);
   const footerNote = localized(settings.footerNoteEn, settings.footerNoteKn, language);
   const siteName = localized(settings.siteNameEn, settings.siteNameKn, language);
-  const popularPujas = source === 'supabase'
+  const allPopularPujas = source === 'supabase'
     ? onlinePujas.filter((puja) => puja.featured && puja.category !== 'other_service').slice(0, 4).map((puja) => ({
-      name: puja.name[language], duration: puja.duration[language], price: `₹${puja.price.toLocaleString('en-IN')}`,
+      name: puja.name[language], searchText: `${puja.name.en} ${puja.name.kn} ${puja.description.en}`.toLowerCase(),
+      duration: puja.duration[language], price: `₹${puja.price.toLocaleString('en-IN')}`,
       rating: '', image: puja.details?.image_url || '/images/hero-banner.png', href: '/online-pujas',
     }))
-    : t.popularPujas.map((puja) => ({ ...puja, href: '/temple-sevas' }));
+    : t.popularPujas.map((puja) => ({ ...puja, searchText: puja.name.toLowerCase(), href: '/temple-sevas' }));
+  const popularPujas = allPopularPujas;
+  const mobileFilteredPujas = activeCategory === 'all'
+    ? allPopularPujas
+    : allPopularPujas.filter((puja) => {
+      const s = puja.searchText;
+      if (activeCategory === 'homa') return s.includes('homa') || s.includes('havan') || s.includes('shanti') || s.includes('ಹೋಮ');
+      if (activeCategory === 'temple') return puja.href === '/temple-sevas' || s.includes('puja') || s.includes('pooja') || s.includes('rudra');
+      if (activeCategory === 'special') return s.includes('special') || s.includes('shanti') || s.includes('navagraha') || s.includes('griha') || s.includes('mrityunjaya') || s.includes('sudarshana') || s.includes('ವಿಶೇಷ');
+      return true;
+    });
   const sectionData = (key: string) => sections.find((section) => section.page === 'home' && section.sectionKey === key);
   const canShowSection = (key: string) => { const section = sectionData(key); return section ? section.isVisible : source !== 'supabase'; };
   const sectionHeading = (key: string, fallback: string) => { const section = sectionData(key); return section ? localized(section.headingEn, section.headingKn, language) || fallback : fallback; };
@@ -88,7 +106,46 @@ export default function HomePage() {
   const helpWhatsAppNumber = (settings.whatsappNumber || HELP_WHATSAPP_NUMBER).replace(/\D/g, '') || HELP_WHATSAPP_NUMBER;
   const helpPhoneNumber = settings.phoneNumber || HELP_PHONE_NUMBER;
   const helpPhoneDisplay = settings.phoneDisplay || HELP_PHONE_DISPLAY;
-  const helpWhatsAppUrl = `https://wa.me/${helpWhatsAppNumber}?text=${encodeURIComponent(t.helpWhatsAppMessage)}`;
+  const helpGreeting = localized(settings.whatsappMessageEn || t.helpWhatsAppMessage, settings.whatsappMessageKn || t.helpWhatsAppMessage, language);
+  const helpWhatsAppUrl = `https://wa.me/${helpWhatsAppNumber}?text=${encodeURIComponent(helpGreeting)}`;
+
+  useEffect(() => {
+    const win = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+    setVoiceSupported(Boolean(win.SpeechRecognition || win.webkitSpeechRecognition));
+  }, []);
+
+  useEffect(() => {
+    if (desktopSearchOpen) desktopSearchInputRef.current?.focus();
+  }, [desktopSearchOpen]);
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const q = searchQuery.trim();
+    setDesktopSearchOpen(false);
+    router.push(q ? `/temple-sevas?q=${encodeURIComponent(q)}` : '/temple-sevas');
+  };
+
+  const startVoiceSearch = () => {
+    type SpeechRecognitionLike = { lang: string; interimResults: boolean; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; start: () => void };
+    const win = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+    const Recognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!Recognition) return;
+    try {
+      const recognition = new Recognition();
+      recognition.lang = language === 'kn' ? 'kn-IN' : 'en-IN';
+      recognition.interimResults = false;
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        if (transcript) {
+          setSearchQuery(transcript);
+          router.push(`/temple-sevas?q=${encodeURIComponent(transcript)}`);
+        }
+      };
+      recognition.start();
+    } catch {
+      /* ignore browser speech errors */
+    }
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -102,23 +159,38 @@ export default function HomePage() {
   const closeMenu = () => setMenuOpen(false);
 
   return <main data-testid="home-page" data-loading={loading ? 'true' : 'false'} className="min-h-screen">
-    <section className="mx-auto hidden max-w-[1440px] px-8 py-8 md:block lg:px-12">
-      <header className="flex h-28 items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-4 shadow-warm backdrop-blur sm:px-6 lg:gap-4 lg:px-8 xl:gap-8 min-[1360px]:gap-12">
-        <a href="#home" aria-label={t.homeLabel} className="flex h-full shrink-0 items-center"><SiteBrandLogo width={104} height={104} priority className="h-16 w-16 object-contain lg:h-[72px] lg:w-[72px] xl:h-[104px] xl:w-[104px]" /></a>
-        <nav aria-label="Main navigation" className="flex items-center gap-1 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1.5 text-sm font-semibold shadow-inner shadow-[#8b5b1b]/[.04]">
+    <section className="mx-auto hidden max-w-[1440px] px-5 pt-6 md:block lg:px-8 xl:px-10 xl:pt-8">
+      <header className="flex min-h-[82px] items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-3 shadow-warm backdrop-blur lg:gap-3 lg:px-4 xl:min-h-24 xl:gap-4 xl:px-6">
+        <a href="#home" aria-label={t.homeLabel} className="flex shrink-0 items-center"><SiteBrandLogo width={104} height={104} priority className="h-14 w-14 object-contain lg:h-16 lg:w-16 xl:h-[74px] xl:w-[74px]" /></a>
+        <nav aria-label="Main navigation" className={`flex min-w-0 items-center gap-0.5 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1 font-semibold shadow-inner shadow-[#8b5b1b]/[.04] xl:gap-1 xl:p-1.5 ${language === 'kn' ? 'text-[11px] xl:text-xs' : 'text-xs xl:text-sm'}`}>
           {homeNav.map((button) => {
             const Icon = navIcon(button.icon);
             const label = localized(button.labelEn, button.labelKn, language);
-            const className = `flex items-center gap-2 rounded-xl px-2.5 py-2.5 transition xl:px-4 ${button.style === 'primary' ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200/70' : 'text-[#65584b] hover:bg-white hover:text-saffron hover:shadow-sm'}`;
-            const content = <><Icon size={16} strokeWidth={button.style === 'primary' ? 2.3 : 2} aria-hidden="true" /><span className="hidden xl:inline">{label}</span></>;
+            const className = `flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl py-2 transition lg:py-2.5 ${language === 'kn' ? 'px-2 xl:px-2.5' : 'px-2.5 xl:gap-1.5 xl:px-3.5'} ${button.style === 'primary' ? 'bg-gradient-to-r from-saffron to-[#f49a16] text-white shadow-md shadow-orange-200/70' : 'text-[#65584b] hover:bg-white hover:text-saffron hover:shadow-sm'}`;
+            const content = <><Icon size={15} strokeWidth={button.style === 'primary' ? 2.3 : 2} aria-hidden="true" className="shrink-0" /><span className={language === 'kn' ? 'hidden xl:inline' : 'hidden lg:inline'}>{label}</span></>;
             if (button.isExternal || button.href.startsWith('#') || button.href === '/') return <a key={button.id} aria-label={label} className={className} href={button.href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined}>{content}</a>;
             return <Link key={button.id} aria-label={label} className={className} href={button.href}>{content}</Link>;
           })}
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-1.5 xl:gap-2.5"><LanguageSwitch compact/><button aria-label={t.search} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button><button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/><span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span></button><button className="ml-0.5 rounded-xl border border-[#e8d9bf] bg-white px-2.5 py-2.5 text-xs font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:px-3 xl:ml-1 xl:px-4 xl:text-sm">{t.login}</button><PrimaryButton className="rounded-xl px-2.5 py-2.5 text-xs shadow-orange-300/60 lg:px-3 xl:px-5 xl:text-sm">{t.signup} <span className="ml-1">→</span></PrimaryButton></div>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:gap-2">
+          {languageEnabled && <LanguageSwitch compact/>}
+          <button type="button" onClick={() => setDesktopSearchOpen((open) => !open)} aria-label={t.search} aria-expanded={desktopSearchOpen} className="rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><Search size={19}/></button>
+          {cartEnabled && <button type="button" onClick={openCart} aria-label={t.cart} className="relative rounded-xl border border-transparent p-2 text-muted transition hover:border-[#f1e8d8] hover:bg-[#fffaf1] hover:text-saffron xl:p-2.5"><ShoppingCart size={19}/>{cartCount > 0 && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-saffron px-1 text-[9px] font-bold text-white ring-2 ring-white">{cartCount}</span>}</button>}
+          {showCta && (ctaHref.startsWith('http')
+            ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" className="shrink-0 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105">{ctaLabel}</a>
+            : <Link href={ctaHref} className="shrink-0 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:brightness-105">{ctaLabel}</Link>)}
+        </div>
       </header>
+      {desktopSearchOpen && (
+        <form role="search" onSubmit={handleSearchSubmit} className="mt-3 flex items-center gap-2 rounded-2xl border border-[#ead8b8] bg-white p-2 shadow-warm">
+          <Search size={18} aria-hidden="true" className="ml-2 shrink-0 text-[#8a7864]" />
+          <input ref={desktopSearchInputRef} type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder} className="h-10 min-w-0 flex-1 bg-transparent px-2 text-sm text-ink outline-none placeholder:text-[#9a8c7c]" />
+          <button type="submit" className="rounded-xl bg-saffron px-4 py-2 text-sm font-bold text-white transition hover:bg-[#e06c00]">{t.search}</button>
+          <button type="button" onClick={() => setDesktopSearchOpen(false)} aria-label={t.closeMenu} className="grid h-9 w-9 place-items-center rounded-xl text-[#8a7864] hover:bg-[#fff4e2]"><X size={17} /></button>
+        </form>
+      )}
       <HomeHero id="home">
-      <div id="home" className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
+      <div className="diya-scene relative mt-5 aspect-[3/1] overflow-hidden rounded-2xl border border-white shadow-warm">
         <div className="absolute inset-y-0 right-[5%] flex w-[43%] flex-col items-center justify-center px-2 text-center sm:right-[7%] sm:w-[39%]">
           <h1 className="text-[clamp(1.25rem,3.2vw,3.5rem)] font-bold leading-tight tracking-tight text-[#1f1a17]">{t.heroTitle}</h1>
           <p className="mt-2 max-w-md text-[clamp(.7rem,1.35vw,1.35rem)] leading-relaxed text-[#5c534e] sm:mt-3">{t.heroSubtitle}</p>
@@ -255,28 +327,6 @@ export default function HomePage() {
       </SectionOrder>
       <CustomHomeSections />
       </div>
-
-      <footer id="contact-desktop" className="mt-10 border-t border-[#eedfc6] px-1 pb-2 pt-8">
-        <div className="flex flex-col items-center justify-between gap-5 lg:flex-row">
-          <div className="flex items-center gap-3">
-            <SiteBrandLogo width={48} height={48} className="h-12 w-12 object-contain" />
-            <div className="text-left">
-              <p className="font-serif text-xl font-bold leading-tight text-[#8c4f17]">{siteName}</p>
-              <p className="text-xs text-[#8a7a68]">{footerTagline}</p>
-            </div>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-[#6d5740]">
-            {footerButtons.map((button) => {
-              const label = localized(button.labelEn, button.labelKn, language);
-              const href = desktopFooterHref(button.href);
-              if (button.isExternal || href.startsWith('#') || href === '/') return <a key={button.id} href={href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className="transition hover:text-saffron">{label}</a>;
-              return <Link key={button.id} href={href} className="transition hover:text-saffron">{label}</Link>;
-            })}
-          </nav>
-        </div>
-        <SiteSocialLinks />
-        <p className="mt-5 text-center text-xs leading-relaxed text-[#a08d76] lg:text-left">{footerNote}</p>
-      </footer>
     </section>
 
     <section className="mx-auto min-h-screen w-full max-w-[560px] bg-[#fffaf2] pb-2 shadow-2xl shadow-orange-100 md:hidden">
@@ -288,12 +338,29 @@ export default function HomePage() {
           <Link href="/" aria-label={t.homeLabel} onClick={closeMenu} className="flex shrink-0 items-center">
             <SiteBrandLogo width={80} height={80} priority className="h-12 w-12 object-contain drop-shadow-[0_2px_4px_rgba(200,120,20,.18)] min-[360px]:h-14 min-[360px]:w-14" />
           </Link>
-          <div className="ml-auto flex shrink-0 items-center gap-0">
-            <LanguageSwitch compact withIcon />
-            <button type="button" aria-label={t.notifications} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><Bell size={19} /></button>
-            <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} /><span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] text-[9px] font-bold leading-none text-white">{cartCount}</span></button>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {languageEnabled && <LanguageSwitch compact />}
+            <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-label={t.notifications} aria-expanded={notificationsOpen} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><Bell size={19} /></button>
+            {cartEnabled && <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} />{cartCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] px-0.5 text-[9px] font-bold leading-none text-white">{cartCount}</span>}</button>}
           </div>
         </div>
+        {notificationsOpen && (
+          <div role="status" className="absolute inset-x-3 top-full z-40 mt-1 rounded-2xl border border-[#e9d6b4] bg-[#fffaf2] p-4 text-left text-xs text-[#5d4d3d] shadow-warm">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-bold text-[#3f2f20]">{t.auspiciousTitle}</p>
+              <button type="button" onClick={() => setNotificationsOpen(false)} aria-label={t.closeMenu} className="grid h-6 w-6 place-items-center rounded-full text-[#8a7864] hover:bg-[#ffefcf]"><X size={14} /></button>
+            </div>
+            <ul className="mt-2 space-y-1.5">
+              {homeFestivals.slice(0, 3).map((festival) => (
+                <li key={festival.name} className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-2">
+                  <span className="font-semibold text-[#3f2f20]">{festival.name}</span>
+                  <span className="shrink-0 text-[11px] text-[#a97a3d]">{festival.day} {festival.month}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[11px] text-[#8a7a68]">{t.noUpdates}</p>
+          </div>
+        )}
         {menuOpen && (
           <div id="mobile-menu" className="absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-2xl border-x border-b border-[#f0e4ce] bg-[#fffaf2] text-ink shadow-warm">
             <nav aria-label={t.navigation} className="flex flex-col gap-1 p-3">
@@ -304,10 +371,11 @@ export default function HomePage() {
                 if (button.isExternal || button.href.startsWith('#') || button.href === '/') return <a key={button.id} href={button.href} onClick={closeMenu} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className={className}><Icon size={18} aria-hidden="true" />{label}</a>;
                 return <Link key={button.id} href={button.href} onClick={closeMenu} className={className}><Icon size={18} aria-hidden="true" />{label}</Link>;
               })}
-              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#f0e4ce] pt-3">
-                <button type="button" onClick={closeMenu} className="rounded-xl border border-[#e8d9bf] bg-white px-4 py-2.5 text-sm font-semibold text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron">{t.login}</button>
-                <button type="button" onClick={closeMenu} className="rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:bg-[#E06C00]">{t.signup} →</button>
-              </div>
+              {showCta && <div className="mt-2 border-t border-[#f0e4ce] pt-3">
+                {ctaHref.startsWith('http')
+                  ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</a>
+                  : <Link href={ctaHref} onClick={closeMenu} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</Link>}
+              </div>}
             </nav>
           </div>
         )}
@@ -315,10 +383,10 @@ export default function HomePage() {
       {menuOpen && <button type="button" aria-label={t.closeMenu} onClick={closeMenu} className="fixed inset-0 z-20 bg-[#1f1a17]/40 md:hidden" />}
       
 
-      <form role="search" onSubmit={(event) => event.preventDefault()} className="relative mx-3 mt-4">
+      <form role="search" onSubmit={handleSearchSubmit} className="relative mx-3 mt-4">
         <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7864]" />
-        <input type="search" aria-label={t.search} placeholder={t.searchPlaceholder} className="h-12 w-full rounded-2xl border border-[#eadcc4] bg-white pl-11 pr-11 text-sm text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50" />
-        <button type="button" aria-label={t.voiceSearch} className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron"><Mic size={17} /></button>
+        <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label={t.search} placeholder={t.searchPlaceholder} className={`h-12 w-full rounded-2xl border border-[#eadcc4] bg-white pl-11 ${voiceSupported ? 'pr-11' : 'pr-4'} text-sm text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50`} />
+        {voiceSupported && <button type="button" onClick={startVoiceSearch} aria-label={t.voiceSearch} className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron"><Mic size={17} /></button>}
       </form>
 
       <div className="mt-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -331,17 +399,9 @@ export default function HomePage() {
         })}
       </div>
 
-      <HomeHero>
-      <div aria-label={t.hero} className="diya-scene-mobile relative mx-3 mt-3.5 flex min-h-[clamp(170px,62vw,287px)] overflow-hidden rounded-[22px] border border-[#ead8b8] bg-[#fdf3e4] shadow-[0_10px_26px_rgba(120,75,15,.14)]">
-        <CornerFlourish className="pointer-events-none absolute right-2 top-2 w-8 text-[#d9a441]/55 min-[360px]:w-10" />
-        <CornerFlourish className="pointer-events-none absolute bottom-2 left-2 w-8 rotate-180 text-[#d9a441]/35 min-[360px]:w-10" />
-        <div className="relative ml-auto flex w-[58%] flex-col items-center justify-center px-1.5 py-3.5 text-center min-[360px]:w-[54%] min-[360px]:px-2 min-[360px]:py-4">
-          <h1 className="font-serif text-[clamp(1rem,4.7vw,1.5rem)] font-bold leading-[1.1] tracking-tight text-[#94600e]">{t.heroTitle}</h1>
-          <p className="mt-1.5 max-w-[190px] text-[clamp(.65rem,2.55vw,.9rem)] leading-snug text-[#70532b] min-[360px]:mt-2">{t.heroSubtitle}</p>
-          <Link href="/temple-sevas" className="mt-2.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#e8af38] to-[#b87912] px-[clamp(9px,3.9vw,20px)] py-[clamp(6px,2vw,8px)] text-[clamp(10px,2.8vw,13px)] font-bold leading-tight text-white shadow-md shadow-[#b87912]/25 ring-1 ring-white/50 transition hover:brightness-105 min-[360px]:mt-3 sm:mt-4"><span>{t.explore}</span><ArrowRight className="h-[clamp(12px,3.4vw,14px)] w-[clamp(12px,3.4vw,14px)] shrink-0" strokeWidth={2.5} /></Link>
-        </div>
-      </div>
-
+      <HomeHero mobile>
+        <MobileHomeBanner image="/images/hero-banner.png" title={t.heroTitle}
+          subtitle={t.heroSubtitle} cta={t.explore} href="/temple-sevas" />
       </HomeHero>
 
       <div className={`mx-3 mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-medium leading-tight text-[#5a4632] ${language === 'en' ? 'text-[clamp(8.5px,2.55vw,11px)] min-[360px]:gap-x-[clamp(3px,1.5vw,10px)] min-[360px]:flex-nowrap' : 'text-[clamp(9.5px,2.6vw,11px)] min-[360px]:gap-x-3'}`}>
@@ -375,7 +435,12 @@ export default function HomePage() {
           <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-0.5 text-[clamp(10.5px,3vw,12px)] font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={13} /></Link>
         </div>
         <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {popularPujas.map((puja) => (
+          {mobileFilteredPujas.length === 0 ? (
+            <div className="w-full rounded-2xl border border-dashed border-[#e3c48f] bg-white/80 p-4 text-center text-xs text-[#65584b]">
+              <p>{t.noCategoryMatch}</p>
+              <Link href={activeCategory === 'temple' ? '/temple-sevas' : '/online-pujas'} className="mt-2 inline-flex items-center gap-1 font-bold text-[#c47a1c] underline">{t.browseAllSevas}<ArrowRight size={13} /></Link>
+            </div>
+          ) : mobileFilteredPujas.map((puja) => (
             <article key={puja.name} className="w-[clamp(136px,39.5vw,168px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#f0e1c8] bg-white shadow-[0_6px_18px_rgba(120,75,15,.08)]">
               <div className="relative h-[clamp(84px,23.5vw,100px)] w-full overflow-hidden bg-[#fdf1dc]">
                 <Image src={puja.image} unoptimized={/^https?:\/\//i.test(puja.image)} alt={puja.name} fill sizes="168px" className="object-cover" />
@@ -461,16 +526,37 @@ export default function HomePage() {
       </SectionOrder>
       <CustomHomeSections />
       </div>
+    </section>
 
-      <footer id="contact" className="mt-7 border-t border-[#eedfc6] bg-[#fdf4e4] px-4 pb-8 pt-5 text-center">
-        <div className="flex items-center justify-center gap-2">
-          <SiteBrandLogo width={40} height={40} className="h-10 w-10 object-contain" />
+    <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-[1440px] scroll-mt-24 px-3 pt-8 md:px-8 lg:px-12">
+      <div className="rounded-3xl border border-[#ecd9b8] bg-gradient-to-br from-[#fffdf8] via-[#fff8ea] to-[#fcf1dd] p-5 shadow-[0_8px_22px_rgba(120,75,15,.08)] sm:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 id="about-heading" className="font-serif text-xl font-bold text-[#3f2f20] sm:text-2xl">{t.aboutTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#5d4d3d] sm:text-base">{t.aboutBody}</p>
+          </div>
+          <ul className="grid gap-2.5 sm:grid-cols-3 lg:w-[46%] lg:grid-cols-1">
+            {t.aboutPoints.map((point) => (
+              <li key={point} className="flex items-center gap-2.5 rounded-2xl border border-[#f0dfc2] bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#5a4632] sm:text-sm">
+                <Check size={16} strokeWidth={2.6} className="shrink-0 text-[#c47a1c]" aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact" className="mx-auto mt-8 w-full max-w-[1440px] border-t border-[#eedfc6] bg-[#fdf4e4] px-4 pb-8 pt-6 text-center md:bg-transparent md:px-8 md:py-8 lg:px-12 lg:text-left">
+      <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
+        <div className="flex items-center gap-3">
+          <SiteBrandLogo width={48} height={48} className="h-12 w-12 object-contain" />
           <div className="text-left">
-            <p className="font-serif text-base font-bold leading-tight text-[#8c4f17]">{siteName}</p>
-            <p className="text-[10px] text-[#8a7a68]">{footerTagline}</p>
+            <p className="font-serif text-lg font-bold leading-tight text-[#8c4f17] sm:text-xl">{siteName}</p>
+            <p className="text-xs text-[#8a7a68]">{footerTagline}</p>
           </div>
         </div>
-        <nav aria-label="Footer" className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-[#6d5740]">
+        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[#6d5740] sm:text-sm">
           {footerButtons.map((button) => {
             const label = localized(button.labelEn, button.labelKn, language);
             const href = homeFooterHref(button.href);
@@ -478,9 +564,9 @@ export default function HomePage() {
             return <Link key={button.id} href={href} className="transition hover:text-saffron">{label}</Link>;
           })}
         </nav>
-        <SiteSocialLinks />
-        <p className="mx-auto max-w-[300px] text-balance text-[10px] leading-relaxed text-[#a08d76]">{footerNote}</p>
-      </footer>
-    </section>
+      </div>
+      <SiteSocialLinks />
+      <p className="mt-4 text-center text-xs leading-relaxed text-[#a08d76] lg:text-left">{footerNote}</p>
+    </footer>
   </main>;
 }

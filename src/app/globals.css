@@ -15,3 +15,17 @@ button { cursor: pointer; }
 .temple-three { background-image: url('https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=700&q=80'); }
 .mobile-puja { background-image: linear-gradient(0deg, rgba(25,14,5,.83), transparent 58%), url('https://images.unsplash.com/photo-1604608672516-8880b963a1ef?auto=format&fit=crop&w=1000&q=85'); background-position: center 42%; background-size: cover; }
 .mandala { background-image: radial-gradient(circle at center, transparent 42%, rgba(212,160,23,.12) 43%, transparent 44%), repeating-conic-gradient(from 0deg, transparent 0deg 12deg, rgba(212,160,23,.08) 13deg 14deg, transparent 15deg 30deg); }
+
+.kundali-print { display: none; }
+@media print {
+  body, html { background: white !important; color: black !important; }
+  .kundali-no-print { display: none !important; }
+  .kundali-results .kundali-print { display: block !important; font-size: 10pt; }
+  .kundali-results { margin: 0 !important; }
+  .kundali-print h1, .kundali-print h2 { margin: 12pt 0 6pt; font-weight: bold; }
+  .kundali-print svg { max-width: 250px; break-inside: avoid; }
+  .kundali-print table { min-width: 0; font-size: 8pt; }
+  .kundali-print tr, .kundali-print h2 { break-inside: avoid; }
+  .kundali-print a { display: none; }
+  main { max-width: none !important; padding: 0 !important; }
+}
