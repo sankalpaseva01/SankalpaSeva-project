@@ -14,6 +14,7 @@ import HomeHero from './home-hero';
 import MobileHomeBanner from './mobile-home-banner';
 import { CustomHomeSections, SectionOrder } from './section-order';
 import { MobileNavMenu } from './mobile-nav-menu';
+import OngoingLivePujas from './ongoing-live-pujas';
 import { useSiteData } from '../lib/site-data';
 import { localized, withKundaliButton } from '../lib/site-defaults';
 
@@ -522,6 +523,8 @@ export default function HomePage() {
       <CustomHomeSections />
       </div>
     </section>
+
+    <OngoingLivePujas />
 
     <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-[1440px] scroll-mt-24 px-3 pt-8 md:px-8 lg:px-12">
       <div className="rounded-3xl border border-[#ecd9b8] bg-gradient-to-br from-[#fffdf8] via-[#fff8ea] to-[#fcf1dd] p-5 shadow-[0_8px_22px_rgba(120,75,15,.08)] sm:p-8">

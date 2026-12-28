@@ -105,6 +105,7 @@ const copy = {
     dateRequired: 'Please select a date for your pooja.',
     dateSelected: 'Selected date',
     dateNone: 'No date selected yet',
+    dateChange: 'Change',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
     selectDate: 'Select',
@@ -177,6 +178,7 @@ const copy = {
     dateRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂಜೆಗಾಗಿ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
     dateSelected: 'ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ',
     dateNone: 'ಇನ್ನೂ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿಲ್ಲ',
+    dateChange: 'ಬದಲಾಯಿಸಿ',
     prevMonth: 'ಹಿಂದಿನ ತಿಂಗಳು',
     nextMonth: 'ಮುಂದಿನ ತಿಂಗಳು',
     selectDate: 'ಆಯ್ಕೆಮಾಡಿ',
@@ -593,10 +595,16 @@ function PoojaCalendar({ date, onSelect }: { date: string | null; onSelect: (dat
   const ui = copy[language];
   const now = new Date();
   const todayKey = toDateKey(now);
+  const [editing, setEditing] = useState(!date);
   const [view, setView] = useState(() => {
     const initial = (date && parseDateKey(date)) || now;
     return { year: initial.getFullYear(), month: initial.getMonth() };
   });
+
+  useEffect(() => {
+    if (!date) setEditing(true);
+  }, [date]);
+
   const monthNames = language === 'kn' ? KN_MONTHS : EN_MONTHS;
   const weekdays = language === 'kn' ? KN_WEEKDAYS : EN_WEEKDAYS;
   const firstWeekday = new Date(view.year, view.month, 1).getDay();
@@ -614,8 +622,40 @@ function PoojaCalendar({ date, onSelect }: { date: string | null; onSelect: (dat
     setView((current) => (current.month === 11 ? { year: current.year + 1, month: 0 } : { year: current.year, month: current.month + 1 }));
   };
 
+  if (date && !editing) {
+    return (
+      <div
+        data-testid="pooja-date-selected"
+        className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#e8cfa1] bg-white px-3.5 py-2.5 shadow-sm"
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#ffefcf] text-[#b8600f]">
+            <CalendarDays size={16} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9a7445]">{ui.dateTitle}</p>
+            <p className="truncate text-sm font-bold text-[#3a2716]">{formatDateKey(date, language)}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-testid="pooja-date-change"
+          onClick={() => {
+            const parsed = parseDateKey(date);
+            if (parsed) setView({ year: parsed.getFullYear(), month: parsed.getMonth() });
+            setEditing(true);
+          }}
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-[#e3b25a] bg-[#fff7e8] px-3 py-1 text-xs font-bold text-[#a4520b] transition hover:bg-[#ffefcf]"
+        >
+          <Pencil size={12} aria-hidden="true" />
+          {ui.dateChange}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div data-testid="pooja-calendar" className="mt-3 rounded-2xl border border-[#f0d5a6] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.07)] sm:p-4">
+    <div data-testid="pooja-calendar" className="rounded-2xl border border-[#f0d5a6] bg-white p-3.5 shadow-[0_5px_16px_rgba(120,75,15,.07)] sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-[#3f2f20]">
           <CalendarDays size={16} className="shrink-0 text-saffron" aria-hidden="true" />
@@ -664,7 +704,10 @@ function PoojaCalendar({ date, onSelect }: { date: string | null; onSelect: (dat
               key={dateKey}
               type="button"
               disabled={dayDisabled}
-              onClick={() => onSelect(dateKey)}
+              onClick={() => {
+                onSelect(dateKey);
+                setEditing(false);
+              }}
               aria-label={`${ui.selectDate} ${formatDateKey(dateKey, language)}`}
               aria-pressed={selected}
               data-testid="cal-day"
