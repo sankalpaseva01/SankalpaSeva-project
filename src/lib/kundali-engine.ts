@@ -6,6 +6,7 @@ export type BirthDetails = {
   name: string; gender: 'male' | 'female' | 'other'; date: string; time: string;
   unknownTime: boolean; place: string; latitude: number; longitude: number;
   timezone: string; style: 'south' | 'north';
+  pinCode?: string; district?: string; state?: string; locality?: string;
 };
 
 export const GRAHAS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'] as const;

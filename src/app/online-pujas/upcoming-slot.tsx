@@ -52,9 +52,9 @@ export default function UpcomingBanner({ slot, language }: { slot: UpcomingSlot 
       </span>
     </div>
     <p className="relative mt-2 text-base font-extrabold leading-tight text-[#633710]">{slotDate(slot, language)}</p>
-    <p className="relative mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#80501f]">
-      <Clock size={14} aria-hidden="true" />{slotTime(slot, language)} IST
-      <span className="ml-auto text-[10px] font-medium text-[#886844]">{kn ? 'ಮಾದರಿ ವೇಳಾಪಟ್ಟಿ' : 'Sample schedule'}</span>
+    <p className="relative mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-[#80501f]">
+      <span className="inline-flex items-center gap-1.5"><Clock size={14} aria-hidden="true" />{slotTime(slot, language)} IST</span>
+      <span className="ml-auto whitespace-nowrap text-[10px] font-medium text-[#886844]">{kn ? 'ಮಾದರಿ ವೇಳಾಪಟ್ಟಿ' : 'Sample schedule'}</span>
     </p>
   </div>;
 }

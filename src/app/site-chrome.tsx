@@ -11,6 +11,7 @@ import { useCart } from './cart-provider';
 import { LanguageSwitch, useLanguage } from './language-provider';
 import { useSiteData } from '../lib/site-data';
 import { localized, withKundaliButton, type NavButton } from '../lib/site-defaults';
+import { MobileNavMenu } from './mobile-nav-menu';
 
 const labels = {
   en: { home: 'Home', login: 'Login', signup: 'Sign Up', cart: 'Shopping cart', menu: 'Toggle navigation' },
@@ -63,21 +64,17 @@ export function SiteHeader() {
           {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
       </div>
-      {menuOpen && <nav className="grid w-full gap-1 rounded-2xl bg-[#fffaf1] p-2 md:hidden">
-        {links.map((button) => {
-          const Icon = iconFor(button);
-          const active = pathname === button.href;
-          const label = localized(button.labelEn, button.labelKn, language);
-          const className = `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${active ? 'bg-[#ffead0] text-[#a4550e]' : 'text-[#65584b]'}`;
-          if (button.isExternal) return <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)} className={className}><Icon size={18} />{label}</a>;
-          return <Link key={button.id} href={button.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined} className={className}><Icon size={18} />{label}</Link>;
-        })}
-        {showCta && <div className="mt-2 border-t border-[#f0e4ce] pt-3">
-          {ctaHref.startsWith('http')
-            ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</a>
-            : <Link href={ctaHref} onClick={() => setMenuOpen(false)} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</Link>}
-        </div>}
-      </nav>}
+      {menuOpen && (
+        <div className="w-full overflow-hidden rounded-2xl border border-[#e8d5b3] shadow-lg md:hidden">
+          <MobileNavMenu
+            links={links}
+            pathname={pathname || '/'}
+            onNavigate={() => setMenuOpen(false)}
+            ctaLabel={showCta ? ctaLabel : undefined}
+            ctaHref={showCta ? ctaHref : undefined}
+          />
+        </div>
+      )}
     </div>
   </header>;
 }
@@ -92,10 +89,10 @@ export function SiteFooter() {
         <SiteBrandLogo width={48} height={48} className="h-12 w-12 object-contain" />
         <div><p className="font-serif text-xl font-bold text-[#8c4f17]">{localized(settings.siteNameEn, settings.siteNameKn, language)}</p><p className="text-xs text-[#8a7a68]">{localized(settings.taglineEn, settings.taglineKn, language)}</p></div>
       </div>
-      <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#6d5740] [&_a:hover]:text-saffron">
+      <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-sm font-semibold text-[#6d5740] [&_a:hover]:text-saffron">
         {links.map((button) => button.isExternal
-          ? <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer">{localized(button.labelEn, button.labelKn, language)}</a>
-          : <Link key={button.id} href={button.href}>{localized(button.labelEn, button.labelKn, language)}</Link>)}
+          ? <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg px-2 transition hover:bg-white/70">{localized(button.labelEn, button.labelKn, language)}</a>
+          : <Link key={button.id} href={button.href} className="inline-flex min-h-11 items-center rounded-lg px-2 transition hover:bg-white/70">{localized(button.labelEn, button.labelKn, language)}</Link>)}
       </nav>
     </div>
     <SiteSocialLinks />

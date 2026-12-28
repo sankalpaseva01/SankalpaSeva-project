@@ -81,7 +81,7 @@ const variantClass: Record<ButtonVariant, string> = {
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  sm: 'min-h-9 gap-1.5 px-3 py-1.5 text-xs',
+  sm: 'min-h-10 gap-1.5 px-3 py-2 text-xs',
   md: 'min-h-11 gap-2 px-4 py-2.5 text-sm',
   icon: 'h-9 w-9 justify-center p-0',
 };
@@ -174,7 +174,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', b
 /* Form controls                                                              */
 /* -------------------------------------------------------------------------- */
 
-export const inputBase = 'w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-[#2b2119] shadow-sm outline-none transition placeholder:text-[#b3a491] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50 disabled:cursor-not-allowed disabled:bg-[#f7f1e6] disabled:text-[#9a8c7c]';
+export const inputBase = 'min-h-11 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-[#2b2119] shadow-sm outline-none transition placeholder:text-[#b3a491] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50 disabled:cursor-not-allowed disabled:bg-[#f7f1e6] disabled:text-[#9a8c7c] sm:text-sm';
 export const inputOk = 'border-[#e6d6bc] hover:border-[#d8bf98]';
 export const inputError = 'border-[#e3a29b] bg-[#fff8f7] focus:border-[#c0392b] focus:ring-[#f6c9c3]/60';
 

@@ -22,7 +22,7 @@ export default function MobileHomeBanner({
   const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#a9620b] to-[#864900] px-6 py-2.5 text-sm font-bold text-white shadow-[0_4px_12px_rgba(133,74,11,.25)] ring-1 ring-[#d6a653]/60 transition hover:brightness-110 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#995b12]';
   const buttonContent = <>{cta}<ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" /></>;
 
-  return <section className="relative mx-3 mt-3.5 overflow-hidden rounded-[22px] border border-[#e4c589] bg-[#fff7e8] shadow-[0_8px_22px_rgba(132,83,18,.14)] md:hidden">
+  return <section data-home-hero className="relative mx-3 mt-3.5 overflow-hidden rounded-[22px] border border-[#e4c589] bg-[#fff7e8] shadow-[0_8px_22px_rgba(132,83,18,.14)] md:hidden">
     {src && <div className="relative aspect-[2.35/1] overflow-hidden bg-[#f4dfb9]">
       <Image src={src} alt="" fill priority sizes="(max-width: 767px) 100vw, 1px"
         unoptimized={/^https?:\/\//i.test(src)} className={`object-cover ${mobileImage ? 'object-center' : 'object-left'}`} />

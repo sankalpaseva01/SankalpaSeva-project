@@ -13,6 +13,7 @@ import OnlinePoojasSection from './online-poojas-section';
 import HomeHero from './home-hero';
 import MobileHomeBanner from './mobile-home-banner';
 import { CustomHomeSections, SectionOrder } from './section-order';
+import { MobileNavMenu } from './mobile-nav-menu';
 import { useSiteData } from '../lib/site-data';
 import { localized, withKundaliButton } from '../lib/site-defaults';
 
@@ -159,7 +160,7 @@ export default function HomePage() {
   const closeMenu = () => setMenuOpen(false);
 
   return <main data-testid="home-page" data-loading={loading ? 'true' : 'false'} className="min-h-screen">
-    <section className="mx-auto hidden max-w-[1440px] px-5 pt-6 md:block lg:px-8 xl:px-10 xl:pt-8">
+    <section data-testid="home-desktop" className="mx-auto hidden max-w-[1440px] px-5 pt-6 md:block lg:px-8 xl:px-10 xl:pt-8">
       <header className="flex min-h-[82px] items-center gap-2 rounded-2xl border border-white/80 bg-white/75 px-3 shadow-warm backdrop-blur lg:gap-3 lg:px-4 xl:min-h-24 xl:gap-4 xl:px-6">
         <a href="#home" aria-label={t.homeLabel} className="flex shrink-0 items-center"><SiteBrandLogo width={104} height={104} priority className="h-14 w-14 object-contain lg:h-16 lg:w-16 xl:h-[74px] xl:w-[74px]" /></a>
         <nav aria-label="Main navigation" className={`flex min-w-0 items-center gap-0.5 rounded-2xl border border-[#f1e8d8] bg-[#fffaf1] p-1 font-semibold shadow-inner shadow-[#8b5b1b]/[.04] xl:gap-1 xl:p-1.5 ${language === 'kn' ? 'text-[11px] xl:text-xs' : 'text-xs xl:text-sm'}`}>
@@ -329,7 +330,7 @@ export default function HomePage() {
       </div>
     </section>
 
-    <section className="mx-auto min-h-screen w-full max-w-[560px] bg-[#fffaf2] pb-2 shadow-2xl shadow-orange-100 md:hidden">
+    <section data-testid="home-mobile" className="mx-auto min-h-screen w-full max-w-[560px] bg-[#fffaf2] pb-2 shadow-2xl shadow-orange-100 md:hidden">
       <header className="mobile-header-bg sticky top-0 z-30 border-b-2 border-[#e2b15a]/70 text-[#8a6538] shadow-[0_6px_18px_rgba(138,90,25,.08)] [padding-top:env(safe-area-inset-top)]">
         <div className="flex h-[80px] items-center gap-1 px-2 min-[360px]:h-[88px] min-[360px]:gap-1.5 min-[360px]:px-3">
           <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? t.closeMenu : t.menu} aria-expanded={menuOpen} aria-controls="mobile-menu" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[#9a6a2f] transition hover:bg-[#f1e0c2] active:scale-95 min-[360px]:h-10 min-[360px]:w-10">
@@ -340,15 +341,15 @@ export default function HomePage() {
           </Link>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {languageEnabled && <LanguageSwitch compact />}
-            <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-label={t.notifications} aria-expanded={notificationsOpen} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><Bell size={19} /></button>
-            {cartEnabled && <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[360px]:h-9 min-[360px]:w-9"><ShoppingCart size={19} />{cartCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] px-0.5 text-[9px] font-bold leading-none text-white">{cartCount}</span>}</button>}
+            <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-label={t.notifications} aria-expanded={notificationsOpen} className="grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[320px]:h-9 min-[320px]:w-9 min-[360px]:h-10 min-[360px]:w-10"><Bell size={19} /></button>
+            {cartEnabled && <button type="button" onClick={openCart} aria-label={t.cart} className="relative grid h-8 w-8 place-items-center rounded-xl text-[#8a6a3f] transition hover:bg-[#f1e0c2] min-[320px]:h-9 min-[320px]:w-9 min-[360px]:h-10 min-[360px]:w-10"><ShoppingCart size={19} />{cartCount > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full border-2 border-[#fbf2e1] bg-[#e04a1a] px-0.5 text-[9px] font-bold leading-none text-white">{cartCount}</span>}</button>}
           </div>
         </div>
         {notificationsOpen && (
           <div role="status" className="absolute inset-x-3 top-full z-40 mt-1 rounded-2xl border border-[#e9d6b4] bg-[#fffaf2] p-4 text-left text-xs text-[#5d4d3d] shadow-warm">
             <div className="flex items-center justify-between gap-2">
               <p className="font-bold text-[#3f2f20]">{t.auspiciousTitle}</p>
-              <button type="button" onClick={() => setNotificationsOpen(false)} aria-label={t.closeMenu} className="grid h-6 w-6 place-items-center rounded-full text-[#8a7864] hover:bg-[#ffefcf]"><X size={14} /></button>
+              <button type="button" onClick={() => setNotificationsOpen(false)} aria-label={language === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಮುಚ್ಚಿ' : 'Close notifications'} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#8a7864] hover:bg-[#ffefcf]"><X size={15} /></button>
             </div>
             <ul className="mt-2 space-y-1.5">
               {homeFestivals.slice(0, 3).map((festival) => (
@@ -362,21 +363,15 @@ export default function HomePage() {
           </div>
         )}
         {menuOpen && (
-          <div id="mobile-menu" className="absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-2xl border-x border-b border-[#f0e4ce] bg-[#fffaf2] text-ink shadow-warm">
-            <nav aria-label={t.navigation} className="flex flex-col gap-1 p-3">
-              {mobileNav.map((button) => {
-                const Icon = navIcon(button.icon);
-                const label = localized(button.labelEn, button.labelKn, language);
-                const className = 'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[#4a3f35] transition hover:bg-[#fff1d9] hover:text-saffron';
-                if (button.isExternal || button.href.startsWith('#') || button.href === '/') return <a key={button.id} href={button.href} onClick={closeMenu} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className={className}><Icon size={18} aria-hidden="true" />{label}</a>;
-                return <Link key={button.id} href={button.href} onClick={closeMenu} className={className}><Icon size={18} aria-hidden="true" />{label}</Link>;
-              })}
-              {showCta && <div className="mt-2 border-t border-[#f0e4ce] pt-3">
-                {ctaHref.startsWith('http')
-                  ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</a>
-                  : <Link href={ctaHref} onClick={closeMenu} className="flex w-full items-center justify-center rounded-xl bg-saffron px-4 py-2.5 text-sm font-semibold text-white">{ctaLabel}</Link>}
-              </div>}
-            </nav>
+          <div className="absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-2xl border-x border-b border-[#e8d5b3] bg-[#faf6ef] shadow-xl">
+            <MobileNavMenu
+              id="mobile-menu"
+              links={mobileNav}
+              pathname="/"
+              onNavigate={closeMenu}
+              ctaLabel={showCta ? ctaLabel : undefined}
+              ctaHref={showCta ? ctaHref : undefined}
+            />
           </div>
         )}
       </header>
@@ -385,15 +380,15 @@ export default function HomePage() {
 
       <form role="search" onSubmit={handleSearchSubmit} className="relative mx-3 mt-4">
         <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8a7864]" />
-        <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label={t.search} placeholder={t.searchPlaceholder} className={`h-12 w-full rounded-2xl border border-[#eadcc4] bg-white pl-11 ${voiceSupported ? 'pr-11' : 'pr-4'} text-sm text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50`} />
-        {voiceSupported && <button type="button" onClick={startVoiceSearch} aria-label={t.voiceSearch} className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron"><Mic size={17} /></button>}
+        <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label={t.search} placeholder={t.searchPlaceholder} className={`h-12 w-full rounded-2xl border border-[#eadcc4] bg-white pl-11 ${voiceSupported ? 'pr-12' : 'pr-4'} text-base text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50 sm:text-sm`} />
+        {voiceSupported && <button type="button" onClick={startVoiceSearch} aria-label={t.voiceSearch} className="absolute right-1.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron"><Mic size={18} /></button>}
       </form>
 
       <div className="mt-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {t.categories.map((category) => {
           const Icon = categoryIcons[category.id as keyof typeof categoryIcons];
           const active = activeCategory === category.id;
-          return <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} aria-pressed={active} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${active ? 'border-[#e2ae55] bg-[#ffefc9] text-[#4a3319] shadow-sm' : 'border-[#ead8b8] bg-[#fffaf1] text-[#5c4a36] hover:border-[#e2ae55] hover:bg-[#fff4dd]'}`}>
+          return <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} aria-pressed={active} className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${active ? 'border-[#e2ae55] bg-[#ffefc9] text-[#4a3319] shadow-sm' : 'border-[#ead8b8] bg-[#fffaf1] text-[#5c4a36] hover:border-[#e2ae55] hover:bg-[#fff4dd]'}`}>
             <Icon size={14} aria-hidden="true" className={active ? 'text-[#e08312]' : 'text-[#c98a3a]'} />{category.label}
           </button>;
         })}
@@ -432,7 +427,7 @@ export default function HomePage() {
       {canShowSection('popular_pujas') && <section className="mt-6" aria-labelledby="popular-pujas-heading">
         <div className="flex items-end justify-between gap-2 px-3">
           <h2 id="popular-pujas-heading" className="min-w-0 text-balance text-[clamp(16px,4.4vw,17px)] font-bold leading-tight text-[#3f2f20]">{sectionHeading('popular_pujas', t.popularTitle)}</h2>
-          <Link href="/temple-sevas" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pb-0.5 text-[clamp(10.5px,3vw,12px)] font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={13} /></Link>
+          <Link href="/temple-sevas" className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap py-2 text-[clamp(10.5px,3vw,12px)] font-semibold text-[#c47a1c] transition hover:text-saffron">{t.popularAction}<ArrowRight size={13} /></Link>
         </div>
         <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {mobileFilteredPujas.length === 0 ? (
@@ -451,7 +446,7 @@ export default function HomePage() {
                 <p className="mt-1 flex items-center gap-1 text-[clamp(9.5px,2.7vw,10px)] text-[#8a7a68]"><Clock size={11} aria-hidden="true" />{puja.duration}</p>
                 <div className="mt-2 flex items-center justify-between gap-1.5">
                   <span className="whitespace-nowrap text-[clamp(13px,3.7vw,14px)] font-extrabold text-[#8c4f17]">{puja.price}</span>
-                  <Link href={puja.href} aria-label={`${t.book} ${puja.name}`} className="whitespace-nowrap rounded-lg bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-[clamp(8px,2.6vw,10px)] py-[clamp(4px,1.4vw,6px)] text-[clamp(9.5px,2.6vw,10px)] font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
+                  <Link href={puja.href} aria-label={`${t.book} ${puja.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 py-2 text-[11px] font-bold leading-tight text-white shadow-sm shadow-orange-200 transition hover:brightness-105">{t.book}</Link>
                 </div>
               </div>
             </article>
@@ -503,7 +498,7 @@ export default function HomePage() {
                 <h3 className="text-balance break-words text-[clamp(12px,3.5vw,13.5px)] font-bold leading-tight text-[#3f2f20]">{festival.name}</h3>
                 <p className="mt-0.5 break-words text-[clamp(9.5px,2.8vw,10.5px)] leading-snug text-[#8a7a68]">{festival.note}</p>
               </div>
-              <Link href="/temple-sevas" aria-label={`${t.auspiciousAction} ${festival.name}`} className="shrink-0 whitespace-nowrap rounded-lg border border-[#f0c98a] bg-[#fff6e6] px-[clamp(7px,2.4vw,10px)] py-[clamp(5px,1.6vw,6px)] text-[clamp(9px,2.6vw,10px)] font-bold leading-tight text-[#c06a12] transition hover:border-[#e2a24a] hover:bg-[#ffefcf]">{t.auspiciousAction}</Link>
+              <Link href="/temple-sevas" aria-label={`${t.auspiciousAction} ${festival.name}`} className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#f0c98a] bg-[#fff6e6] px-3 py-2 text-[11px] font-bold leading-tight text-[#c06a12] transition hover:border-[#e2a24a] hover:bg-[#ffefcf]">{t.auspiciousAction}</Link>
             </div>
           ))}
         </div>
@@ -519,8 +514,8 @@ export default function HomePage() {
           </div>
         </div>
         <div className="mt-3.5 grid grid-cols-2 gap-[clamp(8px,2.5vw,10px)]">
-          <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${helpPhoneDisplay}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366] px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={15} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
-          <a href={`tel:${helpPhoneNumber}`} aria-label={`${t.helpCall}: ${helpPhoneDisplay}`} className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-[clamp(8px,2.6vw,12px)] py-[clamp(8px,2.5vw,10px)] text-[clamp(10.5px,3vw,12px)] font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={15} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
+          <a href={helpWhatsAppUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.helpWhatsApp}: ${helpPhoneDisplay}`} className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366] px-3 py-2.5 text-xs font-bold leading-tight text-white shadow-md shadow-green-200 transition hover:brightness-105 active:scale-[.98]"><MessageCircle size={16} aria-hidden="true" className="shrink-0" />{t.helpWhatsApp}</a>
+          <a href={`tel:${helpPhoneNumber}`} aria-label={`${t.helpCall}: ${helpPhoneDisplay}`} className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e9c286] bg-white px-3 py-2.5 text-xs font-bold leading-tight text-[#7a4a12] shadow-sm transition hover:border-[#e0a94a] hover:bg-[#fffaf0] active:scale-[.98]"><Phone size={16} aria-hidden="true" className="shrink-0" />{t.helpCall}</a>
         </div>
       </section>}
       </SectionOrder>
@@ -556,12 +551,13 @@ export default function HomePage() {
             <p className="text-xs text-[#8a7a68]">{footerTagline}</p>
           </div>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[#6d5740] sm:text-sm">
+        <nav aria-label="Footer" className="flex max-w-md flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#6d5740] sm:gap-x-3 sm:text-sm">
           {footerButtons.map((button) => {
             const label = localized(button.labelEn, button.labelKn, language);
             const href = homeFooterHref(button.href);
-            if (button.isExternal || href.startsWith('#') || href === '/') return <a key={button.id} href={href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className="transition hover:text-saffron">{label}</a>;
-            return <Link key={button.id} href={href} className="transition hover:text-saffron">{label}</Link>;
+            const linkClass = 'inline-flex min-h-11 items-center rounded-lg px-2 transition hover:bg-white/70 hover:text-saffron';
+            if (button.isExternal || href.startsWith('#') || href === '/') return <a key={button.id} href={href} target={button.isExternal ? '_blank' : undefined} rel={button.isExternal ? 'noopener noreferrer' : undefined} className={linkClass}>{label}</a>;
+            return <Link key={button.id} href={href} className={linkClass}>{label}</Link>;
           })}
         </nav>
       </div>

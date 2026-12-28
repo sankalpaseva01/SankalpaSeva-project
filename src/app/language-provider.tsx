@@ -72,9 +72,9 @@ export function LanguageSwitch({ compact = false, withIcon = false }: { compact?
   if (settings.enableLanguageSwitcher === false) return null;
   return <div aria-label="Choose language" className={`flex items-center rounded-xl border border-[#eadfcf] bg-[#fffaf1] p-0.5 text-[11px] font-bold min-[360px]:p-1 min-[360px]:text-xs ${compact ? 'gap-0' : 'gap-0.5'}`}>
     {withIcon && <Globe size={14} className="ml-1 hidden shrink-0 text-[#a9793c] min-[375px]:block" aria-hidden="true" />}
-    <button type="button" onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={`rounded-lg px-1.5 py-1 leading-none transition min-[360px]:px-2 min-[360px]:py-1.5 min-[360px]:leading-[1rem] ${language === 'en' ? 'bg-white text-saffron shadow-sm' : 'text-[#786a5b] hover:text-saffron'}`}>EN</button>
-    <span className="text-[#d8cbb7]">|</span>
-    <button type="button" onClick={() => setLanguage('kn')} aria-pressed={language === 'kn'} className={`rounded-lg px-1.5 py-1 leading-none transition min-[360px]:px-2 min-[360px]:py-1.5 min-[360px]:leading-[1rem] ${language === 'kn' ? 'bg-white text-saffron shadow-sm' : 'text-[#786a5b] hover:text-saffron'}`}>ಕನ್ನಡ</button>
+    <button type="button" onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={`rounded-lg px-1.5 py-1 leading-none transition min-[360px]:inline-flex min-[360px]:min-h-10 min-[360px]:min-w-10 min-[360px]:items-center min-[360px]:justify-center min-[360px]:px-2.5 min-[360px]:py-2 ${language === 'en' ? 'bg-white text-saffron shadow-sm' : 'text-[#786a5b] hover:text-saffron'}`}>EN</button>
+    <span aria-hidden="true" className="text-[#d8cbb7]">|</span>
+    <button type="button" onClick={() => setLanguage('kn')} aria-pressed={language === 'kn'} className={`rounded-lg px-1.5 py-1 leading-none transition min-[360px]:inline-flex min-[360px]:min-h-10 min-[360px]:min-w-10 min-[360px]:items-center min-[360px]:justify-center min-[360px]:px-2.5 min-[360px]:py-2 ${language === 'kn' ? 'bg-white text-saffron shadow-sm' : 'text-[#786a5b] hover:text-saffron'}`}>ಕನ್ನಡ</button>
     {withIcon && <ChevronDown size={14} className="mr-1 hidden shrink-0 text-[#a9793c] min-[375px]:block" aria-hidden="true" />}
   </div>;
 }

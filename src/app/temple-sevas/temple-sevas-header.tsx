@@ -10,10 +10,11 @@ import { useCart } from '../cart-provider';
 import { LanguageSwitch, useLanguage } from '../language-provider';
 import { useSiteData } from '../../lib/site-data';
 import { localized, withKundaliButton, type NavButton } from '../../lib/site-defaults';
+import { MobileNavMenu } from '../mobile-nav-menu';
 
 const labels = {
-  en: { home: 'SankalpSeva home', search: 'Search temples, pujas, and pandits', placeholder: 'Search temples, pujas, pandits...', cart: 'Shopping cart', menu: 'Toggle navigation' },
-  kn: { home: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', search: 'ದೇವಾಲಯಗಳು, ಪೂಜೆಗಳು ಮತ್ತು ಪಂಡಿತರನ್ನು ಹುಡುಕಿ', placeholder: 'ದೇವಾಲಯಗಳು, ಪೂಜೆಗಳು, ಪಂಡಿತರನ್ನು ಹುಡುಕಿ...', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ನ್ಯಾವಿಗೇಶನ್ ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿ' },
+  en: { home: 'SankalpSeva home', search: 'Search temples, pujas, and pandits', placeholder: 'Search temples & pujas...', cart: 'Shopping cart', menu: 'Toggle navigation' },
+  kn: { home: 'ಸಂಕಲ್ಪಸೇವಾ ಮುಖಪುಟ', search: 'ದೇವಾಲಯಗಳು, ಪೂಜೆಗಳು ಮತ್ತು ಪಂಡಿತರನ್ನು ಹುಡುಕಿ', placeholder: 'ದೇವಾಲಯ, ಪೂಜೆ ಹುಡುಕಿ...', cart: 'ಶಾಪಿಂಗ್ ಕಾರ್ಟ್', menu: 'ನ್ಯಾವಿಗೇಶನ್ ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿ' },
 };
 
 const navIcons = { home: Home, landmark: Landmark, flame: Flame, users: Users, info: Info, phone: Phone, sparkles: Sparkles } as const;
@@ -57,32 +58,31 @@ export default function TempleSevasHeader({ query = '', onQueryChange }: { query
           onChange={(event) => onQueryChange?.(event.target.value)}
           aria-label={t.search}
           placeholder={t.placeholder}
-          className="h-11 w-full rounded-2xl border border-[#eadcc4] bg-white pl-10 pr-10 text-sm text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50"
+          className="h-11 w-full rounded-2xl border border-[#eadcc4] bg-white pl-10 pr-12 text-base text-ink shadow-[0_5px_16px_rgba(138,90,25,.07)] outline-none transition placeholder:text-[#9a8c7c] focus:border-[#e3b25a] focus:ring-2 focus:ring-[#ffd69b]/50 sm:text-sm"
         />
-        <button type="submit" aria-label={t.search} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron">
-          <Search size={16} aria-hidden="true" />
+        <button type="submit" aria-label={t.search} className="absolute right-0.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-[#8a7864] transition hover:bg-[#fff4e2] hover:text-saffron">
+          <Search size={17} aria-hidden="true" />
         </button>
       </form>
       <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5 lg:ml-0">
         {languageEnabled && <LanguageSwitch compact />}
-        {cartEnabled && <button type="button" aria-label={t.cart} onClick={openCart} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron sm:h-10 sm:w-10">
+        {cartEnabled && <button type="button" aria-label={t.cart} onClick={openCart} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron">
           <ShoppingCart size={18} aria-hidden="true" />
           {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-saffron px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#fdf7ea]">{cartCount}</span>}
         </button>}
-        <button type="button" aria-label={t.menu} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron sm:h-10 sm:w-10 lg:hidden">
+        <button type="button" aria-label={t.menu} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e8d9bf] bg-white text-[#65584b] shadow-sm transition hover:border-saffron hover:text-saffron lg:hidden">
           {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
         </button>
       </div>
-      {menuOpen && <nav aria-label={language === 'kn' ? 'ಮೊಬೈಲ್ ನ್ಯಾವಿಗೇಶನ್' : 'Mobile navigation'} className="order-4 grid w-full gap-1 rounded-2xl border border-[#f0e1c8] bg-[#fffaf1] p-2 shadow-sm lg:hidden">
-        {links.map((button) => {
-          const Icon = iconFor(button);
-          const active = pathname === button.href;
-          const label = localized(button.labelEn, button.labelKn, language);
-          const className = `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${active ? 'bg-[#ffead0] text-[#a4550e]' : 'text-[#65584b] hover:bg-white'}`;
-          if (button.isExternal) return <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)} className={className}><Icon size={18} aria-hidden="true" />{label}</a>;
-          return <Link key={button.id} href={button.href} onClick={() => setMenuOpen(false)} aria-current={active ? 'page' : undefined} className={className}><Icon size={18} aria-hidden="true" />{label}</Link>;
-        })}
-      </nav>}
+      {menuOpen && (
+        <div className="order-4 w-full overflow-hidden rounded-2xl border border-[#e8d5b3] shadow-lg lg:hidden">
+          <MobileNavMenu
+            links={links}
+            pathname={pathname || '/temple-sevas'}
+            onNavigate={() => setMenuOpen(false)}
+          />
+        </div>
+      )}
     </div>
   </header>;
 }

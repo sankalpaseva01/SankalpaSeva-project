@@ -20,8 +20,8 @@ export default function ListingSearch({ query, onSearch, kind }: {
   const { language } = useLanguage();
   const [draft, setDraft] = useState(query);
   const t = language === 'kn'
-    ? { placeholder: kind === 'pujas' ? 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳನ್ನು ಹುಡುಕಿ...' : 'ಹೆಸರು, ಗ್ರಾಮ ಅಥವಾ ತಾಲೂಕು ಹುಡುಕಿ...', search: 'ಹುಡುಕಿ', clear: 'ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ' }
-    : { placeholder: kind === 'pujas' ? 'Search online pujas or homas...' : 'Search by name, village or taluk...', search: 'Search', clear: 'Clear search' };
+    ? { placeholder: kind === 'pujas' ? 'ಪೂಜೆ, ಹೋಮ ಹುಡುಕಿ...' : 'ಹೆಸರು, ಗ್ರಾಮ ಹುಡುಕಿ...', search: 'ಹುಡುಕಿ', clear: 'ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ' }
+    : { placeholder: kind === 'pujas' ? 'Search online pujas...' : 'Search name, village...', search: 'Search', clear: 'Clear search' };
   return <form role="search" onSubmit={(event) => { event.preventDefault(); onSearch(draft.trim()); }}
     className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#ead8b8] bg-[#fffaf1] p-2 shadow-[0_5px_16px_rgba(120,75,15,.07)]">
     <div className="relative min-w-0 flex-1 basis-[170px]">
@@ -32,12 +32,12 @@ export default function ListingSearch({ query, onSearch, kind }: {
           setDraft(next);
           onSearch(next.trim());
         }}
-        className="min-h-11 w-full rounded-xl border border-[#eadcc4] bg-white pl-10 pr-3 text-sm text-[#3f2f20] outline-none placeholder:text-[#8a7a68] focus:border-[#d99b42] focus:ring-2 focus:ring-[#ffd69b]/60" />
+        className="min-h-11 w-full rounded-xl border border-[#eadcc4] bg-white pl-10 pr-3 text-base text-[#3f2f20] outline-none placeholder:text-[#8a7a68] focus:border-[#d99b42] focus:ring-2 focus:ring-[#ffd69b]/60 sm:text-sm" />
     </div>
     {query && <button type="button" aria-label={t.clear} title={t.clear} onClick={() => { setDraft(''); onSearch(''); }}
       className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#eadcc4] bg-white text-[#65584b] hover:text-saffron"><X size={17} /></button>}
-    <button type="submit" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 text-sm font-bold text-white shadow-sm transition hover:brightness-105">
-      <Search size={16} aria-hidden="true" />{t.search}
+    <button type="submit" aria-label={t.search} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-3 text-sm font-bold text-white shadow-sm transition hover:brightness-105 sm:px-4">
+      <Search size={17} aria-hidden="true" /><span className="hidden sm:inline">{t.search}</span>
     </button>
   </form>;
 }

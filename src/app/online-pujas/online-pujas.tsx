@@ -12,6 +12,7 @@ import type { OnlinePuja } from './puja-data';
 import UpcomingBanner, { nextSlot, type UpcomingSlot } from './upcoming-slot';
 import ListingSearch, { matchesSearch } from '../listing-search';
 import SiteBanners from '../site-banners';
+import { KundaliHelperLink } from '../kundali-helper-link';
 
 type BookingMode = 'pay' | 'whatsapp';
 
@@ -24,9 +25,13 @@ const labels = {
     process: 'How it works online', duration: 'Approximate duration', digital: 'Shared digitally',
     pay: 'Pay & Book', whatsapp: 'Book on WhatsApp', booking: 'Complete your booking', close: 'Close booking',
     name: 'Devotee name', phone: 'Phone number', gotra: 'Gotra', rashi: 'Rashi', nakshatra: 'Nakshatra',
+    devoteeDetails: 'Devotee details', sankalpaDetails: 'Sankalpa details', optionalBadge: 'Optional',
+    namePlaceholder: 'e.g. Rajesh Kumar', phonePlaceholder: '+91 98765 43210',
+    gotraPlaceholder: 'e.g. Kashyapa', rashiPlaceholder: 'e.g. Vrishabha',
+    nakshatraPlaceholder: 'e.g. Rohini', padaPlaceholder: '1 – 4',
     optional: 'If known', fee: 'Ticket fee (2%)', total: 'Total',
-    price: 'Puja price', continue: 'Continue to WhatsApp', paymentNote: 'Send your details on WhatsApp to confirm the slot and receive payment instructions.',
-    whatsappNote: 'Send your details on WhatsApp to confirm the slot and receive payment instructions.',
+    price: 'Puja price', continue: 'Continue to WhatsApp', paymentNote: 'Your slot confirmation and payment instructions will be sent on WhatsApp.',
+    whatsappNote: 'Your slot confirmation and payment instructions will be sent on WhatsApp.',
     phoneError: 'Enter a valid phone number with 10–15 digits.',
     nameError: 'Please enter the devotee name.',
     saveError: 'Could not save your booking request automatically. You can still send it to us on WhatsApp.',
@@ -53,9 +58,13 @@ const labels = {
     process: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಯ ಕ್ರಮ', duration: 'ಅಂದಾಜು ಅವಧಿ', digital: 'ಡಿಜಿಟಲ್ ಮೂಲಕ ಹಂಚಿಕೆ',
     pay: 'ಪಾವತಿಸಿ ಬುಕ್ ಮಾಡಿ', whatsapp: 'WhatsApp ಮೂಲಕ ಬುಕ್ ಮಾಡಿ', booking: 'ಬುಕ್ಕಿಂಗ್ ಪೂರ್ಣಗೊಳಿಸಿ', close: 'ಬುಕ್ಕಿಂಗ್ ಮುಚ್ಚಿ',
     name: 'ಭಕ್ತರ ಹೆಸರು', phone: 'ಫೋನ್ ಸಂಖ್ಯೆ', gotra: 'ಗೋತ್ರ', rashi: 'ರಾಶಿ', nakshatra: 'ನಕ್ಷತ್ರ',
+    devoteeDetails: 'ಭಕ್ತರ ವಿವರಗಳು', sankalpaDetails: 'ಸಂಕಲ್ಪದ ವಿವರಗಳು', optionalBadge: 'ಐಚ್ಛಿಕ',
+    namePlaceholder: 'ಉದಾ. ರಾಜೇಶ್ ಕುಮಾರ್', phonePlaceholder: '+91 98765 43210',
+    gotraPlaceholder: 'ಕಶ್ಯಪ', rashiPlaceholder: 'ವೃಷಭ',
+    nakshatraPlaceholder: 'ರೋಹಿಣಿ', padaPlaceholder: '1 – 4',
     optional: 'ತಿಳಿದಿದ್ದರೆ', fee: 'ಟಿಕೆಟ್ ಶುಲ್ಕ (2%)', total: 'ಒಟ್ಟು',
-    price: 'ಪೂಜೆಯ ಬೆಲೆ', continue: 'WhatsApp ಗೆ ಮುಂದುವರಿಯಿರಿ', paymentNote: 'ದಿನಾಂಕ ದೃಢೀಕರಿಸಲು ಮತ್ತು ಪಾವತಿ ಸೂಚನೆಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ವಿವರಗಳನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ.',
-    whatsappNote: 'ದಿನಾಂಕ ದೃಢೀಕರಿಸಲು ಮತ್ತು ಪಾವತಿ ಸೂಚನೆಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ವಿವರಗಳನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ.',
+    price: 'ಪೂಜೆಯ ಬೆಲೆ', continue: 'WhatsApp ಗೆ ಮುಂದುವರಿಯಿರಿ', paymentNote: 'ಸ್ಲಾಟ್ ದೃಢೀಕರಣ ಮತ್ತು ಪಾವತಿ ಸೂಚನೆಗಳನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
+    whatsappNote: 'ಸ್ಲಾಟ್ ದೃಢೀಕರಣ ಮತ್ತು ಪಾವತಿ ಸೂಚನೆಗಳನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
     phoneError: '10–15 ಅಂಕಿಗಳ ಮಾನ್ಯ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.',
     nameError: 'ದಯವಿಟ್ಟು ಭಕ್ತರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
     saveError: 'ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ವಿನಂತಿಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಆದರೂ ಅದನ್ನು WhatsApp ಮೂಲಕ ನಮಗೆ ಕಳುಹಿಸಬಹುದು.',
@@ -119,7 +128,7 @@ function PujaCard({ puja, slot, showPay, showWhatsapp, onBook }: {
     </div>
     <p className="mt-2 text-sm leading-relaxed text-[#65584b]">{puja.description[language]}</p>
     {hasDetails && <button type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}
-      className="my-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-bold text-[#a4550e] transition hover:text-saffron">
+      className="my-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-[#a4550e] transition hover:text-saffron">
       {expanded ? t.less : t.details}<ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
     </button>}
     <div id={panelId} hidden={!expanded}>
@@ -247,27 +256,39 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
       setSaved({ reference: row.reference || '', persisted: true });
     } catch (cause) {
       // Keep the user unblocked: the WhatsApp handoff still works if the CRM table is unavailable.
-      setSaveError(cause instanceof Error && cause.message ? cause.message : t.saveError);
+      setSaveError(t.saveError);
       setSaved({ reference: '', persisted: false });
     } finally {
       setBusy(false);
     }
   }
 
-  const inputClass = 'min-h-11 w-full rounded-xl border border-[#e5d3b4] bg-white px-3 text-base text-[#3f2f20] outline-none focus:border-[#d99b42] focus:ring-2 focus:ring-[#ffd69b]/60';
+  const inputClass = 'h-10 w-full rounded-xl border border-[#e3d2b6] bg-[#fffdf9] px-3 text-base text-[#3f2f20] outline-none transition placeholder:text-[#ab9880] focus:border-[#d99b42] focus:bg-white focus:ring-2 focus:ring-[#ffd69b]/60 sm:text-sm';
   return <dialog ref={dialog} aria-labelledby="booking-title" data-testid="online-booking-modal" onCancel={(event) => { event.preventDefault(); onClose(); }}
-    className="m-auto max-h-[92dvh] w-[calc(100%_-_1.5rem)] max-w-lg overflow-y-auto rounded-[24px] border border-[#ead8b8] bg-[#fffaf2] p-0 text-ink shadow-2xl backdrop:bg-[#1f1a17]/55 backdrop:backdrop-blur-[2px]">
-    <div className="p-4 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#ffebc8] text-[#ad641b]"><Flame size={21} aria-hidden="true" /></span>
-          <h2 id="booking-title" className="mt-2 font-serif text-2xl font-bold text-[#3f2f20]">{saved ? (saved.persisted ? t.savedTitle : t.notSavedTitle) : t.booking}</h2>
-          <p className="mt-1 text-sm font-semibold text-[#a4550e]">{puja.name[language]}</p>
+    className="m-auto max-h-[92dvh] w-[calc(100%_-_1.5rem)] max-w-xl overflow-y-auto rounded-[24px] border border-[#ebd7b5] bg-white p-0 text-ink shadow-[0_24px_60px_rgba(75,45,18,.22)] backdrop:bg-[#1f1a17]/55 backdrop:backdrop-blur-[2px]">
+    <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-[#f5b856] via-[#d97706] to-[#f5b856]" />
+    <div className="flex items-center gap-3.5 border-b border-[#f1e4cd] bg-gradient-to-br from-[#fffaf0] to-[#fff2da] px-4 py-3.5 sm:px-5 sm:py-4">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#f0d5a4] bg-white text-[#c2650e] shadow-sm">
+        <Flame size={21} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 id="booking-title" className="font-serif text-lg font-bold leading-tight text-[#3a2716] sm:text-xl">
+          {saved ? (saved.persisted ? t.savedTitle : t.notSavedTitle) : t.booking}
+        </h2>
+        <div className="mt-0.5 flex flex-wrap items-center gap-2">
+          <p className="truncate text-sm font-semibold text-[#9e530e]">{puja.name[language]}</p>
+          <span className="shrink-0 rounded-full border border-[#e9cca0] bg-white px-2 py-0.5 text-xs font-bold text-[#7c450d]">
+            ₹{puja.price.toLocaleString('en-IN')}
+          </span>
         </div>
-        <button type="button" onClick={onClose} aria-label={t.close} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#ead8b8] bg-white text-[#65584b] hover:text-saffron"><X size={19} /></button>
       </div>
+      <button type="button" onClick={onClose} aria-label={t.close} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#e7d4b3] bg-white/90 text-[#6e5a44] transition hover:border-[#d99b42] hover:text-saffron">
+        <X size={17} />
+      </button>
+    </div>
 
-      {saved ? <div className="mt-4 space-y-4">
+    {saved ? <>
+      <div className="space-y-4 px-4 py-4 sm:px-5">
         <div data-testid="online-booking-saved" className={`rounded-2xl border p-4 text-sm leading-relaxed ${saved.persisted ? 'border-[#cce6d3] bg-[#f3fbf5] text-[#3e5f4b]' : 'border-[#f0d9a8] bg-[#fff7e8] text-[#6b4a22]'}`}>
           <div className="flex items-start gap-2.5">
             {saved.persisted ? <CheckCircle2 className="mt-0.5 shrink-0 text-[#2f8a52]" size={20} aria-hidden="true" /> : <TriangleAlert className="mt-0.5 shrink-0 text-[#b45309]" size={20} aria-hidden="true" />}
@@ -279,58 +300,86 @@ function BookingModal({ puja, mode, onClose }: { puja: OnlinePuja; mode: Booking
             </div>
           </div>
         </div>
-        <div className="rounded-2xl border border-[#eed9b5] bg-gradient-to-b from-white to-[#fff1d9] p-4">
-          <dl className="space-y-2 text-sm text-[#65584b]">
-            <div className="flex justify-between gap-3"><dt>{t.price}</dt><dd className="font-semibold">{rupees(puja.price)}</dd></div>
-            <div className="flex justify-between gap-3"><dt>{t.fee}</dt><dd className="font-semibold">{rupees(fee)}</dd></div>
-            <div className="flex justify-between gap-3 border-t border-[#e8d2ac] pt-2 text-base font-bold text-[#8c4f17]"><dt>{t.total}</dt><dd>{rupees(total)}</dd></div>
-          </dl>
+      </div>
+      <div className="space-y-3 border-t border-[#f1e4cd] bg-[#fffaf1] px-4 py-4 sm:px-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="text-xs text-[#73604b]">
+            <span>{t.price} {rupees(puja.price)}</span>
+            <span className="mx-1.5 text-[#cfb99a]">+</span>
+            <span>{t.fee} {rupees(fee)}</span>
+          </div>
+          <div className="text-right">
+            <span className="block text-[11px] font-medium text-[#8a7052]">{t.total}</span>
+            <span className="text-lg font-extrabold leading-none text-[#7f4410]">{rupees(total)}</span>
+          </div>
         </div>
         {whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-testid="online-whatsapp-continue"
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1f9d59] px-4 py-3 font-bold text-white shadow-md shadow-green-200 transition hover:brightness-105">
-          <MessageCircle size={18} aria-hidden="true" />{t.continue}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1f9d59] px-4 text-sm font-bold text-white shadow-md shadow-green-200 transition hover:brightness-105">
+          <MessageCircle size={17} aria-hidden="true" />{t.continue}
         </a>}
-        <button type="button" onClick={onClose} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#ead7b7] bg-white px-4 py-2.5 text-sm font-bold text-[#6d5740] transition hover:border-[#de9a3a] hover:text-saffron">{t.close}</button>
-      </div> : <form onSubmit={submit} noValidate className="mt-4 space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-[#4c3927] sm:col-span-2">
-            <span className="mb-1.5 block">{t.name} <span className="text-[#b45309]">*</span></span>
-            <input name="name" type="text" required autoComplete="name" value={name} className={inputClass}
-              onChange={(event) => { setName(event.target.value); if (nameError) setNameError(''); }}
-              aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
-            {nameError && <span id="name-error" role="alert" className="mt-1 block text-xs text-red-700">{nameError}</span>}
-          </label>
-          <label className="block text-sm font-semibold text-[#4c3927] sm:col-span-2">
-            <span className="mb-1.5 block">{t.phone} <span className="text-[#b45309]">*</span></span>
-            <input name="phone" type="tel" required autoComplete="tel" value={phone} className={inputClass}
-              onChange={(event) => { setPhone(event.target.value); if (phoneError) setPhoneError(''); }}
-              aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? 'phone-error' : undefined} />
-            {phoneError && <span id="phone-error" role="alert" className="mt-1 block text-xs text-red-700">{phoneError}</span>}
-          </label>
-          {([
-            ['gotra', t.gotra, gotra, setGotra],
-            ['rashi', t.rashi, rashi, setRashi],
-            ['nakshatra', t.nakshatra, nakshatra, setNakshatra],
-            ['pada', language === 'kn' ? 'ಪಾದ' : 'Pada', pada, setPada],
-          ] as const).map(([key, label, value, setter]) => <label key={key} className="block text-sm font-semibold text-[#4c3927]">
-            <span className="mb-1.5 block">{label} <span className="text-xs font-normal text-[#806f5b]">({t.optional})</span></span>
-            <input name={key} type="text" value={value} onChange={(event) => setter(event.target.value)} className={inputClass} />
-          </label>)}
+        <button type="button" onClick={onClose} className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-[#e7d4b3] bg-white px-4 text-sm font-semibold text-[#6d5740] transition hover:border-[#de9a3a] hover:text-saffron">{t.close}</button>
+      </div>
+    </> : <form onSubmit={submit} noValidate>
+      <div className="space-y-3.5 px-4 py-4 sm:px-5">
+        <div className="space-y-2.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7445]">{t.devoteeDetails}</p>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <label className="block text-xs font-semibold text-[#4c3927]">
+              <span className="mb-1 block">{t.name} <span className="text-[#c2410c]">*</span></span>
+              <input name="name" type="text" required autoComplete="name" placeholder={t.namePlaceholder} value={name} className={inputClass}
+                onChange={(event) => { setName(event.target.value); if (nameError) setNameError(''); }}
+                aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
+              {nameError && <span id="name-error" role="alert" className="mt-1 block text-xs text-red-700">{nameError}</span>}
+            </label>
+            <label className="block text-xs font-semibold text-[#4c3927]">
+              <span className="mb-1 block">{t.phone} <span className="text-[#c2410c]">*</span></span>
+              <input name="phone" type="tel" required autoComplete="tel" placeholder={t.phonePlaceholder} value={phone} className={inputClass}
+                onChange={(event) => { setPhone(event.target.value); if (phoneError) setPhoneError(''); }}
+                aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? 'phone-error' : undefined} />
+              {phoneError && <span id="phone-error" role="alert" className="mt-1 block text-xs text-red-700">{phoneError}</span>}
+            </label>
+          </div>
         </div>
-        <div className="rounded-2xl border border-[#eed9b5] bg-gradient-to-b from-white to-[#fff1d9] p-4">
-          <dl className="space-y-2 text-sm text-[#65584b]">
-            <div className="flex justify-between gap-3"><dt>{t.price}</dt><dd className="font-semibold">{rupees(puja.price)}</dd></div>
-            <div className="flex justify-between gap-3"><dt>{t.fee}</dt><dd className="font-semibold">{rupees(fee)}</dd></div>
-            <div className="flex justify-between gap-3 border-t border-[#e8d2ac] pt-2 text-base font-bold text-[#8c4f17]"><dt>{t.total}</dt><dd>{rupees(total)}</dd></div>
-          </dl>
+
+        <div className="space-y-2.5 border-t border-[#f3eadb] pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#9a7445]">{t.sankalpaDetails}</p>
+            <span className="rounded-full bg-[#f8efe0] px-2 py-0.5 text-[11px] font-medium text-[#7f694e]">{t.optionalBadge}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {([
+              ['gotra', t.gotra, t.gotraPlaceholder, gotra, setGotra],
+              ['rashi', t.rashi, t.rashiPlaceholder, rashi, setRashi],
+              ['nakshatra', t.nakshatra, t.nakshatraPlaceholder, nakshatra, setNakshatra],
+              ['pada', language === 'kn' ? 'ಪಾದ' : 'Pada', t.padaPlaceholder, pada, setPada],
+            ] as const).map(([key, label, placeholder, value, setter]) => <label key={key} className="block text-xs font-semibold text-[#4c3927]">
+              <span className="mb-1 block">{label}</span>
+              <input name={key} type="text" placeholder={placeholder} value={value} onChange={(event) => setter(event.target.value)} className={inputClass} />
+            </label>)}
+          </div>
+          <KundaliHelperLink variant="compact" returnTo="online-pujas" onNavigate={onClose} />
         </div>
-        {saveError && <p role="alert" className="rounded-xl border border-[#f0c9c4] bg-[#fff4f2] px-3 py-2 text-sm font-semibold text-[#a1261a]">{saveError}</p>}
-        <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-4 py-3 font-bold text-white shadow-md shadow-orange-200 transition hover:brightness-105 disabled:opacity-60">
-          <MessageCircle size={18} aria-hidden="true" />{busy ? (language === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.continue}
+        {saveError && <p role="alert" className="rounded-xl border border-[#f0c9c4] bg-[#fff4f2] px-3 py-2 text-xs font-semibold text-[#a1261a]">{saveError}</p>}
+      </div>
+
+      <div className="space-y-2.5 border-t border-[#f1e4cd] bg-[#fffaf1] px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="text-xs text-[#73604b]">
+            <span>{t.price} {rupees(puja.price)}</span>
+            <span className="mx-1.5 text-[#cfb99a]">+</span>
+            <span>{t.fee} {rupees(fee)}</span>
+          </div>
+          <div className="shrink-0 text-right">
+            <span className="block text-[11px] font-medium text-[#8a7052]">{t.total}</span>
+            <span className="text-lg font-extrabold leading-none text-[#7f4410]">{rupees(total)}</span>
+          </div>
+        </div>
+        <button type="submit" disabled={busy} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#f59321] to-[#d96b00] px-4 text-sm font-bold text-white shadow-md shadow-orange-200/80 transition hover:brightness-105 disabled:opacity-60">
+          <MessageCircle size={17} aria-hidden="true" />{busy ? (language === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.continue}
         </button>
-        <p className="text-center text-xs leading-relaxed text-[#766650]">{mode === 'pay' ? t.paymentNote : t.whatsappNote}</p>
-      </form>}
-    </div>
+        <p className="text-center text-xs leading-snug text-[#7c6a56]">{mode === 'pay' ? t.paymentNote : t.whatsappNote}</p>
+      </div>
+    </form>}
   </dialog>;
 }
 

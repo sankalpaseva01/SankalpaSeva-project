@@ -12,6 +12,7 @@ import { localized } from '../../lib/site-defaults';
 import ListingSearch, { matchesSearch } from '../listing-search';
 import type { Pandit, PanditService } from './pandit-data';
 import { submitBookingRequest } from '../../lib/supabase/services';
+import { KundaliHelperLink } from '../kundali-helper-link';
 
 const copy = {
   en: {
@@ -31,7 +32,7 @@ const copy = {
     reference: 'Reference', close: 'Close booking', none: 'No Pandits found. Try a different search.',
     noServices: 'No services available right now.', serviceAny: 'General pandit booking',
     phoneHint: '10–15 digits', invalidPhone: 'Enter a valid phone number (10–15 digits).',
-    required: 'Please fill the required fields.', dateRequired: 'Please choose a preferred date.',
+    required: 'Please fill the required fields.', dateRequired: 'Please choose a preferred date.', saveError: 'Could not save the booking request. Please try again or send it to us on WhatsApp.',
     panditLabel: 'Pandit', serviceLabel: 'Service', from: 'From',
     note: 'Your request is saved for our team. If WhatsApp booking is enabled, you can also send it to us on WhatsApp.',
     panditCount: (count: number) => `${count} Pandits found`,
@@ -53,7 +54,7 @@ const copy = {
     reference: 'ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ', close: 'ಬುಕ್ಕಿಂಗ್ ಮುಚ್ಚಿ', none: 'ಯಾವುದೇ ಪಂಡಿತರು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಪದಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
     noServices: 'ಪ್ರಸ್ತುತ ಯಾವುದೇ ಸೇವೆಗಳು ಲಭ್ಯವಿಲ್ಲ.', serviceAny: 'ಸಾಮಾನ್ಯ ಪಂಡಿತ ಬುಕ್ಕಿಂಗ್',
     phoneHint: '10–15 ಅಂಕಿಗಳು', invalidPhone: 'ಮಾನ್ಯವಾದ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ (10–15 ಅಂಕಿಗಳು).',
-    required: 'ಅಗತ್ಯವಿರುವ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.', dateRequired: 'ಆದ್ಯತೆಯ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.',
+    required: 'ಅಗತ್ಯವಿರುವ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.', dateRequired: 'ಆದ್ಯತೆಯ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.', saveError: 'ಬುಕ್ಕಿಂಗ್ ವಿನಂತಿಯನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ WhatsApp ಮೂಲಕ ನಮಗೆ ಕಳುಹಿಸಿ.',
     panditLabel: 'ಪಂಡಿತ', serviceLabel: 'ಸೇವೆ', from: 'ಇವರ ಸ್ಥಳ',
     note: 'ನಿಮ್ಮ ವಿನಂತಿ ನಮ್ಮ ತಂಡಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ. WhatsApp ಬುಕ್ಕಿಂಗ್ ಸಕ್ರಿಯವಾಗಿದ್ದರೆ, ಅದನ್ನು WhatsApp ಮೂಲಕವೂ ಕಳುಹಿಸಬಹುದು.',
     panditCount: (count: number) => `${count} ಪಂಡಿತರು ಕಂಡುಬಂದಿದ್ದಾರೆ`,
@@ -91,6 +92,18 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
 
   useEffect(() => {
     setToday(localDateKey(new Date()));
+    if (new URLSearchParams(window.location.search).get('from') === 'kundali') {
+      try {
+        const raw = sessionStorage.getItem('sankalpseva-kundali-booking');
+        if (raw) {
+          const profile = JSON.parse(raw) as Record<string, unknown>;
+          if (typeof profile.name === 'string') setName(profile.name);
+          if (typeof profile.rashi === 'string') setRashi(profile.rashi);
+          if (typeof profile.nakshatra === 'string') setNakshatra(profile.nakshatra);
+          if (typeof profile.pada === 'string') setPada(profile.pada);
+        }
+      } catch { /* The form remains editable if a local prefill is unavailable. */ }
+    }
     const element = dialog.current;
     element?.showModal();
     const previousOverflow = document.body.style.overflow;
@@ -162,8 +175,8 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
       });
       setReference(row.reference || '');
       setSaved(true);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save the booking request.');
+    } catch {
+      setError(t.saveError);
     } finally {
       setBusy(false);
     }
@@ -240,6 +253,7 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
             <input id="booking-pada" value={pada} onChange={(event) => setPada(event.target.value)} className={inputClass} />
           </div>
         </div>
+        <KundaliHelperLink variant="card" returnTo="pandit-booking" onNavigate={onClose} />
         <div>
           <label htmlFor="ritual-details" className={labelClass}>{t.details}</label>
           <textarea id="ritual-details" rows={4} value={details} onChange={(event) => setDetails(event.target.value)} placeholder={t.placeholder}
@@ -250,11 +264,11 @@ function BookingModal({ target, services, onClose }: { target: BookingTarget; se
           <textarea id="booking-family" rows={2} value={family} onChange={(event) => setFamily(event.target.value)} className="w-full resize-y rounded-xl border border-[#e5d3b4] bg-white p-3 text-base outline-none focus:border-[#de9a3a] focus:ring-2 focus:ring-[#f7ad52]/50" />
         </div>
         {error && <p role="alert" className="rounded-xl border border-[#f0c9c4] bg-[#fff4f2] px-3 py-2 text-sm font-semibold leading-relaxed text-[#a1261a]">{error}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={busy} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-200 transition hover:brightness-105 disabled:opacity-60">{busy ? t.saving : t.confirm}</button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] px-5 py-3 text-sm font-bold text-white shadow-md shadow-orange-200 transition hover:brightness-105 disabled:opacity-60 sm:w-auto sm:flex-1">{busy ? t.saving : t.confirm}</button>
           {canWhatsapp && (canDirectWhatsapp
-            ? <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage())}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#bfe3cb] bg-[#eefaf1] px-4 py-3 text-sm font-bold text-[#1f6b3c]"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</a>
-            : <button type="button" onClick={() => setError(validate() || t.required)} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#d6e7da] bg-[#f5fbf6] px-4 py-3 text-sm font-bold text-[#5c896d]"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</button>)}
+            ? <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage())}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#bfe3cb] bg-[#eefaf1] px-4 py-3 text-sm font-bold text-[#1f6b3c] sm:w-auto sm:flex-1"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</a>
+            : <button type="button" onClick={() => setError(validate() || t.required)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#d6e7da] bg-[#f5fbf6] px-4 py-3 text-sm font-bold text-[#5c896d] sm:w-auto sm:flex-1"><MessageCircle size={16} aria-hidden="true" />{t.whatsapp}</button>)}
         </div>
         <p className="text-xs leading-relaxed text-[#7a6a57]">{t.note}</p>
       </form>}
@@ -282,7 +296,7 @@ export default function PanditBooking() {
     <SiteHeader />
     <main data-testid="pandit-page" data-loading={loading ? 'true' : 'false'} aria-busy={loading || undefined} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-8 sm:py-8 lg:px-12">
       <section className="rounded-3xl border border-[#ecd9b8] bg-gradient-to-r from-[#fffbf2] via-[#fcf3e0] to-[#fcf1dd] p-5 shadow-warm sm:p-8">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7a5a33] hover:text-saffron">
+        <Link href="/" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-[#7a5a33] hover:text-saffron">
           <Users size={16} aria-hidden="true" />{t.home}
         </Link>
         <span className="mt-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#ffebc8] text-[#ad641b]"><Users size={24} aria-hidden="true" /></span>

@@ -49,7 +49,7 @@ export type NavButton = {
 /** Include the Kundali page when an older navigation configuration has no entry for it. */
 export function withKundaliButton(buttons: NavButton[], location: NavLocation): NavButton[] {
   if (buttons.some(button => button.location === location && button.href === '/kundali')) return buttons;
-  return [...buttons, { id: 'btn-' + location + '-kundali', labelEn: 'Kundali', labelKn: 'ಕುಂಡಲಿ',
+  return [...buttons, { id: 'btn-' + location + '-kundali', labelEn: 'Free Kundali', labelKn: 'ಉಚಿತ ಕುಂಡಲಿ',
     href: '/kundali', location, style: 'ghost', icon: 'sparkles', isExternal: false, isActive: true, sortOrder: 4.5 }];
 }
 
@@ -84,6 +84,8 @@ export type SiteSettings = {
   footerNoteEn: string; footerNoteKn: string;
   serviceCharge: number;
   optionCharge: number;
+  expressSankalpaCharge: number;
+  prasadamDeliveryCharge: number;
   // Feature flags. Public pages read these live from site_settings.
   enableCart: boolean;
   enableRazorpay: boolean;
@@ -131,7 +133,7 @@ export const defaultSettings: SiteSettings = {
   email: 'hello@sankalpseva.in',
   addressEn: 'Mangaluru, Karnataka, India', addressKn: 'ಮಂಗಳೂರು, ಕರ್ನಾಟಕ, ಭಾರತ',
   footerNoteEn: '© 2026 SankalpSeva. All rights reserved.', footerNoteKn: '© 2026 ಸಂಕಲ್ಪಸೇವಾ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.',
-  serviceCharge: 100, optionCharge: 50,
+  serviceCharge: 100, optionCharge: 50, expressSankalpaCharge: 50, prasadamDeliveryCharge: 50,
   enableCart: true, enableRazorpay: true, enableWhatsappBooking: true, enableLanguageSwitcher: true,
   whatsappMessageEn: 'Namaskara! I would like to know more about booking a puja on SankalpSeva.',
   whatsappMessageKn: 'ನಮಸ್ಕಾರ! ಸಂಕಲ್ಪಸೇವಾ ಮೂಲಕ ಪೂಜೆ ಬುಕ್ ಮಾಡುವ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಲು ಬಯಸುತ್ತೇನೆ.',
@@ -194,8 +196,10 @@ export const settingsFieldDefs: SettingsFieldDef[] = [
   { key: 'enable_whatsapp_booking', label: 'Book via WhatsApp', group: 'features', type: 'toggle', help: 'Shows WhatsApp booking buttons across online pujas, temple poojas and pandit booking.' },
   { key: 'enable_language_switcher', label: 'Language switcher (EN / ಕನ್ನಡ)', group: 'features', type: 'toggle', help: 'Turn off to hide the language switch; English is shown.' },
 
-  { key: 'service_charge', label: 'Service charge (₹)', group: 'cart', type: 'number' },
-  { key: 'option_charge', label: 'Instant Puja / Prasada option charge each (₹)', group: 'cart', type: 'number' },
+  { key: 'service_charge', label: 'Seva coordination / service charge (₹)', group: 'cart', type: 'number' },
+  { key: 'express_sankalpa_charge', label: 'Express Sankalpa charge (₹)', group: 'cart', type: 'number', help: 'Optional priority-date add-on fee shown in the Seva Cart.' },
+  { key: 'prasadam_delivery_charge', label: 'Sacred Prasadam Delivery charge (₹)', group: 'cart', type: 'number', help: 'Optional doorstep prasadam shipping fee shown in the Seva Cart.' },
+  { key: 'option_charge', label: 'Default fallback add-on charge (₹)', group: 'cart', type: 'number', help: 'Used only when Express Sankalpa or Prasadam charges are not set separately.' },
 
   { key: 'whatsapp_message_en', label: 'General WhatsApp greeting (English)', group: 'templates', multiline: true },
   { key: 'whatsapp_message_kn', label: 'General WhatsApp greeting (Kannada)', group: 'templates', multiline: true },
@@ -224,6 +228,8 @@ export const settingsKeyMap: Record<string, keyof SiteSettings> = {
   whatsapp_number: 'whatsappNumber', phone_display: 'phoneDisplay', phone_number: 'phoneNumber', email: 'email',
   address_en: 'addressEn', address_kn: 'addressKn', footer_note_en: 'footerNoteEn', footer_note_kn: 'footerNoteKn',
   service_charge: 'serviceCharge', option_charge: 'optionCharge',
+  express_sankalpa_charge: 'expressSankalpaCharge',
+  prasadam_delivery_charge: 'prasadamDeliveryCharge',
   enable_cart: 'enableCart', enable_razorpay: 'enableRazorpay', enable_whatsapp_booking: 'enableWhatsappBooking', enable_language_switcher: 'enableLanguageSwitcher',
   whatsapp_message_en: 'whatsappMessageEn', whatsapp_message_kn: 'whatsappMessageKn',
   online_pay_message_en: 'onlinePayMessageEn', online_pay_message_kn: 'onlinePayMessageKn',
@@ -242,7 +248,11 @@ const truthy = (value: unknown) => value === true || value === 'true';
 
 export const settingsFromRows = (rows: Array<{ key: string; value: unknown }>): SiteSettings => {
   const merged = { ...defaultSettings } as Record<string, string | number | boolean>;
+  let hasExpress = false;
+  let hasPrasadam = false;
   for (const row of rows) {
+    if (row.key === 'express_sankalpa_charge') hasExpress = true;
+    if (row.key === 'prasadam_delivery_charge') hasPrasadam = true;
     const prop = settingsKeyMap[row.key];
     if (!prop) continue;
     const current = merged[prop];
@@ -256,6 +266,8 @@ export const settingsFromRows = (rows: Array<{ key: string; value: unknown }>): 
       merged[prop] = row.value;
     }
   }
+  if (!hasExpress) merged.expressSankalpaCharge = merged.optionCharge;
+  if (!hasPrasadam) merged.prasadamDeliveryCharge = merged.optionCharge;
   return merged as unknown as SiteSettings;
 };
 
@@ -286,8 +298,8 @@ export const defaultButtons: NavButton[] = [
   { id: 'btn-home-mobile-home', labelEn: 'Home', labelKn: 'ಮುಖಪುಟ', href: '/', location: 'home_mobile_menu', style: 'ghost', icon: 'home', isExternal: false, isActive: true, sortOrder: 1 },
   { id: 'btn-home-mobile-temples', labelEn: 'Temple Sevas', labelKn: 'ದೇವಾಲಯ ಸೇವೆಗಳು', href: '/temple-sevas', location: 'home_mobile_menu', style: 'ghost', icon: 'landmark', isExternal: false, isActive: true, sortOrder: 2 },
   { id: 'btn-home-mobile-online', labelEn: 'Online Pujas', labelKn: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು', href: '/online-pujas', location: 'home_mobile_menu', style: 'ghost', icon: 'flame', isExternal: false, isActive: true, sortOrder: 3 },
-  { id: 'btn-home-mobile-pandits', labelEn: 'Pandits', labelKn: 'ಪಂಡಿತರು', href: '/pandit-booking', location: 'home_mobile_menu', style: 'ghost', icon: 'users', isExternal: false, isActive: true, sortOrder: 4 },
-  { id: 'btn-home-mobile-about', labelEn: 'About', labelKn: 'ನಮ್ಮ ಬಗ್ಗೆ', href: '#about', location: 'home_mobile_menu', style: 'ghost', icon: 'info', isExternal: false, isActive: true, sortOrder: 5 },
+  { id: 'btn-home-mobile-pandits', labelEn: 'Book a Pandit', labelKn: 'ಪಂಡಿತರ ಬುಕ್ಕಿಂಗ್', href: '/pandit-booking', location: 'home_mobile_menu', style: 'ghost', icon: 'users', isExternal: false, isActive: true, sortOrder: 4 },
+  { id: 'btn-home-mobile-about', labelEn: 'About Us', labelKn: 'ನಮ್ಮ ಬಗ್ಗೆ', href: '#about', location: 'home_mobile_menu', style: 'ghost', icon: 'info', isExternal: false, isActive: true, sortOrder: 5 },
   { id: 'btn-header-home', labelEn: 'Home', labelKn: 'ಮುಖಪುಟ', href: '/', location: 'header', style: 'ghost', icon: 'home', isExternal: false, isActive: true, sortOrder: 1 },
   { id: 'btn-header-temples', labelEn: 'Temple Sevas', labelKn: 'ದೇವಾಲಯ ಸೇವೆಗಳು', href: '/temple-sevas', location: 'header', style: 'ghost', icon: 'landmark', isExternal: false, isActive: true, sortOrder: 2 },
   { id: 'btn-header-online', labelEn: 'Online Pujas', labelKn: 'ಆನ್‌ಲೈನ್ ಪೂಜೆಗಳು', href: '/online-pujas', location: 'header', style: 'ghost', icon: 'flame', isExternal: false, isActive: true, sortOrder: 3 },

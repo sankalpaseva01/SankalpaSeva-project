@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const ts = require('typescript');
 require.extensions['.ts'] = (module, filename) => {
   const source = fs.readFileSync(filename, 'utf8');
-  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true, resolveJsonModule: true } }).outputText;
   module._compile(output, filename);
 };
 const { calculateKundali, GRAHAS } = require('../src/lib/kundali-engine.ts');
@@ -103,4 +103,47 @@ test('dashboard renders localized summary and print report', () => {
     assert.ok(html.includes('/online-pujas?from=kundali'));
     assert.ok(html.includes(language === 'kn' ? 'ಜನ್ಮ ಕುಂಡಲಿ' : 'Janma Kundali'));
   }
+});
+
+test('location search utilities validate PIN codes, deduplicate, and highlight matches', () => {
+  const {
+    isValidPinCode,
+    isPartialPinCode,
+    dedupeLocations,
+    rankLocations,
+    formatLocationLabel,
+    searchOfflineCities,
+    buildMatchParts,
+  } = require('../src/lib/kundali-locations.ts');
+
+  assert.equal(isValidPinCode('576101'), true);
+  assert.equal(isValidPinCode('57610'), false);
+  assert.equal(isValidPinCode('5761011'), false);
+  assert.equal(isValidPinCode('57610a'), false);
+  assert.equal(isPartialPinCode('576'), true);
+  assert.equal(isPartialPinCode('576101'), false);
+
+  const items = [
+    { id: '1', name: 'Udupi', district: 'Udupi', state: 'Karnataka', pinCode: '576101', timezone: 'Asia/Kolkata', source: 'offline' },
+    { id: '2', name: 'Udupi', district: 'Udupi', state: 'Karnataka', pinCode: '576101', latitude: 13.34, longitude: 74.74, timezone: 'Asia/Kolkata', source: 'indiapost' },
+    { id: '3', name: 'Adi-udupi', district: 'Udupi', state: 'Karnataka', pinCode: '576101', timezone: 'Asia/Kolkata', source: 'indiapost' },
+    { id: '4', name: 'Udupi Courts', district: 'Udupi', state: 'Karnataka', pinCode: '576101', timezone: 'Asia/Kolkata', source: 'indiapost' },
+  ];
+  const deduped = dedupeLocations(items);
+  assert.equal(deduped.length, 3);
+  const udupi = deduped.find((x) => x.name === 'Udupi');
+  assert.equal(udupi.source, 'indiapost');
+  assert.equal(udupi.latitude, 13.34);
+
+  assert.equal(formatLocationLabel({ name: 'Udupi', district: 'Udupi', state: 'Karnataka', pinCode: '576101' }), 'Udupi, Karnataka - 576101');
+  assert.equal(formatLocationLabel({ name: 'Adi-udupi', district: 'Udupi', state: 'Karnataka', pinCode: '576101' }), 'Adi-udupi, Udupi, Karnataka - 576101');
+
+  const ranked = rankLocations(deduped, '576101');
+  assert.equal(ranked[0].pinCode, '576101');
+
+  assert.ok(searchOfflineCities('Bangalore').some((c) => c.name === 'Bengaluru'));
+  assert.ok(searchOfflineCities('Karnataka').length >= 5);
+
+  const parts = buildMatchParts('Manipal East', 'Manipal');
+  assert.deepEqual(parts, [{ text: 'Manipal', match: true }, { text: ' East', match: false }]);
 });

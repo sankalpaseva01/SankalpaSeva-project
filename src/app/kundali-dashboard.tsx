@@ -12,8 +12,8 @@ import { kt, type KundaliLabel, signName, starName, planetName, dignityName, yog
 
 const tabs = ['overview','charts','positions','dasha','doshas'] as const;
 type Tab = typeof tabs[number];
-const pill = 'rounded-full border border-[#e6cda7] bg-white px-4 py-2 text-sm font-semibold text-[#72502b] transition hover:border-[#d48724] hover:bg-[#fff2dc]';
-const activePill = 'rounded-full border border-[#e59021] bg-[#a95409] px-4 py-2 text-sm font-semibold text-white shadow-sm';
+const pill = 'inline-flex min-h-10 items-center justify-center rounded-full border border-[#e6cda7] bg-white px-4 py-2 text-sm font-semibold text-[#72502b] transition hover:border-[#d48724] hover:bg-[#fff2dc]';
+const activePill = 'inline-flex min-h-10 items-center justify-center rounded-full border border-[#e59021] bg-[#a95409] px-4 py-2 text-sm font-semibold text-white shadow-sm';
 const panel = 'rounded-2xl border border-[#ead7b7] bg-white/90 p-4 shadow-sm sm:p-6';
 
 function formatDate(date: Date, language: Language, timezone: string) {
@@ -28,8 +28,11 @@ function Period({ period, language, timezone, depth, current }: {
  const isCurrent = period.start <= current && current < period.end;
  return <details className={'rounded-xl border p-3 ' + (isCurrent ? 'border-[#d6983f] bg-[#fff3da]' : 'border-[#e9dac3] bg-[#fffaf2]')}
    onToggle={e => setOpen(e.currentTarget.open)}>
-   <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
-     <span className="font-bold text-[#573818]">{kt((['maha','antar','praty'] as const)[depth],language)} · {planetName(period.lord,language)} {isCurrent && <span className="ml-1 rounded-full bg-[#f2d596] px-2 py-0.5 text-xs">{kt('running',language)}</span>}</span>
+   <summary className="flex min-h-10 cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+     <span className="flex flex-wrap items-center gap-1.5 font-bold text-[#573818]">
+       <span>{kt((['maha','antar','praty'] as const)[depth],language)} · {planetName(period.lord,language)}</span>
+       {isCurrent && <span className="inline-block whitespace-nowrap rounded-full bg-[#f2d596] px-2 py-0.5 text-xs">{kt('running',language)}</span>}
+     </span>
      <span className="flex items-center gap-2 text-xs text-[#725b42]">{formatDate(period.start,language,timezone)} – {formatDate(period.end,language,timezone)} {depth < 2 && <ChevronDown size={15}/>}</span>
    </summary>
    {open && depth < 2 && <div className="mt-3 space-y-2 border-l-2 border-[#e7cc9c] pl-3">
@@ -37,8 +40,9 @@ function Period({ period, language, timezone, depth, current }: {
    </div>}
  </details>;
 }
-export function KundaliDashboard({ result, input, language, onSave, saveMessage }: {
+export function KundaliDashboard({ result, input, language, onSave, saveMessage, returnTo }: {
  result: KundaliResult; input: BirthDetails; language: Language; onSave: () => void; saveMessage: string;
+ returnTo?: 'online-pujas' | 'pandit-booking' | 'temple-sevas' | null;
 }) {
  const [tab,setTab] = useState<Tab>('overview');
  const [style,setStyle] = useState(input.style);
@@ -62,6 +66,16 @@ export function KundaliDashboard({ result, input, language, onSave, saveMessage 
      }));
    } catch { /* Booking remains available without prefill. */ }
  }
+ const returnHref = returnTo === 'pandit-booking'
+   ? '/pandit-booking?from=kundali'
+   : returnTo === 'temple-sevas'
+     ? '/temple-sevas?from=kundali'
+     : '/online-pujas?from=kundali';
+ const returnLabel = returnTo === 'pandit-booking'
+   ? (l === 'kn' ? 'ಪಂಡಿತ ಬುಕ್ಕಿಂಗ್‌ನಲ್ಲಿ ಈ ವಿವರಗಳನ್ನು ಬಳಸಿ' : 'Use these details in Pandit Booking')
+   : returnTo === 'temple-sevas'
+     ? (l === 'kn' ? 'ದೇವಾಲಯ ಸೇವೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ' : 'Return to Temple Sevas')
+     : t('book');
  const statuses = [
    {key:'mangal' as const, info:'mangalInfo' as const, present:analysis.mangal, extra: l === 'kn' ? 'ಲಗ್ನ / ಚಂದ್ರ' : 'Lagna / Moon'},
    {key:'kalsarpa' as const, info:'kalsarpaInfo' as const, present:analysis.kalsarpa},
@@ -117,7 +131,7 @@ export function KundaliDashboard({ result, input, language, onSave, saveMessage 
      <div className="flex flex-wrap items-start justify-between gap-4">
        <div><p className="text-xs font-bold uppercase tracking-widest text-[#a45e19]">{t('title')}</p>
          <h2 className="mt-1 font-serif text-2xl font-bold text-[#3e2816]">{input.name}</h2>
-         <p className="mt-1 text-sm text-[#705a42]">{input.date} · {input.unknownTime ? '12:00' : input.time} · {input.place || input.latitude + ', ' + input.longitude}</p>
+         <p className="mt-1 text-sm text-[#705a42]">{input.date} · {input.unknownTime ? '12:00' : input.time} · {input.place || input.latitude + ', ' + input.longitude}{input.pinCode && !(input.place || '').includes(input.pinCode) ? ` · ${input.pinCode}` : ''}</p>
        </div>
        <div className="flex flex-wrap gap-2">
          <button type="button" className={pill} onClick={() => window.print()}>{t('print')}</button>
@@ -150,8 +164,8 @@ export function KundaliDashboard({ result, input, language, onSave, saveMessage 
          </dl>
        </div>
        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-[#fff1d2] to-[#fffaf2] p-4">
-         <span className="flex items-center gap-2 font-bold text-[#69451f]"><Flame size={20}/>{t('book')}</span>
-         <Link onClick={book} href="/online-pujas?from=kundali" className={activePill}>{t('book')}</Link>
+         <span className="flex items-center gap-2 font-bold text-[#69451f]"><Flame size={20}/>{returnLabel}</span>
+         <Link onClick={book} href={returnHref} className={activePill}>{returnLabel}</Link>
        </div>
      </>}
      {tab === 'charts' && <>

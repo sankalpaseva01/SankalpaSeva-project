@@ -69,13 +69,13 @@ export default function SevaFilters({ query = '' }: { query?: string }) {
   }, [active, query, temples]);
 
   return <section aria-label="Temple and pooja listings" className="mx-auto mt-5 max-w-[1440px] px-4 pb-12 sm:px-8 lg:mt-7 lg:px-12">
-    <nav aria-label="Filter temple sevas" className="overflow-x-auto pb-1">
+    <nav aria-label="Filter temple sevas" className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="flex w-max min-w-full items-center gap-2 rounded-2xl border border-[#f0e1c8] bg-white/85 p-2 shadow-[0_6px_18px_rgba(120,75,15,.06)] sm:w-fit sm:min-w-0">
         {filters.map((filter) => {
           const label = language === 'kn' ? filter.kn : filter.en;
           const Icon = 'icon' in filter ? filter.icon : undefined;
           const selected = active === filter.key;
-          return <button key={filter.key} type="button" aria-pressed={selected} onClick={() => setActive(filter.key)} className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition-all ${selected ? 'bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-200/70' : 'border border-transparent bg-[#fffaf1] text-[#65584b] hover:border-[#f1dfc3] hover:bg-cream hover:text-saffron'}`}>
+          return <button key={filter.key} type="button" aria-pressed={selected} onClick={() => setActive(filter.key)} className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition-all ${selected ? 'bg-gradient-to-b from-[#ff9a2b] to-[#ff7a00] text-white shadow-md shadow-orange-200/70' : 'border border-transparent bg-[#fffaf1] text-[#65584b] hover:border-[#f1dfc3] hover:bg-cream hover:text-saffron'}`}>
             {Icon && <Icon size={15} strokeWidth={2.1} aria-hidden="true" />}{label}
           </button>;
         })}

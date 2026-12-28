@@ -318,6 +318,10 @@ function SettingsPanel({ ctx }: { ctx: AdminContext }) {
     if (Number.isNaN(serviceCharge)) next.service_charge = 'Enter a service charge of 0 or more.';
     const optionCharge = parseNumberInRange(form.option_charge, 0, 1000000);
     if (Number.isNaN(optionCharge)) next.option_charge = 'Enter an option charge of 0 or more.';
+    const expressCharge = parseNumberInRange(form.express_sankalpa_charge, 0, 1000000);
+    if (Number.isNaN(expressCharge)) next.express_sankalpa_charge = 'Enter an Express Sankalpa charge of 0 or more.';
+    const prasadamCharge = parseNumberInRange(form.prasadam_delivery_charge, 0, 1000000);
+    if (Number.isNaN(prasadamCharge)) next.prasadam_delivery_charge = 'Enter a Sacred Prasadam Delivery charge of 0 or more.';
     setErrors(next);
     if (hasErrors(next)) {
       setSaveError('Please fix the highlighted settings before saving.');
